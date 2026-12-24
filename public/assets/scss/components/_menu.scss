@@ -2,6 +2,8 @@
 /*  09. MENU CSS START
 /*----------------------------------------*/
 
+@use "sass:math";
+
 .main-menu {
   > li {
     display: inline-block;
@@ -406,7 +408,7 @@
 
             @while $i < 50 {
               &:nth-child(#{$i}) {
-                transition-delay: $i / 30 + s;
+                transition-delay: math.div($i, 30) + s;
               }
 
               $i: $i + 1;
