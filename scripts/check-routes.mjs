@@ -10,7 +10,9 @@
  *     because the site should link to final URLs),
  *   - the HTML contains a banned string (template leftovers or unverified claims),
  *   - `href="#"` appears while `forbidEmptyHash` is enabled,
- *   - a route rule (`require` / `forbid` patterns per route prefix) is violated.
+ *   - a route rule (`require` / `forbid` patterns per route prefix) is violated,
+ *   - a listed old URL does not redirect to its target,
+ *   - a listed unknown URL does not return the custom 404 page.
  *
  * Run `pnpm build` first, then `pnpm check:routes`.
  */
@@ -77,14 +79,11 @@ async function main() {
       if (!type.includes("text/html")) continue;
       const html = await response.text();
 
-      const checkContent = config.checkContent ? config.checkContent(path) : true;
-      if (checkContent) {
-        for (const hit of findBanned(html)) {
-          failures.push(`${path}: contains banned string ${hit}`);
-        }
-        if (config.forbidEmptyHash && /href=(["'])#?\1/.test(html)) {
-          failures.push(`${path}: contains an empty or "#" link`);
-        }
+      for (const hit of findBanned(html)) {
+        failures.push(`${path}: contains banned string ${hit}`);
+      }
+      if (config.forbidEmptyHash && /href=(["'])#?\1/.test(html)) {
+        failures.push(`${path}: contains an empty or "#" link`);
       }
       for (const rule of routeRules(path)) {
         for (const needed of rule.require ?? []) {
@@ -95,7 +94,7 @@ async function main() {
         }
       }
 
-      if (config.crawl && checkContent) {
+      if (config.crawl) {
         for (const href of extract(html, /<a\b[^>]*\bhref="([^"]*)"/g)) {
           const linked = internalPath(href);
           if (linked && !pages.has(linked)) queue.push(linked);
@@ -116,11 +115,32 @@ async function main() {
         }
       }
     }
+
+    // Old URLs must redirect to the expected target with the expected status.
+    for (const { from, to, status } of config.redirects ?? []) {
+      const response = await fetch(base + from, { redirect: "manual" });
+      const location = response.headers.get("location");
+      const target = location ? new URL(location, base) : null;
+      const actual = target ? `${target.pathname}${target.hash}` : null;
+      const statusOk = status ? response.status === status : [307, 308].includes(response.status);
+      if (!statusOk || actual !== to) {
+        failures.push(`${from}: expected redirect to ${to}${status ? ` (${status})` : ""}, got ${response.status} -> ${actual}`);
+      }
+    }
+
+    // Unknown URLs must return the custom 404 page.
+    for (const path of config.notFound ?? []) {
+      const response = await fetch(base + path, { redirect: "manual" });
+      const html = await response.text();
+      if (response.status !== 404) failures.push(`${path}: expected 404, got ${response.status}`);
+      else if (!html.includes("This page could not be found")) failures.push(`${path}: custom 404 page is missing`);
+    }
   } finally {
     stop();
   }
 
   console.log(`Checked ${pages.size} pages and ${assets.size} assets against ${base}`);
+  console.log(`Checked ${(config.redirects ?? []).length} redirects and ${(config.notFound ?? []).length} missing pages`);
   if (failures.length > 0) {
     console.error(`\n${failures.length} problem(s):`);
     for (const failure of failures) console.error(`  - ${failure}`);

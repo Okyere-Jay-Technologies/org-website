@@ -13,8 +13,7 @@
   color: var(--text-muted);
 }
 
-// The container is wrapped in :where() so these rules have element-level specificity:
-// they beat the template's bare element rules (later in the file) and lose to any class.
+// :where() keeps these rules at element-level specificity, so any component class overrides them.
 :where(.ojt-site) {
   h1, h2, h3, h4 {
     font-family: var(--font-heading-stack);
@@ -48,9 +47,8 @@
 
 .ojt-main {
   flex: 1;
-  // The template sets overflow: hidden on <main>, which disables position: sticky.
-  // clip still prevents sideways overflow without creating a scroll container.
-  overflow: visible;
+  // clip (not hidden) prevents sideways overflow without creating a scroll container,
+  // so position: sticky keeps working inside <main>.
   overflow-x: clip;
 
   &:focus {

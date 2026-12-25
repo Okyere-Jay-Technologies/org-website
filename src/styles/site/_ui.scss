@@ -133,12 +133,14 @@
   background-color: var(--brand);
   color: var(--on-brand);
   font-weight: 600;
-  transform: translateY(-160%);
-  transition: transform var(--duration) var(--ease);
+  // Fully hidden until focused; it stays reachable by keyboard.
+  clip-path: inset(50%);
+  opacity: 0;
 
   &:focus {
     color: var(--on-brand);
-    transform: translateY(0);
+    clip-path: none;
+    opacity: 1;
   }
 }
 

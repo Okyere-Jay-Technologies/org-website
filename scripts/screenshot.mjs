@@ -21,7 +21,7 @@ const themes = themeArg ? themeArg.split("=")[1].split(",") : ["light", "dark"];
 const paths = args.filter((arg) => arg.startsWith("/"));
 if (paths.length === 0) paths.push("/");
 
-const OUT = ".screenshots";
+const OUT = process.env.SCREENSHOT_DIR ?? ".screenshots";
 mkdirSync(OUT, { recursive: true });
 
 const { base, stop } = await startServer();

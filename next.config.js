@@ -1,14 +1,56 @@
 /** @type {import('next').NextConfig} */
+
+// Old Axtra template routes (now in _unused/pages) and where they lead today.
+// Entries marked temporary point at an interim target until the Phase 4 page exists;
+// switch them to the new page (and to permanent) when it ships.
+const TEMPLATE_HOMES = [
+  "digital-agency",
+  "digital-marketing",
+  "creative-agency",
+  "startup-agency",
+  "design-studio",
+  "modern-agency",
+  "personal-portfolio",
+];
+
+const legacyRedirects = [
+  ...TEMPLATE_HOMES.map((page) => ({ source: `/${page}`, destination: "/", permanent: true })),
+  { source: "/service", destination: "/services", permanent: true },
+  { source: "/service-v:n(\\d)", destination: "/services", permanent: true },
+  { source: "/service-details", destination: "/services", permanent: true },
+  { source: "/faq", destination: "/services", permanent: true },
+  { source: "/team", destination: "/about#team", permanent: true },
+  { source: "/team-details", destination: "/about#team", permanent: true },
+  { source: "/career", destination: "/about", permanent: true },
+  { source: "/job-details", destination: "/about", permanent: true },
+  { source: "/error", destination: "/", permanent: true },
+  // Temporary until Phase 4: /projects, /insights and /contact.
+  { source: "/portfolio", destination: "/#projects", permanent: false },
+  { source: "/portfolio-v:n(\\d)", destination: "/#projects", permanent: false },
+  { source: "/portfolio-details", destination: "/#projects", permanent: false },
+  { source: "/blog", destination: "/", permanent: false },
+  { source: "/blog-v2", destination: "/", permanent: false },
+  { source: "/blog-details", destination: "/", permanent: false },
+  { source: "/category", destination: "/", permanent: false },
+  { source: "/contact", destination: "/", permanent: false },
+];
+
 const nextConfig = {
   reactStrictMode: true,
   // Pin the project root so a lockfile in a parent folder is not picked up.
   outputFileTracingRoot: __dirname,
   sassOptions: {
-    // The SCSS still uses @import. Moving to @use changes how @extend applies
-    // across files (dark/RTL theme selectors), so it needs a manual rework.
     // "legacy-js-api" comes from how Next.js calls Sass, not from our code.
+    // "import": the site partials use @import; see src/styles/main.scss.
     silenceDeprecations: ["import", "legacy-js-api"],
   },
-}
+  async redirects() {
+    return [
+      // Every "-dark" twin goes to its light page, which then redirects again if needed.
+      { source: "/:page-dark", destination: "/:page", permanent: true },
+      ...legacyRedirects,
+    ];
+  },
+};
 
-module.exports = nextConfig
+module.exports = nextConfig;

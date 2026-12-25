@@ -1,0 +1,13 @@
+// OKYERE JAY TECHNOLOGIES site styles.
+// Partials use @import (not @use) to match the project's Sass setup in next.config.js.
+@import "site/reset";
+@import "site/tokens";
+@import "site/base";
+@import "site/layout";
+@import "site/ui";
+@import "site/header";
+@import "site/footer";
+@import "site/sections";
+@import "site/home";
+@import "site/pages";
+@import "site/motion";
