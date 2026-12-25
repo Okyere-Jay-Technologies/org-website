@@ -1,0 +1,80 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { site } from "../src/data/site.js";
+import { services } from "../src/data/services.js";
+import { MAIN_NAV, getContactCta, getMainNav, getServiceMenu } from "../src/data/navigation.js";
+import { LIVE_ROUTES, isLive } from "../src/data/routes.js";
+import { BANNED } from "./banned.mjs";
+
+// Every page the sitemap plans for, live now or later.
+const PLANNED = ["/", "/about", "/services", "/solutions", "/industries", "/projects", "/insights", "/contact", "/privacy", "/terms"];
+
+const allText = (value) => JSON.stringify(value);
+
+test("site facts are the confirmed company details", () => {
+  assert.equal(site.name, "OKYERE JAY TECHNOLOGIES");
+  assert.equal(site.email, "hello@okyerejayconsult.tech");
+  assert.equal(site.url, "https://okyerejayconsult.tech");
+  assert.equal(site.ceo.name, "John Okyere");
+  assert.match(site.phone.href, /^tel:\+233\d{9}$/);
+  assert.ok(Array.isArray(site.socials));
+  for (const social of site.socials) assert.match(social.url, /^https:\/\//, "social links need a real URL");
+});
+
+test("there are exactly the seven confirmed service categories", () => {
+  assert.deepEqual(
+    services.map((service) => service.slug),
+    ["software-engineering", "ai-data", "cloud-devops", "cybersecurity", "iot", "consulting", "emerging-tech"],
+  );
+});
+
+test("each service has the required fields", () => {
+  for (const service of services) {
+    for (const field of ["slug", "title", "icon", "summary", "intro"]) {
+      assert.ok(typeof service[field] === "string" && service[field].length > 0, `${service.slug}.${field}`);
+    }
+    assert.match(service.slug, /^[a-z0-9-]+$/);
+    assert.ok(service.capabilities.length >= 4, `${service.slug} lists its capabilities`);
+    assert.ok(service.summary.length <= 160, `${service.slug} summary fits a card`);
+  }
+});
+
+test("related services point at existing, different services", () => {
+  const slugs = new Set(services.map((service) => service.slug));
+  for (const service of services) {
+    for (const related of service.related) {
+      assert.ok(slugs.has(related), `${service.slug} -> ${related}`);
+      assert.notEqual(related, service.slug);
+    }
+  }
+});
+
+test("main navigation only links to live pages or homepage sections", () => {
+  for (const item of MAIN_NAV) {
+    assert.ok(PLANNED.includes(item.href), `${item.label} targets a planned page`);
+  }
+  for (const item of getMainNav()) {
+    assert.ok(isLive(item.href) || item.href.startsWith("/#"), `${item.label} -> ${item.href}`);
+  }
+  for (const route of LIVE_ROUTES) assert.ok(PLANNED.includes(route), `${route} is planned`);
+});
+
+test("the services menu covers every category", () => {
+  const menu = getServiceMenu();
+  assert.equal(menu.length, services.length);
+  for (const item of menu) assert.match(item.href, /^\/services\/[a-z0-9-]+$/);
+});
+
+test("the contact CTA falls back to email until the contact page is live", () => {
+  const cta = getContactCta();
+  if (isLive("/contact")) assert.equal(cta.href, "/contact");
+  else assert.match(cta.href, /^mailto:hello@okyerejayconsult\.tech/);
+});
+
+test("data contains no banned claims or template leftovers", () => {
+  const text = allText({ site, services }).toLowerCase();
+  for (const banned of BANNED) {
+    const hit = banned instanceof RegExp ? banned.test(text) : text.includes(banned.toLowerCase());
+    assert.ok(!hit, `found banned ${banned}`);
+  }
+});
