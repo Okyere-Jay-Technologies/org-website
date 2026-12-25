@@ -1,0 +1,287 @@
+/*----------------------------------------*/
+/*  INNER PAGES: page hero, about, services
+/*----------------------------------------*/
+
+$tablet: "(min-width: 768px)";
+$desktop: "(min-width: 1100px)";
+
+// Page hero
+.ojt-page-hero {
+  position: relative;
+  padding: calc(var(--header-height) + clamp(2rem, 1rem + 3vw, 4rem)) 0 clamp(3.5rem, 2rem + 4vw, 6rem);
+  border-bottom: 1px solid var(--border);
+  background: radial-gradient(55% 80% at 90% 10%, var(--brand-tint) 0%, transparent 70%);
+
+  &__grid {
+    display: grid;
+    gap: 48px;
+    align-items: center;
+
+    @media #{$desktop} {
+      &.has-image {
+        grid-template-columns: 1.25fr 0.75fr;
+        gap: 80px;
+      }
+    }
+  }
+
+  &__title {
+    max-width: 18ch;
+    font-size: var(--text-3xl);
+    line-height: 1.06;
+  }
+
+  &__lead {
+    max-width: 58ch;
+    margin-top: 24px;
+    font-size: var(--text-lg);
+    line-height: 1.6;
+  }
+
+  &__media img {
+    width: 100%;
+    border-radius: var(--radius-lg);
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    box-shadow: var(--shadow-md);
+  }
+}
+
+.ojt-breadcrumb {
+  margin-bottom: 28px;
+
+  ol {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+  li {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: var(--text-xs);
+    color: var(--text-muted);
+  }
+
+  a:hover {
+    color: var(--brand);
+  }
+
+  [aria-current="page"] span {
+    color: var(--text);
+  }
+
+  &__sep {
+    transform: rotate(-90deg);
+    opacity: 0.6;
+  }
+}
+
+// About: overview
+.ojt-overview {
+  &__grid {
+    display: grid;
+    gap: 24px;
+
+    @media #{$desktop} {
+      grid-template-columns: 0.85fr 1.15fr;
+      gap: 96px;
+    }
+  }
+
+  &__copy {
+    display: grid;
+    gap: 20px;
+    font-size: var(--text-lg);
+    line-height: 1.65;
+  }
+
+  &__media img {
+    width: 100%;
+    margin-top: 16px;
+    border-radius: var(--radius-lg);
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+  }
+}
+
+// About: mission and vision
+.ojt-mission {
+  display: grid;
+  gap: 24px;
+
+  @media #{$tablet} {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  &__item {
+    padding: clamp(2rem, 1.5rem + 2vw, 3.5rem);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background-color: var(--surface-raised);
+  }
+
+  &__text {
+    font-family: var(--font-heading-stack);
+    font-size: var(--text-xl);
+    line-height: 1.45;
+    color: var(--text) !important;
+  }
+}
+
+// About: approach
+.ojt-approach {
+  display: grid;
+  gap: 1px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background-color: var(--border);
+
+  @media #{$tablet} {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @media #{$desktop} {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  &__item {
+    display: grid;
+    align-content: start;
+    gap: 12px;
+    padding: 32px 28px;
+    background-color: var(--bg);
+  }
+
+  &__num {
+    font-family: var(--font-heading-stack);
+    font-size: 2rem;
+    color: var(--brand);
+  }
+
+  &__title {
+    font-size: var(--text-xl);
+  }
+}
+
+// About: technologies
+.ojt-tech {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+
+  @media #{$tablet} {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  @media #{$desktop} {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  &__item {
+    display: grid;
+    justify-items: center;
+    gap: 14px;
+    padding: 28px 16px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background-color: var(--surface-raised);
+    text-align: center;
+  }
+
+  // Vendor logos keep their own colors, so they always sit on a light tile.
+  &__logo {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 84px;
+    height: 84px;
+    border-radius: var(--radius-md);
+    background-color: #ffffff;
+
+    img {
+      width: 56px;
+      height: 56px;
+    }
+  }
+
+  &__name {
+    font-size: var(--text-sm);
+    font-weight: 500;
+    color: var(--text);
+  }
+}
+
+[data-theme="dark"] .ojt-tech__logo {
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+
+// About: leadership
+.ojt-team {
+  display: grid;
+  gap: 32px 24px;
+
+  @media (min-width: 560px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @media #{$desktop} {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.ojt-member {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+
+  &__photo {
+    position: relative;
+    overflow: hidden;
+    margin-bottom: 14px;
+    border-radius: var(--radius-lg);
+    aspect-ratio: 4 / 5;
+    background-color: var(--brand-tint);
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+
+  &__initials {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    font-family: var(--font-heading-stack);
+    font-size: 4rem;
+    color: var(--brand);
+  }
+
+  &__badge {
+    position: absolute;
+    top: 14px;
+    left: 14px;
+  }
+
+  &__name {
+    font-size: var(--text-xl);
+  }
+
+  &__role {
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--brand) !important;
+  }
+
+  &__bio {
+    margin-top: 6px;
+    font-size: var(--text-sm);
+    line-height: 1.6;
+  }
+}

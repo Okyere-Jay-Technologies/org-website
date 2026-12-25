@@ -7,7 +7,7 @@
 import { LEGACY_ROUTES } from "../src/lib/legacyRoutes.js";
 import { BANNED } from "../tests/banned.mjs";
 
-const companyRoutes = ["/"];
+const companyRoutes = ["/", "/about"];
 
 export default {
   routes: [...companyRoutes, ...LEGACY_ROUTES],
@@ -21,6 +21,7 @@ export default {
   forbidEmptyHash: true,
   // Per-route checks: { match: "/path" | RegExp, require: [RegExp], forbid: [RegExp] }.
   rules: [
+    { match: "/about", require: [/John Okyere/, /Placeholder/, /<h1\b/] },
     {
       match: "/",
       require: [/Sample project/, /<h1\b/, /rel="canonical" href="https:\/\/okyerejayconsult\.tech\/"/],

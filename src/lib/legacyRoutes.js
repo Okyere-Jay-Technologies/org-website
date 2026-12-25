@@ -11,4 +11,7 @@ const templatePages = [
   "service-v6", "startup-agency", "team", "team-details",
 ];
 
-export const LEGACY_ROUTES = new Set(templatePages.flatMap((page) => [`/${page}`, `/${page}-dark`]));
+// /about is now the company page; only its "-dark" twin is still a template page.
+export const LEGACY_ROUTES = new Set(
+  templatePages.flatMap((page) => [`/${page}`, `/${page}-dark`]).filter((route) => route !== "/about"),
+);
