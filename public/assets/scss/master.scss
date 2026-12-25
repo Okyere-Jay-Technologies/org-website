@@ -47,3 +47,8 @@
 @import "layout/home-7";
 @import "layout/home-11";
 @import "utils/dir-rtl";
+
+// Company site design system. Imported last so it wins over template defaults.
+@import "site/tokens";
+@import "site/base";
+@import "site/ui";
