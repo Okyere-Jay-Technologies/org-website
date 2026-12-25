@@ -6,8 +6,9 @@
  */
 import { LEGACY_ROUTES } from "../src/lib/legacyRoutes.js";
 import { BANNED } from "../tests/banned.mjs";
+import { services } from "../src/data/services.js";
 
-const companyRoutes = ["/", "/about"];
+const companyRoutes = ["/", "/about", "/services", ...services.map((service) => `/services/${service.slug}`)];
 
 export default {
   routes: [...companyRoutes, ...LEGACY_ROUTES],
@@ -21,6 +22,7 @@ export default {
   forbidEmptyHash: true,
   // Per-route checks: { match: "/path" | RegExp, require: [RegExp], forbid: [RegExp] }.
   rules: [
+    { match: /^\/services\/[a-z-]+$/, require: [/<h1\b/, /Capabilities/, /Often combined with/, /rel="canonical" href="https:\/\/okyerejayconsult\.tech\/services\//] },
     { match: "/about", require: [/John Okyere/, /Placeholder/, /<h1\b/] },
     {
       match: "/",

@@ -8,11 +8,11 @@
     "start": "next start",
     "lint": "next lint",
     "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test \"tests/**/*.test.mjs\"",
-    "check:routes": "node scripts/check-routes.mjs",
-    "check:theme": "node scripts/check-theme.mjs",
-    "check:header": "node scripts/check-header.mjs",
-    "check:home": "node scripts/check-home.mjs",
-    "screenshots": "node scripts/screenshot.mjs"
+    "check:routes": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-routes.mjs",
+    "check:theme": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-theme.mjs",
+    "check:header": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-header.mjs",
+    "check:home": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-home.mjs",
+    "screenshots": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/screenshot.mjs"
   },
   "dependencies": {
     "@fortawesome/fontawesome-svg-core": "^6.4.0",
