@@ -77,11 +77,14 @@ async function main() {
       if (!type.includes("text/html")) continue;
       const html = await response.text();
 
-      for (const hit of findBanned(html)) {
-        failures.push(`${path}: contains banned string ${hit}`);
-      }
-      if (config.forbidEmptyHash && /href=(["'])#?\1/.test(html)) {
-        failures.push(`${path}: contains an empty or "#" link`);
+      const checkContent = config.checkContent ? config.checkContent(path) : true;
+      if (checkContent) {
+        for (const hit of findBanned(html)) {
+          failures.push(`${path}: contains banned string ${hit}`);
+        }
+        if (config.forbidEmptyHash && /href=(["'])#?\1/.test(html)) {
+          failures.push(`${path}: contains an empty or "#" link`);
+        }
       }
       for (const rule of routeRules(path)) {
         for (const needed of rule.require ?? []) {
@@ -92,7 +95,7 @@ async function main() {
         }
       }
 
-      if (config.crawl) {
+      if (config.crawl && checkContent) {
         for (const href of extract(html, /<a\b[^>]*\bhref="([^"]*)"/g)) {
           const linked = internalPath(href);
           if (linked && !pages.has(linked)) queue.push(linked);

@@ -11,6 +11,7 @@
     "check:routes": "node scripts/check-routes.mjs",
     "check:theme": "node scripts/check-theme.mjs",
     "check:header": "node scripts/check-header.mjs",
+    "check:home": "node scripts/check-home.mjs",
     "screenshots": "node scripts/screenshot.mjs"
   },
   "dependencies": {

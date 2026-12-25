@@ -48,6 +48,10 @@
 
 .ojt-main {
   flex: 1;
+  // The template sets overflow: hidden on <main>, which disables position: sticky.
+  // clip still prevents sideways overflow without creating a scroll container.
+  overflow: visible;
+  overflow-x: clip;
 
   &:focus {
     outline: none;
@@ -91,28 +95,5 @@
   &:hover {
     border-color: var(--brand);
     color: var(--brand);
-  }
-}
-
-// Temporary homepage hero (replaced in Task 7)
-.ojt-temp-hero {
-  padding: calc(var(--header-height) + 96px) 0 120px;
-
-  h1 {
-    max-width: 14ch;
-    margin-bottom: 24px;
-    font-size: var(--text-display);
-  }
-
-  p {
-    max-width: 56ch;
-    font-size: var(--text-lg);
-  }
-
-  &__actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 16px;
-    margin-top: 40px;
   }
 }

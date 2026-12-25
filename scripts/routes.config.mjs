@@ -1,26 +1,29 @@
 /**
  * Configuration for scripts/check-routes.mjs.
  *
- * Baseline: the routes that exist on the rebuild branch right now (Axtra template).
- * Later tasks replace this list with the company routes and turn on the stricter checks.
+ * Company pages get the full content checks. The Axtra template pages are still
+ * reachable until Task 10 moves them to _unused/; they are only checked for a 200.
  */
-const templatePages = [
-  "about", "blog", "blog-details", "blog-v2", "career", "category", "contact",
-  "creative-agency", "design-studio", "digital-agency", "digital-marketing", "error",
-  "faq", "job-details", "modern-agency", "personal-portfolio", "portfolio",
-  "portfolio-details", "portfolio-v2", "portfolio-v3", "portfolio-v4", "portfolio-v5",
-  "service", "service-details", "service-v2", "service-v3", "service-v4", "service-v5",
-  "service-v6", "startup-agency", "team", "team-details",
-];
+import { LEGACY_ROUTES } from "../src/lib/legacyRoutes.js";
+import { BANNED } from "../tests/banned.mjs";
+
+const companyRoutes = ["/"];
 
 export default {
-  routes: ["/", ...templatePages.flatMap((page) => [`/${page}`, `/${page}-dark`])],
-  // Follow internal links found on each page.
-  crawl: false,
+  routes: [...companyRoutes, ...LEGACY_ROUTES],
+  // Follow internal links found on company pages.
+  crawl: true,
+  // Which pages get the banned-string and empty-link checks.
+  checkContent: (path) => !LEGACY_ROUTES.has(path),
   // Strings (case-insensitive) or RegExps that must never appear in rendered HTML.
-  banned: [],
+  banned: BANNED,
   // Fail on href="#" and empty href attributes.
-  forbidEmptyHash: false,
+  forbidEmptyHash: true,
   // Per-route checks: { match: "/path" | RegExp, require: [RegExp], forbid: [RegExp] }.
-  rules: [],
+  rules: [
+    {
+      match: "/",
+      require: [/Sample project/, /<h1\b/, /rel="canonical" href="https:\/\/okyerejayconsult\.tech\/"/],
+    },
+  ],
 };

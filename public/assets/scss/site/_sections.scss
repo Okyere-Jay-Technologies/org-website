@@ -1,0 +1,197 @@
+/*----------------------------------------*/
+/*  SHARED SECTIONS, HEADINGS, CARDS, BADGES, CTA
+/*----------------------------------------*/
+
+.ojt-section {
+  padding-block: var(--space-section);
+
+  &--surface {
+    background-color: var(--surface);
+  }
+}
+
+// Two adjacent sections on the same background would double the gap between them.
+.ojt-section:not(.ojt-section--surface) + .ojt-section:not(.ojt-section--surface),
+.ojt-section--surface + .ojt-section--surface {
+  padding-top: calc(var(--space-section) * 0.35);
+}
+
+// Section heading
+.ojt-heading {
+  max-width: 760px;
+  margin-bottom: clamp(2.5rem, 2rem + 2vw, 4rem);
+
+  &--center {
+    margin-inline: auto;
+    text-align: center;
+
+    .ojt-eyebrow {
+      justify-content: center;
+    }
+  }
+
+  &__title {
+    font-size: var(--text-3xl);
+  }
+
+  &__lead {
+    max-width: 62ch;
+    margin-top: 20px;
+    font-size: var(--text-lg);
+    line-height: 1.6;
+  }
+
+  &--center &__lead {
+    margin-inline: auto;
+  }
+}
+
+.ojt-eyebrow--light {
+  color: #9fd9e4;
+}
+
+// Card base
+.ojt-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: clamp(1.5rem, 1.2rem + 1vw, 2rem);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background-color: var(--surface-raised);
+  color: var(--text-muted);
+  transition: border-color var(--duration) var(--ease), transform var(--duration) var(--ease),
+    box-shadow var(--duration) var(--ease);
+}
+
+a.ojt-card:hover {
+  border-color: var(--brand);
+  color: var(--text-muted);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-4px);
+}
+
+// Chips
+.ojt-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+
+  li {
+    padding: 6px 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-pill);
+    background-color: var(--surface);
+    font-size: var(--text-xs);
+    font-weight: 500;
+    color: var(--text);
+  }
+}
+
+// Badges
+.ojt-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-body-stack);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  line-height: 1.2;
+  text-transform: uppercase;
+
+  &--neutral {
+    background-color: var(--brand-tint);
+    color: var(--brand);
+  }
+
+  &--sample,
+  &--placeholder {
+    border: 1px dashed #b45309;
+    background-color: #fff7ed;
+    color: #9a3412;
+  }
+}
+
+[data-theme="dark"] .ojt-badge--sample,
+[data-theme="dark"] .ojt-badge--placeholder {
+  border-color: #f59e0b;
+  background-color: #2b1a07;
+  color: #fcd34d;
+}
+
+// Closing call to action
+.ojt-cta {
+  padding-block: 0 var(--space-section);
+
+  &__panel {
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--radius-lg);
+    background-color: #06232c;
+    isolation: isolate;
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background: linear-gradient(100deg, rgba(4, 22, 28, 0.96) 0%, rgba(4, 22, 28, 0.86) 45%, rgba(4, 22, 28, 0.35) 100%);
+    }
+  }
+
+  &__bg {
+    z-index: -2;
+    object-fit: cover;
+  }
+
+  &__content {
+    max-width: 680px;
+    padding: clamp(3rem, 2rem + 5vw, 6rem) clamp(1.5rem, 1rem + 4vw, 5rem);
+  }
+
+  &__title {
+    font-size: var(--text-3xl);
+    color: #ffffff !important;
+  }
+
+  &__text {
+    max-width: 52ch;
+    margin-top: 20px;
+    font-size: var(--text-lg);
+    color: #c9d8dd !important;
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px 28px;
+    align-items: center;
+    margin-top: 36px;
+  }
+
+  &__contact {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: var(--text-sm);
+    color: #e6f1f4 !important;
+
+    &:hover {
+      color: #9fd9e4 !important;
+    }
+  }
+}
+
+// Primary button on a dark panel keeps the same look in both themes.
+.ojt-btn--on-dark.ojt-btn--primary {
+  background-color: #3fb3c8;
+  color: #04161c;
+
+  &:hover {
+    background-color: #66c6d7;
+    color: #04161c;
+  }
+}

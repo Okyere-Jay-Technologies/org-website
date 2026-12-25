@@ -1,29 +1,29 @@
-import Button from "@/components/ui/Button";
+import FeaturedServices from "@/components/home/FeaturedServices";
+import Hero from "@/components/home/Hero";
+import Industries from "@/components/home/Industries";
+import Intro from "@/components/home/Intro";
+import LatestInsights from "@/components/home/LatestInsights";
+import SelectedProjects from "@/components/home/SelectedProjects";
+import CapabilitiesGrid from "@/components/sections/CapabilitiesGrid";
+import ProcessSection from "@/components/sections/ProcessSection";
+import WhyUs from "@/components/sections/WhyUs";
+import CTASection from "@/components/ui/CTASection";
 import Seo, { organizationJsonLd } from "@/components/ui/Seo";
-import { getContactCta } from "@/data/navigation";
-import { site } from "@/data/site";
 
-// Temporary homepage while the full homepage is built (Task 7).
 export default function Home() {
-  const cta = getContactCta();
   return (
     <>
       <Seo path="/" jsonLd={organizationJsonLd()} />
-      <section className="ojt-temp-hero">
-        <div className="ojt-container">
-          <p className="ojt-eyebrow">Technology solutions and consulting</p>
-          <h1>{site.tagline}</h1>
-          <p>{site.message}</p>
-          <div className="ojt-temp-hero__actions">
-            <Button href={cta.href} size="lg">
-              {cta.label}
-            </Button>
-            <Button href="/services" variant="secondary" size="lg">
-              Explore our services
-            </Button>
-          </div>
-        </div>
-      </section>
+      <Hero />
+      <Intro />
+      <CapabilitiesGrid />
+      <FeaturedServices />
+      <Industries />
+      <WhyUs />
+      <ProcessSection />
+      <SelectedProjects />
+      <LatestInsights />
+      <CTASection />
     </>
   );
 }

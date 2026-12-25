@@ -25,6 +25,8 @@ export const themeInitScript = `(function () {
     if (${JSON.stringify(THEMES)}.indexOf(stored) !== -1) theme = stored;
   } catch (error) {}
   var root = document.documentElement;
+  // Lets CSS hide scroll-reveal content only when JavaScript can reveal it again.
+  if (root.classList) root.classList.add("ojt-js");
   root.setAttribute("data-theme", theme);
   root.style.colorScheme = theme;
   if (document.body) document.body.classList.toggle("dark", theme === "dark");

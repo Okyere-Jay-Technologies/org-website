@@ -1,0 +1,61 @@
+#!/usr/bin/env node
+/**
+ * Browser check for homepage behavior. Run `pnpm build` first.
+ * - The featured-services column stays pinned while its panels scroll, and highlights the panel in view.
+ * - No horizontal overflow at desktop, tablet or mobile widths.
+ * - Every image has loaded with a non-zero size once scrolled into view.
+ */
+import { launchBrowser } from "./lib/browser.mjs";
+import { startServer } from "./lib/server.mjs";
+
+const checks = [];
+const expect = (label, ok, detail = "") => checks.push({ label, ok, detail });
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+const { base, stop } = await startServer();
+const page = await launchBrowser();
+try {
+  await page.viewport(1440, 900);
+  await page.goto(`${base}/`);
+  const tops = [];
+  for (const slug of ["software-engineering", "cloud-devops", "cybersecurity"]) {
+    await page.evaluate(
+      `window.scrollTo(0, document.getElementById('featured-${slug}').getBoundingClientRect().top + window.scrollY - 200)`,
+    );
+    await wait(500);
+    const state = await page.evaluate(`({
+      top: Math.round(document.querySelector('.ojt-featured__aside').getBoundingClientRect().top),
+      active: document.querySelector('.ojt-featured__nav a.is-active')?.getAttribute('href'),
+    })`);
+    tops.push(state.top);
+    expect(`featured nav highlights ${slug}`, state.active === `#featured-${slug}`, state.active);
+  }
+  expect("featured column stays pinned while scrolling", tops.slice(1).every((top) => top > 0 && top === tops[1]), tops.join(", "));
+
+  for (const width of [1440, 1024, 768, 390]) {
+    await page.viewport(width, 900, width < 768);
+    await page.goto(`${base}/`);
+    await wait(300);
+    const overflow = await page.evaluate("document.documentElement.scrollWidth - window.innerWidth");
+    expect(`no horizontal overflow at ${width}px`, overflow <= 0, `${overflow}px`);
+  }
+
+  await page.viewport(1440, 900);
+  await page.goto(`${base}/`);
+  const broken = await page.evaluate(`(async () => {
+    document.querySelectorAll('img[loading="lazy"]').forEach((img) => { img.loading = "eager"; });
+    await Promise.race([
+      Promise.all([...document.images].map((img) => img.decode().catch(() => null))),
+      new Promise((r) => setTimeout(r, 10000)),
+    ]);
+    return [...document.images].filter((img) => !img.complete || img.naturalWidth === 0).map((img) => img.getAttribute('src'));
+  })()`);
+  expect("all images load", broken.length === 0, broken.join(", "));
+  expect("no console errors", page.consoleErrors.length === 0, page.consoleErrors.join(" | "));
+} finally {
+  await page.close();
+  stop();
+}
+
+for (const check of checks) console.log(`${check.ok ? "PASS" : "FAIL"}  ${check.label}${check.ok ? "" : `  (${check.detail})`}`);
+if (checks.some((check) => !check.ok)) process.exitCode = 1;
