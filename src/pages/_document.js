@@ -6,15 +6,12 @@ export default function Document() {
     <Html lang="en" data-theme={DEFAULT_THEME}>
       <Head>
         <meta name="color-scheme" content="light dark" />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&display=swap"
-          rel="stylesheet"
-        ></link>
-        <link
-          rel="icon"
-          type="image/x-icon"
-          href="/assets/imgs/logo/favicon.png"
-        />
+        <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+        <meta name="theme-color" content="#0a1317" media="(prefers-color-scheme: dark)" />
+        <link rel="icon" href="/brand/favicon.ico" sizes="any" />
+        <link rel="icon" href="/brand/favicon-32.png" type="image/png" sizes="32x32" />
+        <link rel="apple-touch-icon" href="/brand/apple-touch-icon.png" />
+        <link rel="manifest" href="/site.webmanifest" />
       </Head>
       <body>
         {/* Runs before the page paints so the saved theme never flashes. */}
