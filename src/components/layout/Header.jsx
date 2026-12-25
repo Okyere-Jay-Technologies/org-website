@@ -174,7 +174,7 @@ export default function Header() {
         Skip to content
       </a>
       <div className="ojt-header__bar ojt-container">
-        <Logo priority height={40} className="ojt-header__logo" />
+        <Logo priority height={48} className="ojt-header__logo" />
 
         <nav className="ojt-nav" aria-label="Main">
           <ul className="ojt-nav__list">

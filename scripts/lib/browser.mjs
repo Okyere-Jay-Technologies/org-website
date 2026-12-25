@@ -144,6 +144,14 @@ export async function launchBrowser() {
       }
       return result.result.value;
     },
+    async press(key, { shift = false } = {}) {
+      const codes = { Escape: 27, Tab: 9, Enter: 13 };
+      const base = { key, code: key, windowsVirtualKeyCode: codes[key], modifiers: shift ? 8 : 0 };
+      // Enter must carry text to activate buttons, as a real keypress does.
+      const down = key === "Enter" ? { type: "keyDown", text: "\r", unmodifiedText: "\r" } : { type: "rawKeyDown" };
+      await send("Input.dispatchKeyEvent", { ...down, ...base });
+      await send("Input.dispatchKeyEvent", { type: "keyUp", ...base });
+    },
     async addInitScript(source) {
       await send("Page.addScriptToEvaluateOnNewDocument", { source });
     },

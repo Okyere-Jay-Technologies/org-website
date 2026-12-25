@@ -32,7 +32,7 @@ importers:
         specifier: ^5.2.3
         version: 5.3.8(@popperjs/core@2.11.8)
       gsap:
-        specifier: ^3.11.5
+        specifier: ^3.13.0
         version: 3.15.0
       jquery:
         specifier: ^3.6.4

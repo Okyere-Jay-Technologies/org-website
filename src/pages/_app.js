@@ -6,7 +6,9 @@ import "@fortawesome/fontawesome-free/css/all.min.css";
 
 import { config } from "@fortawesome/fontawesome-svg-core";
 import { Inter, Playfair_Display } from "next/font/google";
+import SiteLayout from "@/components/layout/SiteLayout";
 import { ThemeProvider } from "@/components/theme/ThemeProvider";
+import { LEGACY_ROUTES } from "@/lib/legacyRoutes";
 
 config.autoAddCss = false;
 
@@ -14,7 +16,8 @@ config.autoAddCss = false;
 const inter = Inter({ subsets: ["latin"], display: "swap" });
 const playfair = Playfair_Display({ subsets: ["latin"], display: "swap" });
 
-export default function App({ Component, pageProps }) {
+export default function App({ Component, pageProps, router }) {
+  const page = <Component {...pageProps} />;
   return (
     <ThemeProvider>
       {/* Expose the font families as tokens on :root, where --font-*-stack is defined. */}
@@ -24,7 +27,7 @@ export default function App({ Component, pageProps }) {
           --font-heading: ${playfair.style.fontFamily};
         }
       `}</style>
-      <Component {...pageProps} />
+      {LEGACY_ROUTES.has(router.pathname) ? page : <SiteLayout>{page}</SiteLayout>}
     </ThemeProvider>
   );
 }

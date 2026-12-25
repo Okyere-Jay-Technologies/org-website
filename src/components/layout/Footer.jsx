@@ -38,7 +38,7 @@ export default function Footer() {
       <div className="ojt-container">
         <div className="ojt-footer__top">
           <div className="ojt-footer__brand">
-            <Logo variant="full" height={120} />
+            <Logo variant="full" height={104} />
             <p className="ojt-footer__blurb">{site.message}</p>
             <Button href={cta.href} variant="secondary">
               {cta.label}

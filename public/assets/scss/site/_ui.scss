@@ -25,6 +25,7 @@
 
   &::before {
     content: "";
+    flex-shrink: 0;
     width: 28px;
     height: 1px;
     background-color: currentColor;

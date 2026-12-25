@@ -15,6 +15,8 @@ const VARIANTS = {
 export default function Logo({ variant = "lockup", height = 44, href = "/", priority = false, className = "" }) {
   const source = VARIANTS[variant];
   const width = Math.round((source.width / source.height) * height);
+  // Inline size so global image rules (height: auto) cannot resize the logo.
+  const style = { width: `${width}px`, height: `${height}px` };
   const images = (
     <>
       <Image
@@ -22,6 +24,7 @@ export default function Logo({ variant = "lockup", height = 44, href = "/", prio
         src={source.light}
         width={width}
         height={height}
+        style={style}
         alt="OKYERE JAY TECHNOLOGIES"
         priority={priority}
       />
@@ -30,6 +33,7 @@ export default function Logo({ variant = "lockup", height = 44, href = "/", prio
         src={source.dark}
         width={width}
         height={height}
+        style={style}
         alt=""
         aria-hidden="true"
         priority={priority}

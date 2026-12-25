@@ -1,9 +1,9 @@
-// GSAP Plugins
+// GSAP plugins from the npm package. Since GSAP 3.13 every plugin, including
+// ScrollSmoother and SplitText, ships free in the public package.
+export { ScrollTrigger } from "gsap/ScrollTrigger";
+export { ScrollSmoother } from "gsap/ScrollSmoother";
+export { ScrollToPlugin } from "gsap/ScrollToPlugin";
+export { SplitText } from "gsap/SplitText";
 
-export { default as ScrollTrigger } from "../../public/assets/gsap-plugins/ScrollTrigger.min";
-export { default as ScrollSmoother } from "../../public/assets/gsap-plugins/ScrollSmoother.min.js";
-export { default as ScrollToPlugin } from "../../public/assets/gsap-plugins/ScrollToPlugin.min";
-export { default as SplitText } from "../../public/assets/gsap-plugins/SplitText.min.js";
-
-// Chroma
+// Chroma (not GSAP). Only the legacy Footer1 uses it.
 export { default as chroma } from "../../public/assets/gsap-plugins/chroma.min.js";
