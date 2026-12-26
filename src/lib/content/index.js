@@ -6,8 +6,15 @@
  * Every function returns JSON-serializable data (no undefined values), as Next.js props require.
  */
 import { fileSource } from "./files.js";
+import { supabaseSource } from "./supabase.js";
 
-let source = fileSource;
+const hasSupabase = () =>
+  Boolean(
+    process.env.NEXT_PUBLIC_SUPABASE_URL &&
+      (process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY),
+  );
+
+let source = hasSupabase() ? supabaseSource : fileSource;
 
 /** Lets tests or the Supabase adapter swap the source. */
 export function setContentSource(next) {

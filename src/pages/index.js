@@ -22,8 +22,8 @@ export default function Home({ company, services, featured, industries, projects
     <>
       <Seo path="/" jsonLd={organizationJsonLd(site)} />
       <Hero domains={company.domains} image={company.images.hero} />
-      <LogoMarquee items={partners} />
       <Intro image={company.images.intro} />
+      <LogoMarquee items={partners} />
       <CapabilitiesGrid services={services} />
       <FeaturedServices services={featured} />
       <Industries industries={industries} moreHref="/industries" />

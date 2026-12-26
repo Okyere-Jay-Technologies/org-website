@@ -1,6 +1,10 @@
 User-agent: *
 Allow: /
 
+# Do not crawl admin or API endpoints
+Disallow: /admin
+Disallow: /api
+
 # Do not index sample or draft content
 Disallow: /projects/sample-
 Disallow: /blog/sample-

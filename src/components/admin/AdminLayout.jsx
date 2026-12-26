@@ -1,29 +1,31 @@
 /**
  * Shared shell for admin CMS pages.
- * Renders a minimal authenticated shell (sidebar nav, main area).
- * Pages set `Component.layout = "none"` to escape the site layout and use this instead.
+ * Filters navigation links by role so staff only see sections they can access.
  */
 import Link from "next/link";
 import { useRouter } from "next/router";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 
 const NAV = [
-  { href: "/admin", label: "Dashboard" },
-  { href: "/admin/services", label: "Services" },
-  { href: "/admin/projects", label: "Projects" },
-  { href: "/admin/posts", label: "Blog posts" },
-  { href: "/admin/team", label: "Team" },
-  { href: "/admin/partners", label: "Partners" },
-  { href: "/admin/gallery", label: "Gallery" },
-  { href: "/admin/roles", label: "Open roles" },
-  { href: "/admin/applications", label: "Applications" },
-  { href: "/admin/impact", label: "Impact" },
-  { href: "/admin/settings", label: "Settings" },
+  { href: "/admin", label: "Dashboard", roles: ["admin", "editor", "hr"] },
+  { href: "/admin/services", label: "Services", roles: ["admin", "editor"] },
+  { href: "/admin/projects", label: "Projects", roles: ["admin", "editor"] },
+  { href: "/admin/posts", label: "Blog posts", roles: ["admin", "editor"] },
+  { href: "/admin/team", label: "Team", roles: ["admin", "editor"] },
+  { href: "/admin/partners", label: "Partners", roles: ["admin", "editor"] },
+  { href: "/admin/gallery", label: "Gallery", roles: ["admin", "editor"] },
+  { href: "/admin/impact", label: "Impact", roles: ["admin", "editor"] },
+  { href: "/admin/messages", label: "Messages", roles: ["admin", "editor"] },
+  { href: "/admin/roles", label: "Open roles", roles: ["admin", "hr"] },
+  { href: "/admin/applications", label: "Applications", roles: ["admin", "hr"] },
+  { href: "/admin/audit", label: "Activity log", roles: ["admin"] },
+  { href: "/admin/settings", label: "Settings", roles: ["admin"] },
 ];
 
 export default function AdminLayout({ children, role }) {
   const router = useRouter();
   const supabase = getSupabaseBrowserClient();
+  const links = role ? NAV.filter((item) => item.roles.includes(role)) : NAV;
 
   async function signOut() {
     if (supabase) await supabase.auth.signOut();
@@ -36,9 +38,11 @@ export default function AdminLayout({ children, role }) {
         <p className="ojt-admin-sidebar__brand">OJT Admin</p>
         <nav aria-label="Admin navigation">
           <ul>
-            {NAV.map((item) => (
+            {links.map((item) => (
               <li key={item.href}>
-                <Link href={item.href} className={router.pathname === item.href ? "is-active" : ""}>{item.label}</Link>
+                <Link href={item.href} className={router.pathname === item.href ? "is-active" : ""}>
+                  {item.label}
+                </Link>
               </li>
             ))}
           </ul>

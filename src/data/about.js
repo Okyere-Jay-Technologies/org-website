@@ -7,6 +7,7 @@ export const overviewTitle = "A technology partner from strategy to production";
 
 export const overview = [
   "OKYERE JAY TECHNOLOGIES is a technology solutions and consulting company based in Accra, Ghana. We help organizations plan, build, integrate and run technology across the whole spectrum: software and AI, cloud and cybersecurity, connected devices, training and emerging technologies.",
+  "Our focus is on resilient, scalable digital infrastructure rather than fragile legacy workarounds. We bring together cloud architecture, software engineering, cybersecurity, DevOps and applied R&D to translate complex problems into production-ready solutions.",
   "Our clients range from startups building a first product to enterprises and public institutions modernizing critical systems. What they share is a need for a partner who understands the business problem and has the engineering depth to solve it properly.",
 ];
 

@@ -13,7 +13,7 @@
  * `dept`: department label shown as a filter
  * `body`: same block format as blog posts (p, h2, list, steps, quote)
  */
-export const DEPARTMENTS = ["Engineering", "Data & AI", "Consulting"];
+export const DEPARTMENTS = ["Engineering", "Cloud & DevOps", "Cybersecurity", "Data & AI", "Consulting"];
 
 export const roles = [
   {
@@ -65,6 +65,40 @@ export const roles = [
       { type: "list", items: ["Lead discovery and scoping conversations with clients", "Develop technology strategies and roadmaps", "Define requirements and work with delivery teams", "Facilitate workshops and present recommendations"] },
       { type: "h2", text: "What we are looking for" },
       { type: "list", items: ["Experience in a technology consulting or product role", "Strong written and verbal communication", "Ability to simplify complex topics for different audiences", "Broad curiosity about technology and its business applications"] },
+    ],
+  },
+  {
+    slug: "sample-cloud-devops-engineer",
+    sample: true,
+    title: "Cloud & DevOps Engineer",
+    dept: "Cloud & DevOps",
+    type: "Full-time",
+    location: "Accra, Ghana",
+    summary: "Architect cloud infrastructure, automate CI/CD pipelines and strengthen reliability across production systems.",
+    body: [
+      { type: "h2", text: "About the role" },
+      { type: "p", text: "You will build and operate resilient cloud environments, container platforms and automated delivery workflows that help engineering teams ship safely." },
+      { type: "h2", text: "What you will do" },
+      { type: "list", items: ["Design infrastructure as code for cloud deployments", "Build automated CI/CD pipelines with testing and security checks", "Configure monitoring, logging and alerting for production services", "Support incident response and post-incident improvements"] },
+      { type: "h2", text: "What we are looking for" },
+      { type: "list", items: ["Hands-on experience with AWS, Azure or Google Cloud", "Familiarity with containers, Linux and CI/CD automation", "Careful approach to security, backups and cost awareness", "Clear documentation and collaborative problem solving"] },
+    ],
+  },
+  {
+    slug: "sample-cybersecurity-engineer",
+    sample: true,
+    title: "Cybersecurity Engineer",
+    dept: "Cybersecurity",
+    type: "Full-time",
+    location: "Accra, Ghana",
+    summary: "Help organizations assess risk, implement zero-trust controls and build security into software and infrastructure.",
+    body: [
+      { type: "h2", text: "About the role" },
+      { type: "p", text: "You will work across engineering and consulting teams to perform security assessments, harden cloud and application architectures and guide practical remediation." },
+      { type: "h2", text: "What you will do" },
+      { type: "list", items: ["Conduct application, cloud and network security assessments", "Advise teams on identity, access management and zero-trust design", "Integrate security scanning into delivery pipelines", "Help draft security standards, policies and response plans"] },
+      { type: "h2", text: "What we are looking for" },
+      { type: "list", items: ["Practical grounding in web, API or cloud security", "Ability to prioritize risk and explain trade-offs clearly", "Interest in applied cryptography and compliance frameworks", "Strong ethical standards and attention to detail"] },
     ],
   },
 ];

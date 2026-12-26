@@ -1,22 +1,28 @@
 /**
  * Generic CMS list+edit page.
- * Props:
- *   title        string   - page heading
- *   apiPath      string   - e.g. "/api/admin/posts"
- *   columns      Array<{ key, label }> - which fields to show in the table
- *   editFields   Array<{ key, label, type? }> - fields shown in the edit form
- *   canCreate    boolean  - show Create button
- *   canDelete    boolean  - show Delete button
- *   role         string   - current user role (for display)
+ * Supports text, textarea, select and checkbox fields, surfaces server error messages,
+ * and triggers best-effort on-demand ISR revalidation after mutations.
  */
 import AdminLayout from "./AdminLayout";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+
+const REVALIDATE_MAP = {
+  "/api/admin/services": ["/", "/services"],
+  "/api/admin/projects": ["/", "/projects"],
+  "/api/admin/posts": ["/", "/blog"],
+  "/api/admin/team": ["/about", "/leadership"],
+  "/api/admin/partners": ["/", "/partners"],
+  "/api/admin/gallery": ["/gallery"],
+  "/api/admin/roles": ["/careers"],
+  "/api/admin/impact": ["/impact"],
+};
 
 function EditForm({ item, fields, onSave, onCancel, canDelete, onDelete }) {
   const [values, setValues] = useState(item ? { ...item } : {});
   const [saving, setSaving] = useState(false);
 
-  const set = (key) => (e) => setValues((prev) => ({ ...prev, [key]: e.target.value }));
+  const set = (key, type) => (e) =>
+    setValues((prev) => ({ ...prev, [key]: type === "checkbox" ? e.target.checked : e.target.value }));
 
   async function handleSave(e) {
     e.preventDefault();
@@ -26,7 +32,7 @@ function EditForm({ item, fields, onSave, onCancel, canDelete, onDelete }) {
   }
 
   return (
-    <div className="ojt-cms-modal">
+    <div className="ojt-cms-modal" role="dialog" aria-modal="true">
       <div className="ojt-cms-modal__card">
         <h2>{item?.id ? "Edit" : "Create"}</h2>
         <form onSubmit={handleSave}>
@@ -35,6 +41,15 @@ function EditForm({ item, fields, onSave, onCancel, canDelete, onDelete }) {
               <label htmlFor={`field-${field.key}`} className="ojt-field__label">{field.label}</label>
               {field.type === "textarea" ? (
                 <textarea id={`field-${field.key}`} rows={6} value={values[field.key] ?? ""} onChange={set(field.key)} />
+              ) : field.type === "select" ? (
+                <select id={`field-${field.key}`} value={values[field.key] ?? ""} onChange={set(field.key)}>
+                  <option value="">Select…</option>
+                  {(field.options ?? []).map((opt) => (
+                    <option key={opt} value={opt}>{opt}</option>
+                  ))}
+                </select>
+              ) : field.type === "checkbox" ? (
+                <input id={`field-${field.key}`} type="checkbox" checked={Boolean(values[field.key])} onChange={set(field.key, "checkbox")} />
               ) : (
                 <input id={`field-${field.key}`} type={field.type ?? "text"} value={values[field.key] ?? ""} onChange={set(field.key)} />
               )}
@@ -57,29 +72,65 @@ function EditForm({ item, fields, onSave, onCancel, canDelete, onDelete }) {
 
 export default function CmsListPage({ title, apiPath, columns, editFields, canCreate, canDelete, role }) {
   const [rows, setRows] = useState(null);
-  const [editing, setEditing] = useState(null); // null | row object | "new"
+  const [editing, setEditing] = useState(null);
   const [error, setError] = useState("");
 
-  async function load() {
+  const load = useCallback(async () => {
     const res = await fetch(apiPath);
-    if (res.ok) setRows(await res.json());
-    else setError("Could not load data.");
-  }
+    const data = await res.json().catch(() => null);
+    if (res.ok && Array.isArray(data)) {
+      setRows(data);
+      setError("");
+    } else {
+      setError(data?.error || "Could not load data.");
+      setRows([]);
+    }
+  }, [apiPath]);
 
-  useEffect(() => { load(); }, [apiPath]);
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  async function revalidateAffected() {
+    const paths = REVALIDATE_MAP[apiPath];
+    if (!paths) return;
+    await fetch("/api/revalidate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ paths }),
+    }).catch(() => null);
+  }
 
   async function handleSave(values) {
     const method = values.id ? "PUT" : "POST";
-    const res = await fetch(apiPath, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(values) });
-    if (res.ok) { setEditing(null); load(); }
-    else setError("Save failed.");
+    const res = await fetch(apiPath, {
+      method,
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(values),
+    });
+    if (res.ok) {
+      setEditing(null);
+      await Promise.all([load(), revalidateAffected()]);
+    } else {
+      const data = await res.json().catch(() => ({}));
+      setError(data?.error || "Save failed.");
+    }
   }
 
   async function handleDelete(id) {
     if (!window.confirm("Delete this item?")) return;
-    const res = await fetch(apiPath, { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id }) });
-    if (res.ok) { setEditing(null); load(); }
-    else setError("Delete failed.");
+    const res = await fetch(apiPath, {
+      method: "DELETE",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id }),
+    });
+    if (res.ok) {
+      setEditing(null);
+      await Promise.all([load(), revalidateAffected()]);
+    } else {
+      const data = await res.json().catch(() => ({}));
+      setError(data?.error || "Delete failed.");
+    }
   }
 
   return (
@@ -91,7 +142,7 @@ export default function CmsListPage({ title, apiPath, columns, editFields, canCr
             <button onClick={() => setEditing({})} className="ojt-cms-btn ojt-cms-btn--primary">+ Create</button>
           )}
         </div>
-        {error && <p className="ojt-form-error">{error}</p>}
+        {error && <p className="ojt-form-error" role="alert">{error}</p>}
         {rows === null ? (
           <p>Loading…</p>
         ) : rows.length === 0 ? (

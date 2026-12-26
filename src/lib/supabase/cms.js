@@ -4,8 +4,8 @@
  * Returns { data, error } to match Supabase's own convention.
  *
  * Table structure (see docs/cms-schema.sql for the full schema):
- *   services, projects, posts, team, partners, gallery,
- *   roles (careers), applications, impact_figures, site_settings
+ *   site_settings, services, projects, posts, team, partners, gallery,
+ *   open_roles, applications, contact_messages, impact_figures, audit_log
  */
 import { getSupabaseAdminClient } from "./server";
 
@@ -37,7 +37,32 @@ export async function deleteRow(table, id) {
   return db().from(table).delete().eq("id", id);
 }
 
+/** Best-effort audit log entry. Never throws so primary mutations succeed. */
+export async function logAudit({ user = null, role = null, action, table, recordId = null, summary = null }) {
+  try {
+    const client = getSupabaseAdminClient();
+    if (!client) return;
+    await client.from("audit_log").insert({
+      actor_id: user?.id ?? null,
+      actor_email: user?.email ?? null,
+      actor_role: role ?? user?.user_metadata?.role ?? null,
+      action,
+      table_name: table,
+      record_id: recordId ? String(recordId) : null,
+      summary: summary ? String(summary).slice(0, 240) : null,
+    });
+  } catch {
+    // Non-fatal: logging failure must not break admin operations.
+  }
+}
+
 // ── Specific helpers ───────────────────────────────────────────────────────────
+
+export const siteSettings = {
+  list: () => listRows("site_settings", { orderBy: "key", ascending: true }),
+  upsert: (key, value) =>
+    db().from("site_settings").upsert({ key, value, updated_at: new Date().toISOString() }, { onConflict: "key" }).select().single(),
+};
 
 export const services = {
   list: () => listRows("services", { orderBy: "sort_order", ascending: true }),
@@ -64,7 +89,9 @@ export const posts = {
 export const team = {
   list: () => listRows("team", { orderBy: "sort_order", ascending: true }),
   get: (id) => getRow("team", id),
+  insert: (row) => insertRow("team", row),
   update: (id, patch) => updateRow("team", id, { ...patch, updated_at: new Date().toISOString() }),
+  delete: (id) => deleteRow("team", id),
 };
 
 export const partners = {
@@ -94,11 +121,31 @@ export const openRoles = {
 export const applications = {
   list: () => listRows("applications"),
   get: (id) => getRow("applications", id),
+  insert: (row) => insertRow("applications", row),
   updateStatus: (id, status) => updateRow("applications", id, { status, reviewed_at: new Date().toISOString() }),
+  update: (id, patch) =>
+    updateRow("applications", id, {
+      ...patch,
+      ...(patch.status ? { reviewed_at: new Date().toISOString() } : {}),
+    }),
   delete: (id) => deleteRow("applications", id),
+};
+
+export const contactMessages = {
+  list: () => listRows("contact_messages"),
+  get: (id) => getRow("contact_messages", id),
+  insert: (row) => insertRow("contact_messages", row),
+  update: (id, patch) => updateRow("contact_messages", id, { ...patch, updated_at: new Date().toISOString() }),
+  delete: (id) => deleteRow("contact_messages", id),
 };
 
 export const impact = {
   list: () => listRows("impact_figures", { orderBy: "sort_order", ascending: true }),
-  update: (id, patch) => updateRow("impact_figures", id, patch),
+  insert: (row) => insertRow("impact_figures", row),
+  update: (id, patch) => updateRow("impact_figures", id, { ...patch, updated_at: new Date().toISOString() }),
+  delete: (id) => deleteRow("impact_figures", id),
+};
+
+export const auditLog = {
+  list: ({ limit = 100 } = {}) => db().from("audit_log").select("*").order("created_at", { ascending: false }).limit(limit),
 };

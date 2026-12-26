@@ -155,4 +155,235 @@ export const posts = [
       },
     ],
   },
+  {
+    slug: "sample-scalable-architecture",
+    sample: true,
+    title: "Designing scalable architecture for high-traffic applications",
+    category: "Cloud",
+    image: "/images/company/data-center.webp",
+    summary: "Core patterns for keeping web platforms fast and dependable as traffic and complexity grow.",
+    body: [
+      {
+        type: "p",
+        text: "Applications rarely break because of one dramatic flaw. More often, growth exposes tight coupling, slow database queries and manual release steps that were fine when traffic was light.",
+      },
+      { type: "h2", text: "Separate concerns cleanly" },
+      {
+        type: "p",
+        text: "Keep web tiers stateless so additional instances can be added without moving user sessions around. Push heavy background tasks onto queues so user-facing requests stay responsive.",
+      },
+      { type: "h2", text: "Build resilience into data access" },
+      {
+        type: "list",
+        items: [
+          "Measure slow queries and add indexes before upgrading hardware",
+          "Cache frequently read responses with clear expiry rules",
+          "Use timeouts and bounded retries for external API calls",
+          "Plan backups and test restores as part of routine operations",
+        ],
+      },
+      { type: "h2", text: "Observe before scaling" },
+      {
+        type: "p",
+        text: "Structured logs, metrics and distributed traces show where time is actually spent. Observability turns guesswork into clear engineering decisions.",
+      },
+      {
+        type: "quote",
+        text: "Design for the simplest architecture that can grow smoothly, and measure everything that matters.",
+      },
+    ],
+  },
+  {
+    slug: "sample-zero-trust-networks",
+    sample: true,
+    title: "Zero-trust network models for modern organizations",
+    category: "Security",
+    image: "/images/services/cybersecurity.webp",
+    summary: "Why identity, device health and least-privilege access matter more than a traditional office perimeter.",
+    body: [
+      {
+        type: "p",
+        text: "When staff work across offices, cloud apps and remote connections, trusting everything inside a single network boundary no longer protects sensitive systems.",
+      },
+      { type: "h2", text: "Verify every request" },
+      {
+        type: "p",
+        text: "Zero-trust architecture evaluates identity, device posture and context before granting access to an application or data store, regardless of where the request originates.",
+      },
+      { type: "h2", text: "Practical starting steps" },
+      {
+        type: "steps",
+        items: [
+          "Centralize identity with single sign-on and multi-factor authentication",
+          "Segment internal networks so lateral movement is restricted",
+          "Grant narrow permissions and review elevated access regularly",
+          "Monitor authentication events and alert on unusual patterns",
+        ],
+      },
+      {
+        type: "quote",
+        text: "Assume the network is untrusted, and protect every workload on its own merits.",
+      },
+    ],
+  },
+  {
+    slug: "sample-multi-cloud-strategy",
+    sample: true,
+    title: "Multi-cloud strategy: reducing vendor lock-in",
+    category: "Cloud",
+    image: "/images/services/cloud-devops.webp",
+    summary: "How to balance portability, operational simplicity and cloud-native services without over-engineering.",
+    body: [
+      {
+        type: "p",
+        text: "Using more than one cloud provider can improve resilience and negotiation leverage, yet running everything identically everywhere adds real operational cost.",
+      },
+      { type: "h2", text: "Choose open foundations" },
+      {
+        type: "list",
+        items: [
+          "Package workloads in containers for consistent runtime behavior",
+          "Define infrastructure with declarative code and version control",
+          "Use standard observability formats rather than closed agents",
+          "Keep application data models portable with documented schemas",
+        ],
+      },
+      { type: "h2", text: "Adopt deliberately" },
+      {
+        type: "p",
+        text: "Match each workload to the provider strengths that matter most, while keeping shared security policies, identity and deployment pipelines consistent across teams.",
+      },
+      {
+        type: "quote",
+        text: "Portability is a risk-management choice, not a reason to avoid useful managed services.",
+      },
+    ],
+  },
+  {
+    slug: "sample-kubernetes-orchestration",
+    sample: true,
+    title: "Operating containers and Kubernetes reliably",
+    category: "Cloud",
+    image: "/images/company/devops-loop.webp",
+    summary: "Operational habits that keep container platforms predictable for product engineering teams.",
+    body: [
+      {
+        type: "p",
+        text: "Container orchestration simplifies scaling and deployment, but clusters still need disciplined defaults for security, upgrades and resource planning.",
+      },
+      { type: "h2", text: "Set clear guardrails" },
+      {
+        type: "list",
+        items: [
+          "Define resource requests and limits for every workload",
+          "Run containers as non-root users with minimal base images",
+          "Automate health probes and rolling updates",
+          "Store secrets outside container images and rotate them regularly",
+        ],
+      },
+      { type: "h2", text: "Plan for upgrades early" },
+      {
+        type: "p",
+        text: "Keep clusters close to supported releases and rehearse upgrades in staging environments before touching production traffic.",
+      },
+      {
+        type: "quote",
+        text: "A calm platform gives developers fast feedback and safe defaults.",
+      },
+    ],
+  },
+  {
+    slug: "sample-smart-contract-security",
+    sample: true,
+    title: "Securing smart contracts: key auditing patterns",
+    category: "Security",
+    image: "/images/services/research-development.webp",
+    summary: "Essential engineering checks when designing decentralized protocols and on-chain workflows.",
+    body: [
+      {
+        type: "p",
+        text: "Smart contracts execute immutably in public environments. Careful design, simple code paths and thorough testing are critical before any deployment.",
+      },
+      { type: "h2", text: "Common areas to inspect" },
+      {
+        type: "list",
+        items: [
+          "Access controls on administrative and upgrade functions",
+          "Re-entrancy protection and safe external call ordering",
+          "Input validation, boundary checks and arithmetic invariants",
+          "Emergency pause procedures and clear incident ownership",
+        ],
+      },
+      { type: "h2", text: "Test beyond happy paths" },
+      {
+        type: "p",
+        text: "Combine unit tests, fuzzing and peer reviews with an independent external audit so subtle edge cases are caught before launch.",
+      },
+      {
+        type: "quote",
+        text: "Simplicity is the strongest security feature in cryptographic and on-chain code.",
+      },
+    ],
+  },
+  {
+    slug: "sample-ai-threat-detection",
+    sample: true,
+    title: "AI-assisted threat detection in cybersecurity defense",
+    category: "Data & AI",
+    image: "/images/services/ai-data-automation.webp",
+    summary: "How machine learning helps security teams surface anomalies faster while keeping humans in the loop.",
+    body: [
+      {
+        type: "p",
+        text: "Modern environments generate far more logs than any team can inspect manually. Applied analytics and machine learning help filter noise and highlight behavior worth investigating.",
+      },
+      { type: "h2", text: "Where models add value" },
+      {
+        type: "list",
+        items: [
+          "Spot unusual login times, locations or access patterns",
+          "Group related alerts so analysts see full incident timelines",
+          "Prioritize high-risk vulnerabilities using asset context",
+          "Assist analysts with concise summaries during triage",
+        ],
+      },
+      { type: "h2", text: "Keep oversight strong" },
+      {
+        type: "p",
+        text: "Automated signals should support trained responders rather than replace judgment. Track false positives, audit automated actions and review model inputs regularly.",
+      },
+      {
+        type: "quote",
+        text: "Effective defense pairs fast pattern detection with clear human accountability.",
+      },
+    ],
+  },
+  {
+    slug: "sample-sre-reliability-playbook",
+    sample: true,
+    title: "Site reliability fundamentals for distributed systems",
+    category: "Cloud",
+    image: "/images/hero/network.webp",
+    summary: "Practical practices for setting service objectives, reducing manual toil and learning from incidents.",
+    body: [
+      {
+        type: "p",
+        text: "Reliability improves when engineering teams treat availability as a shared product feature with clear goals, automated safeguards and honest post-incident reviews.",
+      },
+      { type: "h2", text: "Four pillars to start with" },
+      {
+        type: "steps",
+        items: [
+          "Define meaningful service indicators tied to user experience",
+          "Alert on symptoms that impact users rather than noisy raw metrics",
+          "Automate repetitive operational tasks to reduce human error",
+          "Run blameless reviews after incidents to turn lessons into fixes",
+        ],
+      },
+      {
+        type: "quote",
+        text: "Resilient teams focus less on preventing every failure and more on recovering quickly and safely.",
+      },
+    ],
+  },
 ];

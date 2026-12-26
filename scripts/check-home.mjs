@@ -20,6 +20,13 @@ try {
   const tops = [];
   const slugs = await page.evaluate(`[...document.querySelectorAll(".ojt-featured__panel")].map((el) => el.dataset.slug)`);
   expect("featured services render", slugs.length >= 3, slugs.join(", "));
+  const sectionOrderOk = await page.evaluate(`(() => {
+    const intro = document.querySelector(".ojt-intro");
+    const logos = document.querySelector(".ojt-logos");
+    if (!intro || !logos) return false;
+    return Boolean(intro.compareDocumentPosition(logos) & Node.DOCUMENT_POSITION_FOLLOWING);
+  })()`);
+  expect("clients and partners strip follows Who we are", sectionOrderOk);
   for (const slug of slugs.slice(0, 3)) {
     await page.evaluate(
       `window.scrollTo(0, document.getElementById('featured-${slug}').getBoundingClientRect().top + window.scrollY - 200)`,

@@ -1,0 +1,62 @@
+name: CI
+
+on:
+  push:
+    branches: [rebuild, main]
+  pull_request:
+    branches: [rebuild, main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Lint, Test & Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 9
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Unit tests
+        run: pnpm test
+
+      - name: Validate Supabase seed payload
+        run: node scripts/seed-supabase.mjs --dry-run
+
+      - name: Production build
+        run: pnpm build
+
+      - name: Run route & browser smoke checks
+        run: |
+          if command -v google-chrome >/dev/null 2>&1 || command -v chromium >/dev/null 2>&1; then
+            pnpm check:routes
+            pnpm check:home
+          else
+            echo "Chromium not preinstalled on runner; skipping browser smoke checks."
+          fi

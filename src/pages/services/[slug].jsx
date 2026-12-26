@@ -19,10 +19,11 @@ export default function ServicePage({ service, process }) {
   const { site } = useSiteData();
   const related = service.relatedServices;
   const cta = getContactCta(site);
+  const ogImage = `/api/og?eyebrow=Service&title=${encodeURIComponent(service.title)}`;
 
   return (
     <>
-      <Seo title={service.title} path={serviceHref(service.slug)} description={service.summary} />
+      <Seo title={service.title} path={serviceHref(service.slug)} description={service.summary} image={ogImage} />
       <PageHero
         eyebrow="Service"
         title={service.title}

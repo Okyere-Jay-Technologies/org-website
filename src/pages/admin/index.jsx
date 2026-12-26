@@ -17,6 +17,8 @@ const SECTIONS = [
   { href: "/admin/roles", icon: "clock", title: "Open roles", desc: "Post and manage job vacancies.", roles: [ROLES.ADMIN, ROLES.HR] },
   { href: "/admin/applications", icon: "mail", title: "Applications", desc: "Review job applications.", roles: [ROLES.ADMIN, ROLES.HR] },
   { href: "/admin/impact", icon: "heart", title: "Impact figures", desc: "Update impact statistics.", roles: [ROLES.ADMIN, ROLES.EDITOR] },
+  { href: "/admin/messages", icon: "mail", title: "Messages", desc: "Review contact form inquiries.", roles: [ROLES.ADMIN, ROLES.EDITOR] },
+  { href: "/admin/audit", icon: "clock", title: "Activity log", desc: "Review recent CMS changes.", roles: [ROLES.ADMIN] },
   { href: "/admin/settings", icon: "shield", title: "Settings", desc: "Site settings and user management.", roles: [ROLES.ADMIN] },
 ];
 

@@ -13,7 +13,8 @@
     "check:header": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-header.mjs",
     "check:home": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-home.mjs",
     "check:gallery": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-gallery.mjs",
-    "screenshots": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/screenshot.mjs"
+    "screenshots": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/screenshot.mjs",
+    "seed:supabase": "node scripts/seed-supabase.mjs"
   },
   "dependencies": {
     "@fortawesome/fontawesome-svg-core": "^6.4.0",

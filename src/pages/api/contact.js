@@ -6,6 +6,8 @@
 import { guardPost } from "@/lib/apiGuard";
 import { contactAckBody, contactEmailBody, sendEmail } from "@/lib/email";
 import { rateLimit } from "@/lib/rateLimit";
+import { contactMessages } from "@/lib/supabase/cms";
+import { getSupabaseAdminClient } from "@/lib/supabase/server";
 import { verifyTurnstile } from "@/lib/turnstile";
 import { validateContact } from "@/lib/validation";
 
@@ -34,6 +36,17 @@ export default async function handler(req, res) {
   const siteName = "OKYERE JAY TECHNOLOGIES";
 
   const { text, html } = contactEmailBody({ name, email, subject, message });
+
+  // Persist to Supabase inbox when configured; never block email delivery on DB failures.
+  let saved = false;
+  if (getSupabaseAdminClient()) {
+    const { error: dbError } = await contactMessages
+      .insert({ name, email, subject: subject || null, message, status: "new" })
+      .catch((err) => ({ error: err }));
+    if (dbError) console.error("[contact] db error", dbError.message ?? dbError);
+    else saved = true;
+  }
+
   const send = await sendEmail({
     from,
     to,
@@ -43,7 +56,7 @@ export default async function handler(req, res) {
     replyTo: email,
   });
 
-  if (!send.ok) {
+  if (!send.ok && !saved) {
     console.error("[contact] send error", send.error);
     return res.status(500).json({ error: "Could not send your message. Please try again or email us directly." });
   }

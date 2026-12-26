@@ -94,12 +94,17 @@ The site ships with file-backed content. When you configure Supabase:
 
 1. Run `docs/cms-schema.sql` in the Supabase SQL editor.
 2. Set the env vars above.
-3. Set user roles via Supabase Auth `user_metadata`:
-   - `{ "role": "admin" }` — full access
-   - `{ "role": "editor" }` — content (services, projects, blog, team, gallery, impact)
-   - `{ "role": "hr" }` — careers and applications
+3. Preview or load the initial content with `pnpm seed:supabase -- --dry-run` and `pnpm seed:supabase`.
+4. Set user roles via Supabase Auth `user_metadata` (or invite staff from `/admin/settings`):
+   - `{ "role": "admin" }` — full access (including staff accounts and activity log)
+   - `{ "role": "editor" }` — content and contact messages
+   - `{ "role": "hr" }` — careers and job applications
 
-The content layer (`src/lib/content/`) switches to Supabase automatically when the env vars are set.
+The content layer (`src/lib/content/`) switches to Supabase automatically when the env vars are set and falls back per entity to `src/data/` if a table is empty. CMS edits trigger `/api/revalidate` to refresh static pages, and `vercel.json` schedules `/api/cron/retention` daily to prune expired applications and CVs (authenticated via `CRON_SECRET`).
+
+### CI/CD
+
+GitHub Actions (`.github/workflows/ci.yml`) runs `pnpm lint`, `pnpm test`, `node scripts/seed-supabase.mjs --dry-run`, `pnpm build`, and (when Chromium is available) route and homepage browser checks on every push and pull request to `rebuild` and `main`.
 
 ---
 

@@ -16,6 +16,7 @@ export default function RolePage({ role }) {
         title={role.sample ? `${role.title} (sample)` : role.title}
         path={`/careers/${role.slug}`}
         description={role.summary}
+        image={`/api/og?eyebrow=${encodeURIComponent(role.dept || "Careers")}&title=${encodeURIComponent(role.title)}`}
         noindex={role.sample}
       />
       <PageHero
