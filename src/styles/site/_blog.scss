@@ -258,6 +258,8 @@
 // Legal document layout: sticky contents on wide screens, summary box, numbered sections, tables.
 .ojt-legal-doc {
   display: grid;
+  // minmax(0, 1fr): without it the column grows to the tables' min-width and the page overflows.
+  grid-template-columns: minmax(0, 1fr);
   gap: clamp(2rem, 1.5rem + 2vw, 3.5rem);
 
   @media (min-width: 1024px) {
