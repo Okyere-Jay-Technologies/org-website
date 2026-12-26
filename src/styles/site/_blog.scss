@@ -1,0 +1,167 @@
+/*----------------------------------------*/
+/*  BLOG: POST CARDS, META LINE, ARTICLE BODY
+/*----------------------------------------*/
+.ojt-post-grid {
+  display: grid;
+  gap: 40px 28px;
+
+  @media #{$tablet} {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @media #{$desktop} {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  > li {
+    display: flex;
+  }
+}
+
+.ojt-post-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background-color: var(--surface-raised);
+  transition: border-color var(--duration) var(--ease), box-shadow var(--duration) var(--ease);
+
+  &:hover {
+    border-color: var(--brand);
+    box-shadow: var(--shadow-md);
+  }
+
+  &__media img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+  }
+
+  &__body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 10px;
+    padding: clamp(1.25rem, 1rem + 1vw, 1.75rem);
+  }
+
+  &__title {
+    font-size: var(--text-xl);
+  }
+
+  // The title link covers the card (see PostCard.jsx).
+  &__link {
+    color: inherit;
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+    }
+
+    &:focus-visible {
+      outline: none;
+
+      &::after {
+        outline: 2px solid var(--focus-ring);
+        outline-offset: -2px;
+        border-radius: var(--radius-lg);
+      }
+    }
+  }
+
+  &:hover &__link {
+    color: var(--brand);
+  }
+
+  &__text {
+    font-size: var(--text-sm);
+    line-height: 1.6;
+  }
+
+  .ojt-post-meta {
+    margin-top: auto;
+    padding-top: 8px;
+  }
+}
+
+.ojt-post-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin-top: 24px;
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+
+.ojt-empty {
+  font-size: var(--text-lg);
+  color: var(--text-muted);
+}
+
+.ojt-article {
+  display: grid;
+  gap: clamp(2.5rem, 2rem + 2vw, 4rem);
+
+  &__media img {
+    width: 100%;
+    height: auto;
+    border-radius: var(--radius-lg);
+    aspect-ratio: 16 / 7;
+    object-fit: cover;
+  }
+}
+
+// Long-form text: comfortable line length and spacing between blocks.
+.ojt-prose {
+  width: 100%;
+  max-width: 68ch;
+  margin-inline: auto;
+  font-size: var(--text-lg);
+  line-height: 1.75;
+  color: var(--text);
+
+  > * + * {
+    margin-top: 1.25em;
+  }
+
+  h2 {
+    margin-top: 2em;
+    font-size: var(--text-2xl);
+    line-height: 1.25;
+  }
+
+  ul,
+  ol {
+    display: grid;
+    gap: 0.5em;
+    padding-left: 1.4em;
+  }
+
+  ul {
+    list-style: disc;
+  }
+
+  ol {
+    list-style: decimal;
+  }
+
+  li::marker {
+    color: var(--brand);
+  }
+
+  blockquote {
+    margin-block: 2em;
+    padding: 4px 0 4px 24px;
+    border-left: 3px solid var(--brand);
+    font-family: var(--font-heading-stack);
+    font-size: var(--text-xl);
+    line-height: 1.5;
+  }
+}

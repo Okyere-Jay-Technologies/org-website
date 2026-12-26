@@ -4,7 +4,7 @@ import { existsSync } from "node:fs";
 import { domains, process, reasons } from "../src/data/company.js";
 import { image, IMAGE_ALT } from "../src/data/images.js";
 import { industries } from "../src/data/industries.js";
-import { insights } from "../src/data/insights.js";
+import { posts } from "../src/data/posts.js";
 import { projects } from "../src/data/projects.js";
 import { serviceImage, services } from "../src/data/services.js";
 import { BANNED } from "./banned.mjs";
@@ -48,5 +48,5 @@ test("homepage content lists are complete", () => {
 });
 
 test("content has no banned claims", () => {
-  assert.deepEqual(hasBanned({ process, reasons, domains, industries, projects, insights }), []);
+  assert.deepEqual(hasBanned({ process, reasons, domains, industries, projects, posts }), []);
 });

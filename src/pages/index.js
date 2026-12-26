@@ -29,7 +29,7 @@ export default function Home({ company, services, featured, industries, projects
       <WhyUs reasons={company.reasons} image={company.images.whyUs} />
       <ProcessSection steps={company.process} />
       <SelectedProjects projects={projects} services={services} moreHref="/projects" />
-      <LatestInsights posts={posts} />
+      <LatestInsights posts={posts} moreHref="/blog" />
       <CTASection />
     </>
   );

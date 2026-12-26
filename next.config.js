@@ -34,11 +34,12 @@ const legacyRedirects = [
   { source: "/portfolio", destination: "/projects", permanent: true },
   { source: "/portfolio-v:n(\\d)", destination: "/projects", permanent: true },
   { source: "/portfolio-details", destination: "/projects", permanent: true },
-  // Temporary until their pages ship: /blog and /contact.
-  { source: "/blog", destination: "/", permanent: false },
-  { source: "/blog-v2", destination: "/", permanent: false },
-  { source: "/blog-details", destination: "/", permanent: false },
-  { source: "/category", destination: "/", permanent: false },
+  { source: "/blog-v2", destination: "/blog", permanent: true },
+  { source: "/blog-details", destination: "/blog", permanent: true },
+  { source: "/category", destination: "/blog", permanent: true },
+  { source: "/insights", destination: "/blog", permanent: true },
+  { source: "/insights/:slug", destination: "/blog/:slug", permanent: true },
+  // Temporary until its page ships.
   { source: "/contact", destination: "/", permanent: false },
 ];
 

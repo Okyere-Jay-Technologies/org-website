@@ -13,10 +13,11 @@ export const LIVE_ROUTES = new Set([
   "/gallery",
   "/industries",
   "/projects",
+  "/blog",
 ]);
 
 /** Dynamic route families that are live, for example "/services/[slug]". */
-export const LIVE_PREFIXES = ["/services/", "/projects/"];
+export const LIVE_PREFIXES = ["/services/", "/projects/", "/blog/"];
 
 export function isLive(href) {
   const path = href.split("#")[0].split("?")[0] || "/";

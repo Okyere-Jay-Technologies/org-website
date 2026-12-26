@@ -8,7 +8,7 @@ import { image } from "../../data/images.js";
 import { GALLERY_CATEGORIES, gallery } from "../../data/gallery.js";
 import { impact } from "../../data/impact.js";
 import { industries } from "../../data/industries.js";
-import { insights } from "../../data/insights.js";
+import { posts } from "../../data/posts.js";
 import { partners } from "../../data/partners.js";
 import { projects } from "../../data/projects.js";
 import { serviceImage, services } from "../../data/services.js";
@@ -48,7 +48,7 @@ export const fileSource = {
     return { items: gallery.map((item) => withImage(item)), categories: GALLERY_CATEGORIES };
   },
   async posts() {
-    return insights;
+    return posts.map((post) => withImage(post));
   },
   async page(key) {
     if (key === "about") {

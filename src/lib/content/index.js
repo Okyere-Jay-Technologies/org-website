@@ -90,12 +90,40 @@ export async function getGallery() {
   return serializable(await source.gallery());
 }
 
-export async function getPosts() {
-  return serializable(await source.posts());
+const blockText = (block) => [block.text, ...(block.items ?? [])].filter(Boolean).join(" ");
+
+/** Minutes to read a post body at about 200 words a minute (at least one). */
+export function readingMinutes(body = []) {
+  const words = body.map(blockText).join(" ").split(/\s+/).filter(Boolean).length;
+  return Math.max(1, Math.round(words / 200));
 }
 
+const withMeta = (post) => ({
+  ...post,
+  date: post.date ?? null,
+  author: post.author ?? null,
+  readingMinutes: readingMinutes(post.body),
+});
+
+/** Real posts first, newest first; samples after. */
+const byDate = (a, b) => (a.sample === b.sample ? (b.date ?? "").localeCompare(a.date ?? "") : a.sample ? 1 : -1);
+
+/** Post summaries for lists (no body). */
+export async function getPosts() {
+  const posts = serializable(await source.posts());
+  return posts
+    .map(withMeta)
+    .sort(byDate)
+    .map(({ body, ...summary }) => summary);
+}
+
+/** One full post with its body and up to three other posts. */
 export async function getPost(slug) {
-  return bySlug(await getPosts(), slug);
+  const posts = serializable(await source.posts());
+  const post = bySlug(posts, slug);
+  if (!post) return null;
+  const otherPosts = (await getPosts()).filter((item) => item.slug !== slug).slice(0, 3);
+  return { ...withMeta(post), otherPosts };
 }
 
 /** Copy blocks for a page or shared area: "about", "company" and, later, "home", "impact", "privacy", "terms". */

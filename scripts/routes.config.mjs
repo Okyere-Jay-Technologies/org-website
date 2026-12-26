@@ -2,6 +2,7 @@
  * Configuration for scripts/check-routes.mjs.
  */
 import { BANNED } from "../tests/banned.mjs";
+import { posts } from "../src/data/posts.js";
 import { projects } from "../src/data/projects.js";
 import { services } from "../src/data/services.js";
 
@@ -15,6 +16,8 @@ const companyRoutes = [
   "/industries",
   "/projects",
   ...projects.map((project) => `/projects/${project.slug}`),
+  "/blog",
+  ...posts.map((post) => `/blog/${post.slug}`),
   "/services",
   ...services.map((service) => `/services/${service.slug}`),
 ];
@@ -46,6 +49,12 @@ export default {
       match: /^\/projects\/sample-/,
       require: [/<h1\b/, /Sample project/, /name="robots" content="noindex/, /What an engagement like this involves/, /href="\/services\//],
     },
+    { match: "/blog", require: [/<h1\b/, /Sample articles/, /href="\/blog\/sample-security-basics"/] },
+    {
+      match: /^\/blog\/sample-/,
+      require: [/<h1\b/, /Sample article/, /min read/, /name="robots" content="noindex/, /<blockquote/, /More articles/],
+      forbid: [/BlogPosting/],
+    },
     { match: "/leadership", require: [/John Okyere/, /Chief Executive Officer/, /Placeholder/] },
     { match: "/impact", require: [/To be supplied/, /Placeholder figure/, /Community/, /Training delivered/, /Sustainability/] },
   ],
@@ -65,11 +74,13 @@ export default {
     { from: "/portfolio", to: "/projects", status: 308 },
     { from: "/portfolio-v2", to: "/projects", status: 308 },
     { from: "/portfolio-details", to: "/projects", status: 308 },
-    { from: "/blog-details", to: "/", status: 307 },
+    { from: "/blog-details", to: "/blog", status: 308 },
+    { from: "/blog-v2", to: "/blog", status: 308 },
+    { from: "/insights", to: "/blog", status: 308 },
     { from: "/contact", to: "/", status: 307 },
   ],
   // Error pages: path, expected status and text the page must contain.
   statusPages: [{ path: "/500", status: 500, contains: "Something went wrong on our side" }],
   // These must return the 404 page.
-  notFound: ["/this-page-does-not-exist", "/services/not-a-service", "/projects/not-a-project", "/api/hello"],
+  notFound: ["/this-page-does-not-exist", "/services/not-a-service", "/projects/not-a-project", "/blog/not-a-post", "/api/hello"],
 };
