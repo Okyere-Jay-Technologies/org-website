@@ -11,7 +11,7 @@ import { rateLimit } from "@/lib/rateLimit";
 import { generateReference, makeIdempotencyKey } from "@/lib/security";
 import { contactMessages } from "@/lib/supabase/cms";
 import { getSupabaseAdminClient } from "@/lib/supabase/server";
-import { verifyTurnstile } from "@/lib/turnstile";
+import { clientIp, verifyTurnstile } from "@/lib/turnstile";
 import { validateContact } from "@/lib/validation";
 
 const limiter = rateLimit({ window: 60_000, max: 5 });
@@ -28,7 +28,7 @@ export default async function handler(req, res) {
   const result = validateContact(req.body);
   if (!result.ok) return res.status(422).json({ errors: result.errors });
 
-  const turnstile = await verifyTurnstile(req.body["cf-turnstile-response"]);
+  const turnstile = await verifyTurnstile(req.body["cf-turnstile-response"], { action: "contact", remoteip: clientIp(req) });
   if (!turnstile.ok) return res.status(422).json({ errors: { form: turnstile.error } });
 
   const { name, email, subject, message } = result.fields;

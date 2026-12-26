@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import Button from "./Button";
 import Icon from "./Icon";
+import Turnstile, { TURNSTILE_SITE_KEY } from "./Turnstile";
 
 const INITIAL = { name: "", email: "", cover: "" };
 const STATUS = { idle: "idle", loading: "loading", success: "success", error: "error" };
@@ -25,6 +26,8 @@ export default function ApplyForm({ role = "" }) {
   const [status, setStatus] = useState(STATUS.idle);
   const [fieldErrors, setFieldErrors] = useState({});
   const [serverError, setServerError] = useState("");
+  const [token, setToken] = useState("");
+  const turnstile = useRef(null);
   const fileRef = useRef(null);
 
   const set = (field) => (e) => setValues((prev) => ({ ...prev, [field]: e.target.value }));
@@ -65,7 +68,7 @@ export default function ApplyForm({ role = "" }) {
       const res = await fetch("/api/apply", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...values, role, cv }),
+        body: JSON.stringify({ ...values, role, cv, "cf-turnstile-response": token }),
       });
       const data = await res.json();
       if (res.ok) {
@@ -83,6 +86,8 @@ export default function ApplyForm({ role = "" }) {
     } catch {
       setServerError("Could not reach the server. Please check your connection and try again.");
       setStatus(STATUS.error);
+    } finally {
+      turnstile.current?.reset();
     }
   }
 
@@ -117,7 +122,14 @@ export default function ApplyForm({ role = "" }) {
           <Icon name="alertCircle" size={16} /> {serverError}
         </p>
       )}
-      <Button type="submit" size="lg" disabled={busy}>{busy ? "Submitting…" : "Submit application"}</Button>
+      <Turnstile ref={turnstile} action="apply" onSuccess={setToken} onExpire={() => setToken("")} />
+      {fieldErrors.form && (
+        <p className="ojt-form-error" role="alert">
+          <Icon name="alertCircle" size={16} /> {fieldErrors.form}
+        </p>
+      )}
+
+      <Button type="submit" size="lg" disabled={busy || (Boolean(TURNSTILE_SITE_KEY) && !token)}>{busy ? "Submitting…" : "Submit application"}</Button>
     </form>
   );
 }

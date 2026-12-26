@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Button from "./Button";
 import Icon from "./Icon";
+import Turnstile, { TURNSTILE_SITE_KEY } from "./Turnstile";
 
 const INITIAL = { name: "", email: "", subject: "", message: "" };
 const STATUS = { idle: "idle", loading: "loading", success: "success", error: "error" };
@@ -26,6 +27,8 @@ export default function ContactForm() {
   const [status, setStatus] = useState(STATUS.idle);
   const [fieldErrors, setFieldErrors] = useState({});
   const [serverError, setServerError] = useState("");
+  const [token, setToken] = useState("");
+  const turnstile = useRef(null);
 
   const set = (field) => (e) => setValues((prev) => ({ ...prev, [field]: e.target.value }));
 
@@ -43,7 +46,7 @@ export default function ContactForm() {
       const res = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(values),
+        body: JSON.stringify({ ...values, "cf-turnstile-response": token }),
       });
       const data = await res.json();
       if (res.ok) {
@@ -59,6 +62,8 @@ export default function ContactForm() {
     } catch {
       setServerError("Could not reach the server. Please check your connection and try again.");
       setStatus(STATUS.error);
+    } finally {
+      turnstile.current?.reset();
     }
   }
 
@@ -130,7 +135,14 @@ export default function ContactForm() {
         </p>
       )}
 
-      <Button type="submit" size="lg" disabled={busy}>
+      <Turnstile ref={turnstile} action="contact" onSuccess={setToken} onExpire={() => setToken("")} />
+      {fieldErrors.form && (
+        <p className="ojt-form-error" role="alert">
+          <Icon name="alertCircle" size={16} /> {fieldErrors.form}
+        </p>
+      )}
+
+      <Button type="submit" size="lg" disabled={busy || (Boolean(TURNSTILE_SITE_KEY) && !token)}>
         {busy ? "Sending…" : "Send message"}
       </Button>
     </form>

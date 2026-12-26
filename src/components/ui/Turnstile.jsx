@@ -1,44 +1,62 @@
 /**
- * Cloudflare Turnstile CAPTCHA widget.
- * Renders nothing in development when NEXT_PUBLIC_TURNSTILE_SITE_KEY is not set.
- * The widget calls onSuccess(token) when it completes.
- * Pass the token as "cf-turnstile-response" in your form body.
+ * Cloudflare Turnstile widget (explicit rendering).
+ * Renders nothing when NEXT_PUBLIC_TURNSTILE_SITE_KEY is not set (local development).
  *
- * API validation is in src/lib/turnstile.js (server-side).
+ * - `action` names the form ("contact", "apply"); the server rejects tokens for another action.
+ * - Tokens are single-use: call ref.current.reset() after every submit attempt, success or not.
+ * - onSuccess(token) when solved; onExpire() when the token expires (about 5 minutes) or errors.
+ * Server-side verification lives in src/lib/turnstile.js.
  */
 import Script from "next/script";
-import { useCallback, useEffect, useRef } from "react";
+import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef } from "react";
 
-const SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
+export const TURNSTILE_SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
 
-export default function Turnstile({ onSuccess, onError }) {
-  const ref = useRef(null);
+const Turnstile = forwardRef(function Turnstile({ action, onSuccess, onExpire }, ref) {
+  const el = useRef(null);
   const widgetId = useRef(null);
+  const callbacks = useRef({ onSuccess, onExpire });
+  callbacks.current = { onSuccess, onExpire };
 
   const render = useCallback(() => {
-    if (!window.turnstile || !ref.current || widgetId.current !== null || !SITE_KEY) return;
-    widgetId.current = window.turnstile.render(ref.current, {
-      sitekey: SITE_KEY,
-      callback: onSuccess,
-      "error-callback": onError,
+    if (!TURNSTILE_SITE_KEY || !window.turnstile || !el.current || widgetId.current !== null) return;
+    widgetId.current = window.turnstile.render(el.current, {
+      sitekey: TURNSTILE_SITE_KEY,
+      action,
       theme: "auto",
+      size: "flexible",
+      callback: (token) => callbacks.current.onSuccess?.(token),
+      "expired-callback": () => callbacks.current.onExpire?.(),
+      "error-callback": () => {
+        callbacks.current.onExpire?.();
+        return false; // let Turnstile show its own retry UI
+      },
     });
-  }, [onSuccess, onError]);
+  }, [action]);
+
+  useImperativeHandle(ref, () => ({
+    reset() {
+      callbacks.current.onExpire?.();
+      if (window.turnstile && widgetId.current !== null) window.turnstile.reset(widgetId.current);
+    },
+  }));
 
   useEffect(() => {
     if (window.turnstile) render();
+    return () => {
+      if (window.turnstile && widgetId.current !== null) window.turnstile.remove(widgetId.current);
+      widgetId.current = null;
+    };
   }, [render]);
 
-  if (!SITE_KEY) return null;
+  if (!TURNSTILE_SITE_KEY) return null;
 
   return (
     <>
-      <Script
-        src="https://challenges.cloudflare.com/turnstile/v0/api.js"
-        strategy="lazyOnload"
-        onLoad={render}
-      />
-      <div ref={ref} className="ojt-turnstile" />
+      <Script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" strategy="afterInteractive" onReady={render} />
+      <div ref={el} className="ojt-turnstile" />
     </>
   );
-}
+});
+
+export default Turnstile;

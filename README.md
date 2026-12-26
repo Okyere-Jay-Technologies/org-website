@@ -80,7 +80,8 @@ Copy `.env.example` to `.env.local` and fill in:
 | `CAL_WEBHOOK_SECRET` | For booking alerts | Signing secret shared with the Cal.com webhook. See [Bookings (Cal.com)](#bookings-calcom) |
 | `CAREERS_TO` | For email delivery | Receives job applications |
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Optional | Cloudflare Turnstile on forms |
-| `TURNSTILE_SECRET_KEY` | Optional | Turnstile server-side verification |
+| `TURNSTILE_SECRET_KEY` | Optional | Turnstile server-side verification (required in production once the site key is set; forms fail closed without it) |
+| `TURNSTILE_HOSTNAMES` | Optional | Allowed token hostnames, comma-separated; defaults to the `NEXT_PUBLIC_SITE_URL` host |
 | `NEXT_PUBLIC_GA_ID` | Optional | Google Analytics 4 (loads only after cookie consent) |
 | `NEXT_PUBLIC_SUPABASE_URL` | For CMS | Supabase project URL |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | For CMS | Supabase anon key |
