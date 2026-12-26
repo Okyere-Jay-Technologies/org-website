@@ -4,7 +4,7 @@
 import { BANNED } from "../tests/banned.mjs";
 import { services } from "../src/data/services.js";
 
-const companyRoutes = ["/", "/about", "/leadership", "/impact", "/services", ...services.map((service) => `/services/${service.slug}`)];
+const companyRoutes = ["/", "/about", "/leadership", "/impact", "/partners", "/gallery", "/services", ...services.map((service) => `/services/${service.slug}`)];
 
 export default {
   routes: companyRoutes,
@@ -25,6 +25,8 @@ export default {
       require: [/<h1\b/, /Capabilities/, /Often combined with/, /rel="canonical" href="https:\/\/okyerejayconsult\.tech\/services\//],
     },
     { match: "/about", require: [/John Okyere/, /Placeholder/, /<h1\b/, /href="\/leadership"/] },
+    { match: "/partners", require: [/Partner logo/, /Client logo/, /Placeholder logos/, /Become a partner/] },
+    { match: "/gallery", require: [/Placeholder image/, /aria-pressed="true"/] },
     { match: "/leadership", require: [/John Okyere/, /Chief Executive Officer/, /Placeholder/] },
     { match: "/impact", require: [/To be supplied/, /Placeholder figure/, /Community/, /Training delivered/, /Sustainability/] },
   ],

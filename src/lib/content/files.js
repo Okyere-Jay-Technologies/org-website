@@ -5,6 +5,7 @@
 import * as about from "../../data/about.js";
 import * as company from "../../data/company.js";
 import { image } from "../../data/images.js";
+import { GALLERY_CATEGORIES, gallery } from "../../data/gallery.js";
 import { impact } from "../../data/impact.js";
 import { industries } from "../../data/industries.js";
 import { insights } from "../../data/insights.js";
@@ -42,6 +43,9 @@ export const fileSource = {
   },
   async partners() {
     return partners.map((partner) => withImage(partner, "logo"));
+  },
+  async gallery() {
+    return { items: gallery.map((item) => withImage(item)), categories: GALLERY_CATEGORIES };
   },
   async posts() {
     return insights;

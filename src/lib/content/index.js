@@ -61,6 +61,11 @@ export async function getPartners(type) {
   return type ? list.filter((item) => item.type === type) : list;
 }
 
+/** Gallery items (with resolved images) and the category list. */
+export async function getGallery() {
+  return serializable(await source.gallery());
+}
+
 export async function getPosts() {
   return serializable(await source.posts());
 }

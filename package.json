@@ -12,6 +12,7 @@
     "check:theme": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-theme.mjs",
     "check:header": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-header.mjs",
     "check:home": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-home.mjs",
+    "check:gallery": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-gallery.mjs",
     "screenshots": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/screenshot.mjs"
   },
   "dependencies": {
