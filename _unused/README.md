@@ -28,8 +28,8 @@ Nothing was deleted.
 | `public/root/` | 4 | `next.svg`, `vercel.svg`, `thirteen.svg`, and the template `favicon.ico` | create-next-app, Axtra |
 | `from-main/` | 18 | Material from the `main` branch the rebuild does not use: 15 3D images, 2 one-off scripts, and `content.md` with the old copy, including the claims that must not be published | `main` branch |
 
-The six tech-stack logos (AWS, Azure, Google Cloud, Docker, Kubernetes, React) and 19 of the
-3D images from `main` **are** used. They live in `public/images/`.
+The six tech-stack logos (AWS, Azure, Google Cloud, Docker, Kubernetes, React) and 21 of the
+3D images from `main` **are** used (see `scripts/image-manifest.mjs`). They live in `public/images/`.
 
 ## Restoring something
 

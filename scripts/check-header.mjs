@@ -35,7 +35,7 @@ try {
   await page.press("Enter");
   await wait(300);
   let m = await page.evaluate(menu);
-  expect("Enter opens the services menu with 7 services + All services", [m.expanded, m.panelVisible, m.links], ["true", true, 8]);
+  expect("Enter opens the services menu with 10 services + All services", [m.expanded, m.panelVisible, m.links], ["true", true, 11]);
   writeFileSync(".screenshots/header-mega-light.png", await page.screenshot());
   await page.press("Escape");
   await wait(200);

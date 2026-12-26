@@ -22,7 +22,7 @@ export const projects = [
     slug: "sample-data-ai-pipeline",
     sample: true,
     title: "Data and AI pipeline",
-    service: "ai-data",
+    service: "ai-data-automation",
     image: "/images/projects/sample-data.webp",
     summary: "A typical engagement: joining data sources into one governed pipeline for reporting and machine learning.",
   },

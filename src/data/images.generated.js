@@ -12,7 +12,7 @@ const imageDimensions = {
     "width": 1024,
     "height": 1024
   },
-  "/images/services/ai-data.webp": {
+  "/images/services/ai-data-automation.webp": {
     "width": 1024,
     "height": 1024
   },
@@ -28,11 +28,23 @@ const imageDimensions = {
     "width": 1024,
     "height": 1024
   },
-  "/images/services/consulting.webp": {
+  "/images/services/digital-consulting.webp": {
     "width": 1024,
     "height": 1024
   },
-  "/images/services/emerging-tech.webp": {
+  "/images/services/research-development.webp": {
+    "width": 1024,
+    "height": 1024
+  },
+  "/images/services/digital-platforms.webp": {
+    "width": 1024,
+    "height": 1024
+  },
+  "/images/services/training.webp": {
+    "width": 1024,
+    "height": 1024
+  },
+  "/images/services/bpo.webp": {
     "width": 1024,
     "height": 1024
   },

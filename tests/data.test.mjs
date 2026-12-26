@@ -24,10 +24,13 @@ test("site facts are the confirmed company details", () => {
   for (const social of site.socials) assert.match(social.url, /^https:\/\//, "social links need a real URL");
 });
 
-test("there are exactly the seven confirmed service categories", () => {
+test("there are exactly the ten confirmed service categories, in menu order", () => {
   assert.deepEqual(
     services.map((service) => service.slug),
-    ["software-engineering", "ai-data", "cloud-devops", "cybersecurity", "iot", "consulting", "emerging-tech"],
+    [
+      "ai-data-automation", "software-engineering", "digital-platforms", "cloud-devops", "cybersecurity",
+      "iot", "digital-consulting", "training", "bpo", "research-development",
+    ],
   );
 });
 
@@ -79,5 +82,24 @@ test("data contains no banned claims or template leftovers", () => {
   for (const banned of BANNED) {
     const hit = banned instanceof RegExp ? banned.test(text) : text.includes(banned.toLowerCase());
     assert.ok(!hit, `found banned ${banned}`);
+  }
+});
+
+test("renamed service slugs point at current services", async () => {
+  const { RENAMED_SERVICES } = await import("../src/data/services.js");
+  const slugs = new Set(services.map((service) => service.slug));
+  for (const [oldSlug, newSlug] of Object.entries(RENAMED_SERVICES)) {
+    assert.ok(!slugs.has(oldSlug), `${oldSlug} is retired`);
+    assert.ok(slugs.has(newSlug), `${oldSlug} -> ${newSlug} exists`);
+  }
+});
+
+test("every service has an image with alt text and a known icon", async () => {
+  const { image } = await import("../src/data/images.js");
+  const { ICON_NAMES } = await import("./helpers/icons.mjs");
+  for (const service of services) {
+    const picture = image(`/images/services/${service.slug}.webp`);
+    assert.ok(picture.alt, `${service.slug} alt text`);
+    assert.ok(ICON_NAMES.includes(service.icon), `${service.slug} icon ${service.icon}`);
   }
 });

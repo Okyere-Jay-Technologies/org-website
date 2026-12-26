@@ -28,6 +28,9 @@ export default {
   ],
   // Old template URLs must redirect (status 307 temporary or 308 permanent) to these targets.
   redirects: [
+    { from: "/services/ai-data", to: "/services/ai-data-automation", status: 308 },
+    { from: "/services/consulting", to: "/services/digital-consulting", status: 308 },
+    { from: "/services/emerging-tech", to: "/services/research-development", status: 308 },
     { from: "/digital-agency-dark", to: "/digital-agency" },
     { from: "/digital-agency", to: "/", status: 308 },
     { from: "/digital-marketing", to: "/", status: 308 },

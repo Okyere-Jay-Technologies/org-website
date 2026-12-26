@@ -56,8 +56,9 @@ fail if any of them reappear.
 
 ## Files in this folder
 
-- `images/`: 15 of the 34 AI-generated 3D images from `main` that the rebuild does not use, at their
-  original paths. The 19 used ones are converted to WebP by `scripts/optimize-images.mjs`
+- `images/`: 15 of the 34 AI-generated 3D images from `main`, at their original paths. Two of them
+  (`about/1/about_tech_2.png`, `story/story_tech_3.png`) are now sources for the Digital Platforms and
+  BPO service images; the other 13 are unused. The 19 used ones are converted to WebP by `scripts/optimize-images.mjs`
   (see `scripts/image-manifest.mjs`).
 - `scripts/`: `update_service.js` and `fix_service1.js`, one-off scripts that rewrote
   `Service1.jsx` on `main`. Already applied there; kept for history only.

@@ -24,7 +24,7 @@ function ServicesMenu({ items, id, onNavigate }) {
         <div className="ojt-mega__intro">
           <p className="ojt-eyebrow">What we do</p>
           <p className="ojt-mega__lead">
-            Seven practice areas, one team. We help you choose the right technology and deliver it.
+            One team across every practice area. We help you choose the right technology and deliver it.
           </p>
           <Link href="/services" className="ojt-link-arrow" onClick={onNavigate}>
             All services <Icon name="arrowRight" size={18} />

@@ -12,7 +12,7 @@ import CTASection from "@/components/ui/CTASection";
 import Seo, { organizationJsonLd } from "@/components/ui/Seo";
 import { getIndustries, getPage, getPosts, getProjects, getServices, pageProps } from "@/lib/content";
 
-const FEATURED = ["software-engineering", "ai-data", "cloud-devops", "cybersecurity"];
+const FEATURED = ["ai-data-automation", "software-engineering", "digital-platforms", "cybersecurity"];
 
 export default function Home({ company, services, featured, industries, projects, posts }) {
   const { site } = useSiteData();

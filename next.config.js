@@ -13,6 +13,13 @@ const TEMPLATE_HOMES = [
   "personal-portfolio",
 ];
 
+// Service categories renamed when the list grew to ten (see RENAMED_SERVICES in src/data/services.js).
+const renamedServices = [
+  { source: "/services/ai-data", destination: "/services/ai-data-automation", permanent: true },
+  { source: "/services/consulting", destination: "/services/digital-consulting", permanent: true },
+  { source: "/services/emerging-tech", destination: "/services/research-development", permanent: true },
+];
+
 const legacyRedirects = [
   ...TEMPLATE_HOMES.map((page) => ({ source: `/${page}`, destination: "/", permanent: true })),
   { source: "/service", destination: "/services", permanent: true },
@@ -48,6 +55,7 @@ const nextConfig = {
     return [
       // Every "-dark" twin goes to its light page, which then redirects again if needed.
       { source: "/:page-dark", destination: "/:page", permanent: true },
+      ...renamedServices,
       ...legacyRedirects,
     ];
   },

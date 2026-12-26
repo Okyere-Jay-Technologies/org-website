@@ -18,7 +18,9 @@ try {
   await page.viewport(1440, 900);
   await page.goto(`${base}/`);
   const tops = [];
-  for (const slug of ["software-engineering", "cloud-devops", "cybersecurity"]) {
+  const slugs = await page.evaluate(`[...document.querySelectorAll(".ojt-featured__panel")].map((el) => el.dataset.slug)`);
+  expect("featured services render", slugs.length >= 3, slugs.join(", "));
+  for (const slug of slugs.slice(0, 3)) {
     await page.evaluate(
       `window.scrollTo(0, document.getElementById('featured-${slug}').getBoundingClientRect().top + window.scrollY - 200)`,
     );
