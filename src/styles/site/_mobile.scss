@@ -1,0 +1,207 @@
+/*----------------------------------------*/
+/*  PHONES: COMPACT HOME
+/*  Long card lists become swipeable rows (the next card peeks in to show there is more),
+/*  decorative images shrink, and spacing tightens. Desktop and tablet layouts are untouched.
+/*----------------------------------------*/
+
+$phone: "(max-width: 767.98px)";
+
+// A horizontal, snap-scrolling row that bleeds to the screen edges.
+@mixin swipe-row($card: 82%) {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: $card;
+  grid-template-columns: none;
+  grid-template-rows: none;
+  gap: 14px;
+  margin-inline: calc(-1 * var(--gutter));
+  padding: 4px var(--gutter) 18px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--gutter);
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  > * {
+    min-width: 0;
+    scroll-snap-align: start;
+  }
+}
+
+@media #{$phone} {
+  :root {
+    --space-section: 3.5rem;
+  }
+
+  .ojt-heading {
+    margin-bottom: 1.5rem;
+  }
+
+  // Rows of cards: swipe sideways instead of scrolling past every card.
+
+  .ojt-capabilities__grid,
+  .ojt-featured__panels,
+  .ojt-industries__grid,
+  .ojt-process__steps,
+  .ojt-projects__grid,
+  .ojt-insights .ojt-post-grid,
+  .ojt-company-links {
+    @include swipe-row;
+  }
+
+  .ojt-capabilities__grid,
+  .ojt-industries__grid,
+  .ojt-process__steps,
+  .ojt-company-links {
+    grid-auto-columns: 72%;
+  }
+
+  .ojt-capabilities,
+  .ojt-featured,
+  .ojt-industries,
+  .ojt-process,
+  .ojt-projects,
+  .ojt-insights,
+  .ojt-company-strip {
+    .ojt-heading::after {
+      content: "Swipe for more \2192";
+      display: block;
+      margin-top: 14px;
+      font-size: var(--text-xs);
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+  }
+
+  // Cards in a row share one height and keep their copy short.
+  .ojt-capability,
+  .ojt-industry,
+  .ojt-process__step,
+  .ojt-company-link {
+    height: 100%;
+  }
+
+  .ojt-capability__text,
+  .ojt-industry__text,
+  .ojt-process__step p,
+  .ojt-company-link__text,
+  .ojt-featured__panel > p {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 4;
+    overflow: hidden;
+  }
+
+  // Intro: copy first, then a short landscape image instead of a tall portrait.
+  .ojt-intro__grid {
+    gap: 28px;
+  }
+
+  .ojt-intro__copy p:nth-of-type(3) {
+    display: none; // second paragraph; the essentials are in the first
+  }
+
+  .ojt-intro__media img {
+    aspect-ratio: 16 / 9;
+  }
+
+  // Featured services: the numbered side list duplicates the cards, so the row replaces it.
+  .ojt-featured__nav {
+    display: none;
+  }
+
+  .ojt-featured__grid {
+    gap: 0;
+  }
+
+  .ojt-featured__panel {
+    align-content: start;
+    gap: 14px;
+    padding-bottom: 4px;
+
+    .ojt-chips li:nth-child(n + 4) {
+      display: none;
+    }
+  }
+
+  .ojt-featured__media img {
+    aspect-ratio: 16 / 9;
+  }
+
+  // Hero: a landscape picture keeps the first screen about the message, not the image.
+  .ojt-hero__frame {
+    aspect-ratio: 16 / 11;
+  }
+
+  .ojt-hero__card {
+    bottom: 16px;
+  }
+
+  // Why us: the list carries the message; the photo is decorative on a phone.
+  .ojt-why__media {
+    display: none;
+  }
+
+  .ojt-why__list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  // Why us on phones: 2x2 tiles, icon above title, short copy.
+  .ojt-why__item {
+    grid-template-columns: 1fr;
+    align-content: start;
+    gap: 10px;
+    padding: 16px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+
+    p {
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 4;
+      overflow: hidden;
+      font-size: var(--text-sm);
+    }
+  }
+
+  .ojt-why__title {
+    font-size: var(--text-lg);
+  }
+
+  .ojt-why__icon {
+    width: 44px;
+    height: 44px;
+  }
+
+  // Section footer links sit tight under the rows.
+  .ojt-section__more {
+    margin-top: 14px;
+  }
+}
+
+// Reduced motion: no smooth snapping momentum is forced; rows still scroll normally.
+@media #{$phone} and (prefers-reduced-motion: reduce) {
+  .ojt-capabilities__grid,
+  .ojt-featured__panels,
+  .ojt-industries__grid,
+  .ojt-process__steps,
+  .ojt-projects__grid,
+  .ojt-insights .ojt-post-grid,
+  .ojt-company-links {
+    scroll-snap-type: x proximity;
+  }
+}
+
+@media (max-width: 379.98px) {
+  .ojt-why__list {
+    grid-template-columns: 1fr;
+  }
+}
