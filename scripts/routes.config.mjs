@@ -22,6 +22,9 @@ const companyRoutes = [
   "/contact",
   "/careers",
   ...roles.map((r) => `/careers/${r.slug}`),
+  "/privacy",
+  "/terms",
+  ...roles.map((r) => `/careers/${r.slug}`),
 
   ...posts.map((post) => `/blog/${post.slug}`),
   "/services",
@@ -56,6 +59,8 @@ export default {
       require: [/<h1\b/, /Sample project/, /name="robots" content="noindex/, /What an engagement like this involves/, /href="\/services\//],
     },
     { match: "/faq", require: [/<h1\b/, /FAQPage/, /Working with us/, /Services and industries/, /About the company/] },
+    { match: "/privacy", require: [/<h1\b/, /Privacy Policy/, /hello@okyerejayconsult\.tech/, /Draft/] },
+    { match: "/terms", require: [/<h1\b/, /Terms and Conditions/, /hello@okyerejayconsult\.tech/, /Draft/] },
     { match: "/contact", require: [/<h1\b/, /Send message/, /hello@okyerejayconsult\.tech/, /\+233/] },
     { match: "/careers", require: [/<h1\b/, /Sample roles/, /Open positions/, /Why join us/] },
     {
@@ -96,5 +101,5 @@ export default {
   // These must return the 404 page.
   notFound: ["/this-page-does-not-exist", "/services/not-a-service", "/projects/not-a-project", "/blog/not-a-post", "/api/hello"],
   // Linked pages that are not yet live. The crawler finds them but does not fail on non-200 responses.
-  skipLinked: ["/privacy", "/terms"],
+  skipLinked: [],
 };

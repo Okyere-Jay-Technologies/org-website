@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+
+# Do not index sample or draft content
+Disallow: /projects/sample-
+Disallow: /blog/sample-
+Disallow: /careers/sample-
+
+Sitemap: https://okyerejayconsult.tech/sitemap.xml

@@ -17,6 +17,8 @@ export const LIVE_ROUTES = new Set([
   "/faq",
   "/contact",
   "/careers",
+  "/privacy",
+  "/terms",
 ]);
 
 /** Dynamic route families that are live, for example "/services/[slug]". */
