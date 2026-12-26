@@ -598,3 +598,38 @@ $desktop: "(min-width: 1100px)";
     max-width: 52ch;
   }
 }
+
+// Homepage company strip
+.ojt-company-links {
+  display: grid;
+  gap: 16px;
+
+  @media (min-width: 480px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @media #{$desktop} {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.ojt-company-link {
+  gap: 8px;
+  text-decoration: none;
+
+  &__label {
+    font-size: var(--text-lg);
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  &__text {
+    font-size: var(--text-sm);
+    color: var(--text-muted);
+    line-height: 1.5;
+  }
+
+  .ojt-capability__icon {
+    margin-bottom: 4px;
+  }
+}

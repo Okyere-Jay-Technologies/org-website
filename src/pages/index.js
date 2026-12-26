@@ -4,6 +4,7 @@ import Industries from "@/components/home/Industries";
 import Intro from "@/components/home/Intro";
 import LatestInsights from "@/components/home/LatestInsights";
 import SelectedProjects from "@/components/home/SelectedProjects";
+import CompanyStrip from "@/components/home/CompanyStrip";
 import { useSiteData } from "@/components/layout/SiteData";
 import CapabilitiesGrid from "@/components/sections/CapabilitiesGrid";
 import ProcessSection from "@/components/sections/ProcessSection";
@@ -30,6 +31,7 @@ export default function Home({ company, services, featured, industries, projects
       <ProcessSection steps={company.process} />
       <SelectedProjects projects={projects} services={services} moreHref="/projects" />
       <LatestInsights posts={posts} moreHref="/blog" />
+      <CompanyStrip />
       <CTASection />
     </>
   );
