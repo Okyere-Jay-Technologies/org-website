@@ -95,3 +95,94 @@
     color: var(--brand);
   }
 }
+
+// WhatsApp floating button
+.ojt-whatsapp {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background-color: #25d366;
+  color: #fff;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+  transition: transform var(--duration) var(--ease), box-shadow var(--duration) var(--ease);
+
+  &:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+  }
+
+  @media (max-width: 639px) {
+    width: 48px;
+    height: 48px;
+    right: 16px;
+    bottom: 80px;
+  }
+}
+
+// Cookie consent banner
+.ojt-cookie {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 200;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  padding: 16px clamp(1rem, 1rem + 2vw, 2rem);
+  background-color: var(--surface-raised);
+  border-top: 1px solid var(--border);
+  box-shadow: 0 -4px 24px rgba(0, 0, 0, 0.08);
+
+  &__text {
+    flex: 1;
+    min-width: 240px;
+    font-size: var(--text-sm);
+    color: var(--text-muted);
+
+    a { color: var(--brand); text-decoration: underline; }
+  }
+
+  &__actions {
+    display: flex;
+    flex-shrink: 0;
+    gap: 10px;
+  }
+
+  &__decline {
+    padding: 10px 18px;
+    border: 1.5px solid var(--border-strong);
+    border-radius: var(--radius-pill);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--text);
+    background: none;
+    cursor: pointer;
+    transition: border-color var(--duration) var(--ease);
+    &:hover { border-color: var(--brand); }
+  }
+
+  &__accept {
+    padding: 10px 18px;
+    border: none;
+    border-radius: var(--radius-pill);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: #fff;
+    background-color: var(--brand);
+    cursor: pointer;
+    transition: opacity var(--duration) var(--ease);
+    &:hover { opacity: 0.88; }
+  }
+}
+
+// Turnstile widget container
+.ojt-turnstile { margin-top: 8px; }

@@ -24,8 +24,6 @@ const companyRoutes = [
   ...roles.map((r) => `/careers/${r.slug}`),
   "/privacy",
   "/terms",
-  ...roles.map((r) => `/careers/${r.slug}`),
-
   ...posts.map((post) => `/blog/${post.slug}`),
   "/services",
   ...services.map((service) => `/services/${service.slug}`),

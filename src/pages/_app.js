@@ -4,6 +4,8 @@ import { Inter, Playfair_Display } from "next/font/google";
 import { SiteDataProvider } from "@/components/layout/SiteData";
 import SiteLayout from "@/components/layout/SiteLayout";
 import { ThemeProvider } from "@/components/theme/ThemeProvider";
+import CookieConsent from "@/components/ui/CookieConsent";
+import WhatsAppButton from "@/components/ui/WhatsAppButton";
 
 // Self-hosted by next/font at build time: no request to Google from the browser.
 const inter = Inter({ subsets: ["latin"], display: "swap" });
@@ -29,6 +31,8 @@ export default function App({ Component, pageProps }) {
       ) : (
         <SiteDataProvider value={layout}>
           <SiteLayout>{page}</SiteLayout>
+          <WhatsAppButton number={layout.site.whatsapp} />
+          <CookieConsent />
         </SiteDataProvider>
       )}
     </ThemeProvider>

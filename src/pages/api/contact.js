@@ -6,6 +6,7 @@
 import { guardPost } from "@/lib/apiGuard";
 import { contactAckBody, contactEmailBody, sendEmail } from "@/lib/email";
 import { rateLimit } from "@/lib/rateLimit";
+import { verifyTurnstile } from "@/lib/turnstile";
 import { validateContact } from "@/lib/validation";
 
 const limiter = rateLimit({ window: 60_000, max: 5 });
@@ -20,6 +21,11 @@ export default async function handler(req, res) {
   const result = validateContact(req.body);
   if (!result.ok) {
     return res.status(422).json({ errors: result.errors });
+  }
+
+  const turnstile = await verifyTurnstile(req.body["cf-turnstile-response"]);
+  if (!turnstile.ok) {
+    return res.status(422).json({ errors: { form: turnstile.error } });
   }
 
   const { name, email, subject, message } = result.fields;
