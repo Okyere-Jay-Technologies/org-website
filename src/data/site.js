@@ -38,11 +38,50 @@ export const site = {
   showPlaceholderFigures: true,
   // Days to keep job applications and CVs before automatic deletion (Phase 5).
   retentionDays: 180,
-  // Add profile URLs here; the footer shows only entries with a URL.
-  socials: [
-    // { label: "LinkedIn", icon: "linkedin", url: "https://www.linkedin.com/company/..." },
-  ],
+  // Company social profiles (https URLs). Empty entries are hidden. Editable in Admin > Company profile.
+  socials: {
+    linkedin: "",
+    x: "",
+    facebook: "",
+    instagram: "",
+    youtube: "",
+    tiktok: "",
+    github: "",
+  },
+  // Online booking through Cal.com (https://cal.com/<calLink>). Editable in Admin > Company profile.
+  booking: {
+    enabled: true,
+    calLink: "johnokyere/15m",
+    title: "Book a free 15-minute call",
+    text: "Pick a time that suits you. You will get a calendar invite and a video link by email straight away.",
+  },
 };
+
+/**
+ * Social profiles that have a valid https URL, in display order.
+ * Accepts the object form ({ linkedin: url }) and the older array form ([{ icon, label, url }]).
+ */
+export const SOCIAL_ORDER = ["linkedin", "x", "facebook", "instagram", "youtube", "tiktok", "github", "website"];
+export const SOCIAL_LABELS = {
+  linkedin: "LinkedIn",
+  x: "X (Twitter)",
+  facebook: "Facebook",
+  instagram: "Instagram",
+  youtube: "YouTube",
+  tiktok: "TikTok",
+  github: "GitHub",
+  website: "Website",
+};
+
+export function socialLinks(socials) {
+  if (!socials) return [];
+  const entries = Array.isArray(socials)
+    ? socials.map((s) => [s.icon, s.url])
+    : SOCIAL_ORDER.map((key) => [key, socials[key]]);
+  return entries
+    .filter(([key, url]) => SOCIAL_LABELS[key] && typeof url === "string" && /^https:\/\/[^\s"'<>]+$/i.test(url.trim()))
+    .map(([key, url]) => ({ key, label: SOCIAL_LABELS[key], url: url.trim() }));
+}
 
 export const mailto = (email, subject) =>
   `mailto:${email}${subject ? `?subject=${encodeURIComponent(subject)}` : ""}`;

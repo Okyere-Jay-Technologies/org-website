@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Badge from "@/components/ui/Badge";
 import Reveal from "@/components/ui/Reveal";
+import SocialLinks from "@/components/ui/SocialLinks";
 
 export const initials = (name) =>
   name
@@ -35,6 +36,9 @@ export default function TeamGrid({ members, showBio = true, headingLevel: Headin
           <Heading className="ojt-member__name">{member.name}</Heading>
           <p className="ojt-member__role">{member.role}</p>
           {showBio && member.bio && <p className="ojt-member__bio">{member.bio}</p>}
+          {!member.placeholder && (
+            <SocialLinks socials={member.socials} email={member.email} name={member.name} size="sm" className="ojt-member__socials" />
+          )}
         </Reveal>
       ))}
     </ul>

@@ -10,6 +10,14 @@ export const team = [
     role: "Chief Executive Officer",
     bio: "John leads OKYERE JAY TECHNOLOGIES and sets its direction across consulting, engineering and research.",
     photo: null, // Add a real portrait, e.g. "/images/team/john-okyere.webp".
+    email: "", // Public work email, e.g. "john@okyerejayconsult.tech" once the Zoho mailbox exists.
+    // Public profiles from johnokyere.xyz. Editable in Admin > Team.
+    socials: {
+      linkedin: "https://www.linkedin.com/in/johnokyere/",
+      x: "https://x.com/0xmhiskall",
+      github: "https://github.com/mhiskall282",
+      website: "https://johnokyere.xyz",
+    },
   },
   {
     name: "Team member",

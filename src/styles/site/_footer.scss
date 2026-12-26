@@ -19,21 +19,48 @@
 
   &__top {
     display: grid;
-    grid-template-columns: 1fr;
-    gap: 48px;
-    padding-bottom: 56px;
-
-    @media (min-width: 640px) {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 36px 24px;
+    padding-bottom: 40px;
 
     @media (min-width: 900px) {
       grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 48px;
     }
 
     @media (min-width: 1100px) {
-      grid-template-columns: 1.3fr 1.1fr 0.7fr 0.7fr 1fr;
+      grid-template-columns: 1.2fr 1.1fr 0.7fr 0.7fr 1.3fr;
       gap: 56px;
+    }
+  }
+
+  // Phones: brand, services and contact span both columns; Company and Resources sit side by side.
+  &__brand,
+  &__col--services,
+  &__col--contact {
+    grid-column: 1 / -1;
+
+    @media (min-width: 1100px) {
+      grid-column: auto;
+    }
+  }
+
+  &__col--services ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 24px;
+
+    @media (min-width: 1100px) {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (min-width: 900px) and (max-width: 1099.98px) {
+    &__col--services {
+      grid-column: span 2;
+    }
+
+    &__col--contact {
+      grid-column: span 2;
     }
   }
 
@@ -41,11 +68,7 @@
     display: grid;
     align-content: start;
     justify-items: start;
-    gap: 24px;
-
-    @media (min-width: 640px) and (max-width: 1099px) {
-      grid-column: 1 / -1;
-    }
+    gap: 20px;
   }
 
   &__blurb {
@@ -99,29 +122,13 @@
     font-style: normal;
   }
 
-  &__social {
-    display: flex !important;
-    gap: 10px !important;
-    margin-top: 24px;
-
-    a {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 40px;
-      height: 40px;
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius-pill);
-    }
-  }
-
   &__bottom {
     display: flex;
     flex-wrap: wrap;
     gap: 12px 32px;
     align-items: center;
     justify-content: space-between;
-    padding-block: 24px 32px;
+    padding-block: 24px calc(32px + env(safe-area-inset-bottom));
     border-top: 1px solid var(--border);
     font-size: var(--text-xs);
 
@@ -136,5 +143,73 @@
     display: flex;
     flex-wrap: wrap;
     gap: 8px 24px;
+  }
+
+  &__top-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 600;
+  }
+}
+
+// Round social buttons (footer, leadership, contact).
+.ojt-socials {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  &__link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-pill);
+    background-color: var(--bg);
+    color: var(--text) !important;
+    transition:
+      color var(--duration) var(--ease),
+      background-color var(--duration) var(--ease),
+      border-color var(--duration) var(--ease),
+      transform var(--duration) var(--ease);
+
+    &:hover,
+    &:focus-visible {
+      border-color: transparent;
+      color: #fff !important;
+      background-color: var(--brand);
+      transform: translateY(-2px);
+    }
+
+    &--linkedin:hover,
+    &--linkedin:focus-visible { background-color: #0a66c2; }
+    &--x:hover,
+    &--x:focus-visible { background-color: #000; }
+    &--facebook:hover,
+    &--facebook:focus-visible { background-color: #0866ff; }
+    &--instagram:hover,
+    &--instagram:focus-visible { background: linear-gradient(45deg, #f09433, #dc2743 50%, #bc1888); }
+    &--youtube:hover,
+    &--youtube:focus-visible { background-color: #f00; }
+    &--tiktok:hover,
+    &--tiktok:focus-visible { background-color: #000; }
+    &--github:hover,
+    &--github:focus-visible { background-color: #181717; }
+  }
+
+  &--sm &__link {
+    width: 36px;
+    height: 36px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ojt-socials__link:hover {
+    transform: none;
   }
 }

@@ -318,24 +318,41 @@ $desktop: "(min-width: 1100px)";
   }
 }
 
-// Leadership: chief executive feature
+// Leadership: chief executive spotlight
 .ojt-executive {
+  position: relative;
   display: grid;
-  gap: 40px;
+  gap: 28px;
   align-items: center;
+  padding: clamp(1.25rem, 0.75rem + 2.5vw, 3rem);
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius-lg) + 8px);
+  background:
+    radial-gradient(90% 120% at 0% 0%, var(--brand-tint) 0%, transparent 55%),
+    var(--surface-raised, var(--surface));
+  overflow: hidden;
 
   @media #{$tablet} {
-    grid-template-columns: minmax(220px, 360px) 1fr;
-    gap: 64px;
+    grid-template-columns: minmax(220px, 340px) 1fr;
+    gap: clamp(2.5rem, 1rem + 4vw, 4.5rem);
   }
 
   &__photo {
+    display: grid;
+    place-items: center;
     overflow: hidden;
     width: 100%;
-    max-width: 360px;
+    max-width: 340px;
     border-radius: var(--radius-lg);
     aspect-ratio: 4 / 5;
-    background-color: var(--brand-tint);
+    background: linear-gradient(160deg, var(--brand) 0%, var(--brand-tint) 140%);
+    box-shadow: 0 24px 48px -24px rgba(0, 0, 0, 0.35);
+
+    @media (max-width: 767.98px) {
+      max-width: 200px;
+      aspect-ratio: 1;
+      border-radius: 50%;
+    }
 
     img {
       width: 100%;
@@ -344,20 +361,52 @@ $desktop: "(min-width: 1100px)";
     }
 
     .ojt-member__initials {
-      font-size: clamp(4rem, 3rem + 4vw, 7rem);
+      font-size: clamp(3.5rem, 3rem + 4vw, 7rem);
+      color: #fff;
     }
   }
 
+  &__copy {
+    display: grid;
+    justify-items: start;
+    gap: 6px;
+  }
+
   &__name {
+    margin: 0;
     font-size: var(--text-3xl);
   }
 
   &__bio {
     max-width: 56ch;
-    margin-top: 20px;
+    margin: 12px 0 0;
     font-size: var(--text-lg);
     line-height: 1.65;
   }
+
+  &__connect {
+    margin-top: 18px;
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 22px;
+
+    @media (max-width: 479.98px) {
+      display: grid;
+      width: 100%;
+
+      .ojt-btn {
+        justify-content: center;
+      }
+    }
+  }
+}
+
+.ojt-member__socials {
+  margin-top: 12px;
 }
 
 // Impact sections

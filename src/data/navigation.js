@@ -43,11 +43,12 @@ export const FOOTER_NAV = {
     { label: "Projects", href: "/projects", interim: "/#projects" },
     { label: "Blog", href: "/blog" },
     { label: "FAQ", href: "/faq" },
+    { label: "Book a call", href: "/book" },
     { label: "Contact", href: "/contact" },
   ],
   legal: [
     { label: "Privacy Policy", href: "/privacy" },
-    { label: "Terms and Conditions", href: "/terms" },
+    { label: "Terms of Use", href: "/terms" },
   ],
 };
 

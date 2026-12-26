@@ -1,5 +1,6 @@
 import Head from "next/head";
 import { useSiteData } from "@/components/layout/SiteData";
+import { socialLinks } from "@/data/site";
 
 /**
  * Page metadata: title, description, canonical URL, Open Graph and Twitter tags.
@@ -76,6 +77,6 @@ export function organizationJsonLd(site) {
       addressCountry: "GH",
     },
     founder: { "@type": "Person", name: site.ceo.name, jobTitle: site.ceo.role },
-    sameAs: site.socials.map((social) => social.url),
+    sameAs: socialLinks(site.socials).map((social) => social.url),
   };
 }

@@ -1,73 +1,51 @@
 import Link from "next/link";
-import Button from "@/components/ui/Button";
 import Icon from "@/components/ui/Icon";
 import Logo from "@/components/ui/Logo";
-import { getContactCta, getFooterNav, serviceHref } from "@/data/navigation";
+import SocialLinks from "@/components/ui/SocialLinks";
+import { getFooterNav, serviceHref } from "@/data/navigation";
 import { addressLines } from "@/data/site";
 import { useSiteData } from "./SiteData";
 
-function FooterLink({ href, children }) {
-  return <Link href={href}>{children}</Link>;
+function LinkList({ id, title, links, className = "" }) {
+  return (
+    <nav className={`ojt-footer__col ${className}`.trim()} aria-labelledby={id}>
+      <h2 id={id} className="ojt-footer__title">
+        {title}
+      </h2>
+      <ul>
+        {links.map((link) => (
+          <li key={link.href}>
+            <Link href={link.href}>{link.label}</Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
 }
 
 export default function Footer() {
   const { site, services } = useSiteData();
-  const cta = getContactCta(site);
   const { company, resources, legal } = getFooterNav();
   const year = new Date().getFullYear();
+  const bookingOn = Boolean(site.booking?.enabled);
+  const serviceLinks = services.map((s) => ({ href: serviceHref(s.slug), label: s.shortTitle ?? s.title }));
+  const resourceLinks = bookingOn ? resources : resources.filter((link) => link.href !== "/book");
 
   return (
     <footer className="ojt-footer">
       <div className="ojt-container">
         <div className="ojt-footer__top">
           <div className="ojt-footer__brand">
-            <Logo variant="full" height={104} />
+            <Logo variant="full" height={88} />
             <p className="ojt-footer__blurb">{site.message}</p>
-            <Button href={cta.href} variant="secondary">
-              {cta.label}
-            </Button>
+            <SocialLinks socials={site.socials} name={site.name} />
           </div>
 
-          <nav className="ojt-footer__col" aria-labelledby="footer-services">
-            <h2 id="footer-services" className="ojt-footer__title">
-              Services
-            </h2>
-            <ul>
-              {services.map((service) => (
-                <li key={service.slug}>
-                  <FooterLink href={serviceHref(service.slug)}>{service.title}</FooterLink>
-                </li>
-              ))}
-            </ul>
-          </nav>
+          <LinkList id="footer-services" title="Services" links={serviceLinks} className="ojt-footer__col--services" />
+          <LinkList id="footer-company" title="Company" links={company} />
+          <LinkList id="footer-resources" title="Resources" links={resourceLinks} />
 
-          <nav className="ojt-footer__col" aria-labelledby="footer-company">
-            <h2 id="footer-company" className="ojt-footer__title">
-              Company
-            </h2>
-            <ul>
-              {company.map((link) => (
-                <li key={link.label}>
-                  <FooterLink href={link.href}>{link.label}</FooterLink>
-                </li>
-              ))}
-            </ul>
-          </nav>
-
-          <nav className="ojt-footer__col" aria-labelledby="footer-resources">
-            <h2 id="footer-resources" className="ojt-footer__title">
-              Resources
-            </h2>
-            <ul>
-              {resources.map((link) => (
-                <li key={link.label}>
-                  <FooterLink href={link.href}>{link.label}</FooterLink>
-                </li>
-              ))}
-            </ul>
-          </nav>
-
-          <div className="ojt-footer__col">
+          <div className="ojt-footer__col ojt-footer__col--contact">
             <h2 className="ojt-footer__title">Contact</h2>
             <ul className="ojt-footer__contact">
               <li>
@@ -86,7 +64,7 @@ export default function Footer() {
                   ))}
                 </address>
               </li>
-              {site.hours.verified && (
+              {site.hours?.verified && (
                 <li>
                   <Icon name="clock" size={18} />
                   <span>
@@ -95,17 +73,6 @@ export default function Footer() {
                 </li>
               )}
             </ul>
-            {site.socials.length > 0 && (
-              <ul className="ojt-footer__social">
-                {site.socials.map((social) => (
-                  <li key={social.url}>
-                    <a href={social.url} target="_blank" rel="noopener noreferrer" aria-label={social.label}>
-                      <Icon name={social.icon} size={20} />
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            )}
           </div>
         </div>
 
@@ -113,18 +80,16 @@ export default function Footer() {
           <p>
             &copy; {year} {site.name}. All rights reserved.
           </p>
-          {legal.length > 0 && (
-            <ul className="ojt-footer__legal">
-              {legal.map((link) => (
-                <li key={link.label}>
-                  <FooterLink href={link.href}>{link.label}</FooterLink>
-                </li>
-              ))}
-            </ul>
-          )}
-          <p>
-            {site.address.city}, {site.address.country}
-          </p>
+          <ul className="ojt-footer__legal">
+            {legal.map((link) => (
+              <li key={link.href}>
+                <Link href={link.href}>{link.label}</Link>
+              </li>
+            ))}
+          </ul>
+          <a href="#top" className="ojt-footer__top-link">
+            Back to top <Icon name="arrowUp" size={16} />
+          </a>
         </div>
       </div>
     </footer>
