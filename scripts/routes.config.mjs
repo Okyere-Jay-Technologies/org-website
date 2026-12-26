@@ -4,7 +4,7 @@
 import { BANNED } from "../tests/banned.mjs";
 import { services } from "../src/data/services.js";
 
-const companyRoutes = ["/", "/about", "/services", ...services.map((service) => `/services/${service.slug}`)];
+const companyRoutes = ["/", "/about", "/leadership", "/impact", "/services", ...services.map((service) => `/services/${service.slug}`)];
 
 export default {
   routes: companyRoutes,
@@ -24,7 +24,9 @@ export default {
       match: /^\/services\/[a-z-]+$/,
       require: [/<h1\b/, /Capabilities/, /Often combined with/, /rel="canonical" href="https:\/\/okyerejayconsult\.tech\/services\//],
     },
-    { match: "/about", require: [/John Okyere/, /Placeholder/, /<h1\b/] },
+    { match: "/about", require: [/John Okyere/, /Placeholder/, /<h1\b/, /href="\/leadership"/] },
+    { match: "/leadership", require: [/John Okyere/, /Chief Executive Officer/, /Placeholder/] },
+    { match: "/impact", require: [/To be supplied/, /Placeholder figure/, /Community/, /Training delivered/, /Sustainability/] },
   ],
   // Old template URLs must redirect (status 307 temporary or 308 permanent) to these targets.
   redirects: [

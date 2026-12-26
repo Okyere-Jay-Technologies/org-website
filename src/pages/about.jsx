@@ -3,6 +3,7 @@ import CapabilitiesGrid from "@/components/sections/CapabilitiesGrid";
 import ProcessSection from "@/components/sections/ProcessSection";
 import TeamGrid from "@/components/sections/TeamGrid";
 import WhyUs from "@/components/sections/WhyUs";
+import Button from "@/components/ui/Button";
 import CTASection from "@/components/ui/CTASection";
 import PageHero from "@/components/ui/PageHero";
 import Reveal from "@/components/ui/Reveal";
@@ -116,6 +117,11 @@ function LeadershipTeaser({ team }) {
           lead="Team profiles marked as placeholders will be replaced with our team members' details."
         />
         <TeamGrid members={team.slice(0, 4)} showBio={false} />
+        <div className="ojt-section__more">
+          <Button href="/leadership" variant="secondary">
+            Meet the leadership team
+          </Button>
+        </div>
       </div>
     </section>
   );

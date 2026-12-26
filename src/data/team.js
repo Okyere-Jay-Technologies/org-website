@@ -14,18 +14,21 @@ export const team = [
   {
     name: "Team member",
     role: "Engineering lead",
+    bio: "Profile to be supplied.",
     photo: "/images/team/placeholder-1.webp",
     placeholder: true,
   },
   {
     name: "Team member",
     role: "Security lead",
+    bio: "Profile to be supplied.",
     photo: "/images/team/placeholder-2.webp",
     placeholder: true,
   },
   {
     name: "Team member",
     role: "Delivery lead",
+    bio: "Profile to be supplied.",
     photo: "/images/team/placeholder-3.webp",
     placeholder: true,
   },

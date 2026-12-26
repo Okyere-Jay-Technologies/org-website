@@ -5,6 +5,7 @@
 import * as about from "../../data/about.js";
 import * as company from "../../data/company.js";
 import { image } from "../../data/images.js";
+import { impact } from "../../data/impact.js";
 import { industries } from "../../data/industries.js";
 import { insights } from "../../data/insights.js";
 import { partners } from "../../data/partners.js";
@@ -55,6 +56,7 @@ export const fileSource = {
         },
       };
     }
+    if (key === "impact") return impact;
     if (key === "company") {
       return {
         ...company,
