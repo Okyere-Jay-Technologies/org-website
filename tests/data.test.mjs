@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { site } from "../src/data/site.js";
 import { services } from "../src/data/services.js";
-import { MAIN_NAV, getContactCta, getMainNav, getServiceMenu } from "../src/data/navigation.js";
+import { FOOTER_NAV, MAIN_NAV, getContactCta, getFooterNav, getMainNav, getServiceMenu } from "../src/data/navigation.js";
 import { LIVE_ROUTES, isLive } from "../src/data/routes.js";
 import { BANNED } from "./banned.mjs";
 
@@ -55,14 +55,26 @@ test("related services point at existing, different services", () => {
   }
 });
 
-test("main navigation only links to live pages or homepage sections", () => {
-  for (const item of MAIN_NAV) {
-    assert.ok(PLANNED.includes(item.href), `${item.label} targets a planned page`);
-  }
+test("navigation only targets planned pages, and only links to live pages or interim anchors", () => {
+  const ok = (href) => isLive(href) || href.startsWith("/#") || href.startsWith("/about#");
+  const all = [...MAIN_NAV, ...MAIN_NAV.flatMap((item) => item.children ?? []), ...Object.values(FOOTER_NAV).flat()];
+  for (const item of all) assert.ok(PLANNED.includes(item.href), `${item.label} targets a planned page`);
   for (const item of getMainNav()) {
-    assert.ok(isLive(item.href) || item.href.startsWith("/#"), `${item.label} -> ${item.href}`);
+    assert.ok(ok(item.href), `${item.label} -> ${item.href}`);
+    for (const child of item.children ?? []) assert.ok(ok(child.href), `${item.label} > ${child.label} -> ${child.href}`);
+  }
+  for (const links of Object.values(getFooterNav())) {
+    for (const link of links) assert.ok(ok(link.href), `footer ${link.label} -> ${link.href}`);
   }
   for (const route of LIVE_ROUTES) assert.ok(PLANNED.includes(route), `${route} is planned`);
+});
+
+test("the Company menu holds the company pages in order", () => {
+  const company = MAIN_NAV.find((item) => item.label === "Company");
+  assert.deepEqual(
+    company.children.map((child) => child.href),
+    ["/about", "/leadership", "/impact", "/partners", "/gallery", "/careers"],
+  );
 });
 
 test("the services menu covers every category", () => {

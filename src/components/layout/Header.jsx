@@ -11,11 +11,19 @@ import { lockScroll, unlockScroll } from "@/lib/scrollLock";
 
 const FOCUSABLE = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
+const pathOf = (href) => href.split("#")[0].split("?")[0];
+
 const isCurrent = (router, href) => {
-  const path = router.asPath.split("#")[0].split("?")[0];
-  if (href.startsWith("/#") || href.startsWith("mailto:")) return false;
+  const path = pathOf(router.asPath);
+  if (href.includes("#") || href.startsWith("mailto:")) return false;
   return href === "/" ? path === "/" : path === href || path.startsWith(`${href}/`);
 };
+
+const hasMenu = (item) => item.menu === "services" || Boolean(item.children);
+
+/** True when the current page is the item itself or one of its children. */
+const isSectionCurrent = (router, item) =>
+  isCurrent(router, item.href) || (item.children ?? []).some((child) => isCurrent(router, child.href));
 
 function ServicesMenu({ items, id, onNavigate }) {
   return (
@@ -50,6 +58,26 @@ function ServicesMenu({ items, id, onNavigate }) {
   );
 }
 
+function Dropdown({ items, id, onNavigate, router }) {
+  return (
+    <ul className="ojt-dropdown" id={id}>
+      {items.map((item) => (
+        <li key={item.href}>
+          <Link
+            href={item.href}
+            className="ojt-dropdown__item"
+            onClick={onNavigate}
+            aria-current={isCurrent(router, item.href) ? "page" : undefined}
+          >
+            <span className="ojt-dropdown__title">{item.label}</span>
+            {item.description && <span className="ojt-dropdown__text">{item.description}</span>}
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 export default function Header() {
   const router = useRouter();
   const nav = getMainNav();
@@ -58,20 +86,22 @@ export default function Header() {
   const cta = getContactCta(site);
 
   const [scrolled, setScrolled] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
+  // Label of the open desktop menu, or null.
+  const [openMenu, setOpenMenu] = useState(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [drawerServicesOpen, setDrawerServicesOpen] = useState(false);
+  // Label of the expanded section in the mobile drawer, or null.
+  const [drawerSection, setDrawerSection] = useState(null);
 
-  const menuId = useId();
-  const drawerId = useId();
-  const drawerServicesId = useId();
-  const menuWrapRef = useRef(null);
-  const menuButtonRef = useRef(null);
+  const baseId = useId();
+  const drawerId = `${baseId}-drawer`;
+  const menuId = (label) => `${baseId}-menu-${label.toLowerCase()}`;
+  const itemRefs = useRef({});
+  const buttonRefs = useRef({});
   const drawerRef = useRef(null);
   const drawerButtonRef = useRef(null);
   const closeTimer = useRef(null);
 
-  const closeMenu = useCallback(() => setMenuOpen(false), []);
+  const closeMenu = useCallback(() => setOpenMenu(null), []);
   const closeDrawer = useCallback(() => {
     setDrawerOpen(false);
     drawerButtonRef.current?.focus();
@@ -88,7 +118,7 @@ export default function Header() {
   // Close menus on navigation.
   useEffect(() => {
     const onRoute = () => {
-      setMenuOpen(false);
+      setOpenMenu(null);
       setDrawerOpen(false);
     };
     router.events.on("routeChangeStart", onRoute);
@@ -99,17 +129,17 @@ export default function Header() {
     };
   }, [router.events]);
 
-  // Mega menu: Escape closes and returns focus; clicking outside closes.
+  // Open menu: Escape closes and returns focus to its button; clicking outside closes.
   useEffect(() => {
-    if (!menuOpen) return undefined;
+    if (!openMenu) return undefined;
     const onKey = (event) => {
       if (event.key === "Escape") {
-        setMenuOpen(false);
-        menuButtonRef.current?.focus();
+        setOpenMenu(null);
+        buttonRefs.current[openMenu]?.focus();
       }
     };
     const onPointer = (event) => {
-      if (!menuWrapRef.current?.contains(event.target)) setMenuOpen(false);
+      if (!itemRefs.current[openMenu]?.contains(event.target)) setOpenMenu(null);
     };
     document.addEventListener("keydown", onKey);
     document.addEventListener("pointerdown", onPointer);
@@ -117,7 +147,7 @@ export default function Header() {
       document.removeEventListener("keydown", onKey);
       document.removeEventListener("pointerdown", onPointer);
     };
-  }, [menuOpen]);
+  }, [openMenu]);
 
   // Drawer: lock scroll, trap focus, Escape closes, closes when resized to desktop.
   useEffect(() => {
@@ -157,20 +187,26 @@ export default function Header() {
     };
   }, [drawerOpen, closeDrawer]);
 
-  // Hover opens the mega menu on devices that can hover; a short delay avoids flicker.
-  const hoverOpen = () => {
-    if (!window.matchMedia("(hover: hover)").matches) return;
+  // Hover opens menus on devices that can hover; a short delay avoids flicker.
+  const canHover = () => window.matchMedia("(hover: hover)").matches;
+  const hoverOpen = (label) => {
+    if (!canHover()) return;
     clearTimeout(closeTimer.current);
-    setMenuOpen(true);
+    setOpenMenu(label);
   };
   const hoverClose = () => {
-    if (!window.matchMedia("(hover: hover)").matches) return;
-    closeTimer.current = setTimeout(() => setMenuOpen(false), 150);
+    if (!canHover()) return;
+    closeTimer.current = setTimeout(() => setOpenMenu(null), 150);
   };
   useEffect(() => () => clearTimeout(closeTimer.current), []);
 
+  const drawerChildren = (item) =>
+    item.menu === "services"
+      ? [{ label: "All services", href: "/services" }, ...serviceMenu.map((s) => ({ label: s.title, href: s.href }))]
+      : item.children;
+
   return (
-    <header className={`ojt-header${scrolled ? " is-scrolled" : ""}${menuOpen ? " has-menu" : ""}`}>
+    <header className={`ojt-header${scrolled ? " is-scrolled" : ""}${openMenu ? " has-menu" : ""}`}>
       <a href="#main-content" className="ojt-skip-link">
         Skip to content
       </a>
@@ -179,42 +215,56 @@ export default function Header() {
 
         <nav className="ojt-nav" aria-label="Main">
           <ul className="ojt-nav__list">
-            {nav.map((item) =>
-              item.menu === "services" ? (
+            {nav.map((item) => {
+              const current = isSectionCurrent(router, item);
+              if (!hasMenu(item)) {
+                return (
+                  <li key={item.label} className="ojt-nav__item">
+                    <Link
+                      href={item.href}
+                      className={`ojt-nav__link${current ? " is-current" : ""}`}
+                      aria-current={isCurrent(router, item.href) ? "page" : undefined}
+                    >
+                      {item.label}
+                    </Link>
+                  </li>
+                );
+              }
+              const open = openMenu === item.label;
+              const mega = item.menu === "services";
+              return (
                 <li
                   key={item.label}
-                  className="ojt-nav__item"
-                  ref={menuWrapRef}
-                  onMouseEnter={hoverOpen}
+                  className={`ojt-nav__item${mega ? "" : " ojt-nav__item--dropdown"}`}
+                  ref={(node) => {
+                    itemRefs.current[item.label] = node;
+                  }}
+                  onMouseEnter={() => hoverOpen(item.label)}
                   onMouseLeave={hoverClose}
                 >
                   <button
-                    ref={menuButtonRef}
+                    ref={(node) => {
+                      buttonRefs.current[item.label] = node;
+                    }}
                     type="button"
-                    className={`ojt-nav__link${isCurrent(router, item.href) ? " is-current" : ""}`}
-                    aria-expanded={menuOpen}
-                    aria-controls={menuId}
-                    onClick={() => setMenuOpen((open) => !open)}
+                    className={`ojt-nav__link${current ? " is-current" : ""}`}
+                    aria-expanded={open}
+                    aria-controls={menuId(item.label)}
+                    onClick={() => setOpenMenu(open ? null : item.label)}
                   >
                     {item.label}
                     <Icon name="chevronDown" size={16} className="ojt-nav__chevron" />
                   </button>
-                  <div className="ojt-nav__panel" hidden={!menuOpen}>
-                    <ServicesMenu items={serviceMenu} id={menuId} onNavigate={closeMenu} />
+                  <div className={`ojt-nav__panel${mega ? "" : " ojt-nav__panel--dropdown"}`} hidden={!open}>
+                    {mega ? (
+                      <ServicesMenu items={serviceMenu} id={menuId(item.label)} onNavigate={closeMenu} />
+                    ) : (
+                      <Dropdown items={item.children} id={menuId(item.label)} onNavigate={closeMenu} router={router} />
+                    )}
                   </div>
                 </li>
-              ) : (
-                <li key={item.label} className="ojt-nav__item">
-                  <Link
-                    href={item.href}
-                    className={`ojt-nav__link${isCurrent(router, item.href) ? " is-current" : ""}`}
-                    aria-current={isCurrent(router, item.href) ? "page" : undefined}
-                  >
-                    {item.label}
-                  </Link>
-                </li>
-              ),
-            )}
+              );
+            })}
           </ul>
         </nav>
 
@@ -254,38 +304,42 @@ export default function Header() {
         </div>
         <nav aria-label="Mobile" className="ojt-drawer__nav">
           <ul>
-            {nav.map((item) =>
-              item.menu === "services" ? (
+            {nav.map((item) => {
+              if (!hasMenu(item)) {
+                return (
+                  <li key={item.label}>
+                    <Link href={item.href} className="ojt-drawer__link" onClick={() => setDrawerOpen(false)}>
+                      {item.label}
+                    </Link>
+                  </li>
+                );
+              }
+              const expanded = drawerSection === item.label;
+              const sectionId = `${drawerId}-${item.label.toLowerCase()}`;
+              return (
                 <li key={item.label}>
                   <button
                     type="button"
                     className="ojt-drawer__link"
-                    aria-expanded={drawerServicesOpen}
-                    aria-controls={drawerServicesId}
-                    onClick={() => setDrawerServicesOpen((open) => !open)}
+                    aria-expanded={expanded}
+                    aria-controls={sectionId}
+                    onClick={() => setDrawerSection(expanded ? null : item.label)}
                   >
                     {item.label}
                     <Icon name="chevronDown" size={20} className="ojt-drawer__chevron" />
                   </button>
-                  <ul id={drawerServicesId} className="ojt-drawer__sub" hidden={!drawerServicesOpen}>
-                    <li>
-                      <Link href="/services">All services</Link>
-                    </li>
-                    {serviceMenu.map((service) => (
-                      <li key={service.href}>
-                        <Link href={service.href}>{service.title}</Link>
+                  <ul id={sectionId} className="ojt-drawer__sub" hidden={!expanded}>
+                    {drawerChildren(item).map((child) => (
+                      <li key={child.href}>
+                        <Link href={child.href} onClick={() => setDrawerOpen(false)}>
+                          {child.label}
+                        </Link>
                       </li>
                     ))}
                   </ul>
                 </li>
-              ) : (
-                <li key={item.label}>
-                  <Link href={item.href} className="ojt-drawer__link" onClick={() => setDrawerOpen(false)}>
-                    {item.label}
-                  </Link>
-                </li>
-              ),
-            )}
+              );
+            })}
           </ul>
         </nav>
         <div className="ojt-drawer__foot">

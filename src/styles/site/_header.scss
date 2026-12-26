@@ -122,6 +122,62 @@ $desktop: "(min-width: 1100px)";
   }
 }
 
+// Simple dropdown (Company menu): anchored under its button
+.ojt-nav__item--dropdown {
+  position: relative;
+}
+
+.ojt-nav__panel--dropdown {
+  left: 50%;
+  right: auto;
+  width: 320px;
+  max-height: none;
+  padding-top: 10px; // Keeps the hover path from the button into the panel.
+  transform: translateX(-50%);
+}
+
+.ojt-dropdown {
+  display: grid;
+  gap: 2px;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background-color: var(--bg);
+  box-shadow: var(--shadow-md);
+  animation: ojt-fade-down 0.2s var(--ease);
+
+  &__item {
+    display: grid;
+    gap: 2px;
+    padding: 10px 14px;
+    border-radius: var(--radius-sm);
+    color: var(--text);
+
+    &:hover,
+    &[aria-current="page"] {
+      background-color: var(--surface);
+      color: var(--text);
+    }
+
+    &:hover .ojt-dropdown__title,
+    &[aria-current="page"] .ojt-dropdown__title {
+      color: var(--brand);
+    }
+  }
+
+  &__title {
+    font-size: var(--text-sm);
+    font-weight: 600;
+    transition: color var(--duration) var(--ease);
+  }
+
+  &__text {
+    font-size: var(--text-xs);
+    line-height: 1.45;
+    color: var(--text-muted);
+  }
+}
+
 // Mega menu
 .ojt-mega {
   border-top: 1px solid var(--border);

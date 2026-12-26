@@ -42,6 +42,31 @@ try {
   m = await page.evaluate(menu);
   expect("Escape closes it and returns focus to the button", [m.expanded, m.panelVisible, m.focusOnButton], ["false", false, true]);
 
+  // Company dropdown (any menu other than Services)
+  const company = `(() => {
+    const button = [...document.querySelectorAll('.ojt-nav button[aria-controls]')].find((b) => b.textContent.trim() === 'Company');
+    if (!button) return null;
+    const panel = button.parentElement.querySelector('.ojt-nav__panel');
+    return {
+      expanded: button.getAttribute('aria-expanded'),
+      visible: !panel.hidden && panel.offsetHeight > 0,
+      links: [...panel.querySelectorAll('a')].map((a) => a.getAttribute('href')),
+      focusOnButton: document.activeElement === button,
+      servicesClosed: document.querySelector('.ojt-nav__panel').hidden,
+    };
+  })()`;
+  expect("Company menu exists", (await page.evaluate(company)) !== null, true);
+  await page.evaluate(`[...document.querySelectorAll('.ojt-nav button[aria-controls]')].find((b) => b.textContent.trim() === 'Company').focus()`);
+  await page.press("Enter");
+  await wait(250);
+  let c = await page.evaluate(company);
+  expect("Enter opens the Company menu and only that menu", [c.expanded, c.visible, c.servicesClosed], ["true", true, true]);
+  expect("Company menu starts with About us", c.links[0], "/about");
+  await page.press("Escape");
+  await wait(200);
+  c = await page.evaluate(company);
+  expect("Escape closes the Company menu and refocuses its button", [c.expanded, c.visible, c.focusOnButton], ["false", false, true]);
+
   // Mobile drawer
   await page.viewport(390, 844, true);
   await page.goto(`${base}/`);

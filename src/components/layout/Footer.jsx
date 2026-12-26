@@ -2,26 +2,9 @@ import Link from "next/link";
 import Button from "@/components/ui/Button";
 import Icon from "@/components/ui/Icon";
 import Logo from "@/components/ui/Logo";
-import { getContactCta, serviceHref } from "@/data/navigation";
-import { resolveLink } from "@/data/routes";
+import { getContactCta, getFooterNav, serviceHref } from "@/data/navigation";
 import { addressLines } from "@/data/site";
 import { useSiteData } from "./SiteData";
-
-const COMPANY = [
-  { label: "About us", href: "/about" },
-  { label: "Projects", href: "/projects", interim: "/#projects" },
-  { label: "Industries", href: "/industries", interim: "/#industries" },
-  { label: "Solutions", href: "/solutions" },
-  { label: "Insights", href: "/insights" },
-  { label: "Contact", href: "/contact" },
-];
-
-const LEGAL = [
-  { label: "Privacy Policy", href: "/privacy" },
-  { label: "Terms and Conditions", href: "/terms" },
-];
-
-const live = (links) => links.map((link) => ({ ...link, href: resolveLink(link) })).filter((link) => link.href);
 
 function FooterLink({ href, children }) {
   return <Link href={href}>{children}</Link>;
@@ -30,8 +13,7 @@ function FooterLink({ href, children }) {
 export default function Footer() {
   const { site, services } = useSiteData();
   const cta = getContactCta(site);
-  const company = live(COMPANY);
-  const legal = live(LEGAL);
+  const { company, resources, legal } = getFooterNav();
   const year = new Date().getFullYear();
 
   return (
@@ -65,6 +47,19 @@ export default function Footer() {
             </h2>
             <ul>
               {company.map((link) => (
+                <li key={link.label}>
+                  <FooterLink href={link.href}>{link.label}</FooterLink>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          <nav className="ojt-footer__col" aria-labelledby="footer-resources">
+            <h2 id="footer-resources" className="ojt-footer__title">
+              Resources
+            </h2>
+            <ul>
+              {resources.map((link) => (
                 <li key={link.label}>
                   <FooterLink href={link.href}>{link.label}</FooterLink>
                 </li>
