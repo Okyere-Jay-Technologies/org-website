@@ -1,0 +1,245 @@
+/*----------------------------------------*/
+/*  ADMIN CMS STYLES
+/*----------------------------------------*/
+.ojt-admin {
+  display: flex;
+  min-height: 100vh;
+  background-color: var(--bg);
+  font-family: var(--font-body-stack);
+}
+
+.ojt-admin-login {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 24px;
+  background-color: var(--bg);
+
+  &__card {
+    width: 100%;
+    max-width: 420px;
+    display: grid;
+    gap: 24px;
+    padding: clamp(2rem, 1.5rem + 2vw, 3rem);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background-color: var(--surface-raised);
+  }
+
+  &__title {
+    font-size: var(--text-2xl);
+  }
+}
+
+.ojt-admin-sidebar {
+  display: none;
+  flex-direction: column;
+  width: 240px;
+  flex-shrink: 0;
+  border-right: 1px solid var(--border);
+  background-color: var(--surface-raised);
+  padding: 24px 0;
+
+  @media (min-width: 900px) {
+    display: flex;
+  }
+
+  &__brand {
+    padding: 0 24px 24px;
+    font-weight: 700;
+    font-size: var(--text-lg);
+    border-bottom: 1px solid var(--border);
+  }
+
+  nav ul {
+    padding: 16px 0;
+    list-style: none;
+  }
+
+  nav a {
+    display: block;
+    padding: 10px 24px;
+    font-size: var(--text-sm);
+    color: var(--text-muted);
+    transition: color var(--duration) var(--ease), background-color var(--duration) var(--ease);
+
+    &:hover, &.is-active {
+      color: var(--text);
+      background-color: var(--brand-tint);
+    }
+
+    &.is-active {
+      font-weight: 600;
+      color: var(--brand);
+    }
+  }
+
+  &__footer {
+    margin-top: auto;
+    padding: 16px 24px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: var(--text-sm);
+
+    button {
+      background: none;
+      border: none;
+      font-size: var(--text-sm);
+      color: var(--brand);
+      cursor: pointer;
+      padding: 0;
+
+      &:hover { text-decoration: underline; }
+    }
+  }
+}
+
+.ojt-admin-main {
+  flex: 1;
+  overflow: auto;
+  padding: clamp(1.5rem, 1rem + 2vw, 3rem);
+}
+
+.ojt-admin-h1 {
+  font-size: var(--text-3xl);
+  margin-bottom: 32px;
+}
+
+.ojt-admin-grid {
+  display: grid;
+  gap: 16px;
+  list-style: none;
+
+  @media (min-width: 600px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @media (min-width: 1000px) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.ojt-admin-card {
+  gap: 8px;
+  text-decoration: none;
+
+  strong {
+    font-size: var(--text-lg);
+    color: var(--text);
+  }
+}
+
+// CMS list page
+.ojt-cms {
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+}
+
+.ojt-cms-btn {
+  padding: 8px 18px;
+  border-radius: var(--radius-pill);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  transition: opacity var(--duration) var(--ease);
+
+  &:hover { opacity: 0.85; }
+
+  &--primary {
+    background-color: var(--brand);
+    color: #fff;
+  }
+
+  &--secondary {
+    background-color: var(--surface);
+    border: 1px solid var(--border-strong);
+    color: var(--text);
+  }
+
+  &--danger {
+    background-color: #d32f2f;
+    color: #fff;
+  }
+}
+
+.ojt-cms-table-wrap {
+  overflow-x: auto;
+}
+
+.ojt-cms-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+
+  th, td {
+    padding: 12px 16px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+
+  th {
+    font-weight: 600;
+    color: var(--text-muted);
+    background-color: var(--surface);
+  }
+
+  tr:hover td {
+    background-color: var(--brand-tint);
+  }
+}
+
+.ojt-cms-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 400;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background-color: rgba(0, 0, 0, 0.5);
+
+  &__card {
+    width: 100%;
+    max-width: 600px;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: clamp(1.5rem, 1rem + 2vw, 2.5rem);
+    border-radius: var(--radius-lg);
+    background-color: var(--surface-raised);
+
+    h2 {
+      font-size: var(--text-2xl);
+      margin-bottom: 24px;
+    }
+
+    form {
+      display: grid;
+      gap: 20px;
+    }
+  }
+
+  &__actions {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+    padding-top: 8px;
+  }
+}
+
+.ojt-cms-notice {
+  padding: clamp(1.5rem, 1rem + 2vw, 2rem);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background-color: var(--surface-raised);
+
+  p + p { margin-top: 12px; }
+}
