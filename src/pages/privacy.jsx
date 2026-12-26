@@ -72,6 +72,7 @@ export default function PrivacyPage() {
           <ul>
             <li><strong>Contact form:</strong> your name, email address, the subject and your message.</li>
             <li><strong>Job applications:</strong> your name, email address, the role you are applying for, your covering note and, if you attach one, your CV (PDF, DOC or DOCX). Please do not include sensitive personal data (such as health, religious beliefs or national ID numbers) in your CV or note; we do not need it.</li>
+            <li><strong>Call bookings:</strong> when you book a call, Cal.com collects your name, email address, the time you choose, your time zone and any notes you add, and passes the booking details to us.</li>
             <li><strong>Email and WhatsApp:</strong> anything you choose to send us directly, including your contact details.</li>
           </ul>
           <h3>Information collected automatically</h3>
@@ -101,6 +102,7 @@ export default function PrivacyPage() {
               </thead>
               <tbody>
                 <tr><td>Replying to your enquiry and following up on it</td><td>Steps you asked us to take before a possible contract; our legitimate interest in responding to people who contact us</td></tr>
+                <tr><td>Scheduling and holding a call you booked, and sending reminders about it</td><td>Steps you asked us to take before a possible contract</td></tr>
                 <tr><td>Assessing your job application and contacting you about it</td><td>Steps you asked us to take before a possible employment contract</td></tr>
                 <tr><td>Sending confirmation emails with your reference number</td><td>Legitimate interest in confirming we received your message</td></tr>
                 <tr><td>Keeping the site and our systems secure, preventing spam and abuse</td><td>Legitimate interest in protecting our services and users</td></tr>
@@ -132,6 +134,8 @@ export default function PrivacyPage() {
                 <tr><td>Supabase Inc.</td><td>Database, file storage for CVs and staff sign-in</td></tr>
                 <tr><td>Zoho Corporation</td><td>Company email: receiving your messages and sending our replies and confirmations</td></tr>
                 <tr><td>Cloudflare, Inc.</td><td>Turnstile bot protection on our forms</td></tr>
+                <tr><td>Cal.com, Inc.</td><td>Call scheduling: the booking calendar on our contact and booking pages, invitations and reminders</td></tr>
+                <tr><td>Google LLC (Google Meet / Calendar)</td><td>Video link and calendar invitation for calls you book</td></tr>
                 <tr><td>Google LLC</td><td>Google Analytics, only if you accept analytics</td></tr>
               </tbody>
             </table>
@@ -157,6 +161,7 @@ export default function PrivacyPage() {
       body: (
         <ul>
           <li><strong>Job applications and CVs:</strong> deleted automatically {site.retentionDays} days after you apply, unless you are hired, in which case relevant information moves to your employee record.</li>
+          <li><strong>Call bookings:</strong> kept with your enquiry records and handled the same way.</li>
           <li><strong>Enquiries and related email:</strong> kept for as long as needed to handle your enquiry and any resulting work, and reviewed at least once a year. Enquiries that did not lead to a business relationship are deleted within 3 years.</li>
           <li><strong>Email delivery records:</strong> kept to confirm what we sent and when. One-time links (for example password resets) are never stored in them.</li>
           <li><strong>Analytics data:</strong> retained by Google Analytics under the retention period configured in our account (no longer than 14 months).</li>
@@ -193,6 +198,7 @@ export default function PrivacyPage() {
                 <tr><td><code>ojt-cookie-consent</code></td><td>Necessary (local storage)</td><td>Remembers your analytics choice</td></tr>
                 <tr><td>Supabase sign-in cookies</td><td>Necessary (staff only)</td><td>Keep staff signed in to the administration area</td></tr>
                 <tr><td>Cloudflare Turnstile</td><td>Necessary</td><td>Protect forms from automated abuse</td></tr>
+                <tr><td>Cal.com cookies</td><td>Functional (on the contact and booking pages)</td><td>Run the scheduler; set by Cal.com under its own policy</td></tr>
                 <tr><td><code>_ga</code>, <code>_ga_*</code></td><td>Analytics (consent)</td><td>Google Analytics usage measurement</td></tr>
               </tbody>
             </table>

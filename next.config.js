@@ -72,16 +72,16 @@ const nextConfig = {
           },
           {
             // CSP: allow self + Google Fonts + Google Analytics.
-            // Turnstile and GA script domains are included. Adjust when adding other third parties.
+            // Turnstile and GA script domains are included; Cal.com may be framed for bookings. Adjust when adding other third parties.
             key: "Content-Security-Policy",
             value: [
               "default-src 'self'",
-              `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""} https://challenges.cloudflare.com https://www.googletagmanager.com https://www.google-analytics.com`,
+              `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""} https://challenges.cloudflare.com https://www.googletagmanager.com https://www.google-analytics.com https://app.cal.com`,
               "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
               "font-src 'self' https://fonts.gstatic.com",
               "img-src 'self' data: https:",
               "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://www.google-analytics.com https://analytics.google.com",
-              "frame-src https://challenges.cloudflare.com",
+              "frame-src https://challenges.cloudflare.com https://cal.com https://app.cal.com",
               "frame-ancestors 'none'",
               "object-src 'none'",
               "base-uri 'self'",

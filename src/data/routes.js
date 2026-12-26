@@ -16,6 +16,7 @@ export const LIVE_ROUTES = new Set([
   "/blog",
   "/faq",
   "/contact",
+  "/book",
   "/careers",
   "/privacy",
   "/terms",

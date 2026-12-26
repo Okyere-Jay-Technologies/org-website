@@ -37,6 +37,7 @@ export async function getServerSideProps({ res }) {
     url("/impact"),
     url("/faq"),
     url("/contact"),
+    url("/book", { priority: 0.6 }),
     url("/privacy", { priority: 0.4 }),
     url("/terms", { priority: 0.4 }),
   ];
