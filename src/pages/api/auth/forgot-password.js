@@ -10,6 +10,10 @@ import { sendRecoveryEmail } from "@/lib/supabase/authLinks";
 import { getSupabaseAdminClient } from "@/lib/supabase/server";
 
 const limiter = rateLimit({ window: 15 * 60_000, max: 5 });
+// Uniform minimum response time so "account exists" (link generated + email sent) cannot be
+// told apart from "no account" by timing. Sends slower than this floor still leak a little.
+const MIN_RESPONSE_MS = 1500;
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 export default async function handler(req, res) {
   if (!guardPost(req, res)) return;
@@ -22,8 +26,10 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: "Please enter a valid email address." });
   }
 
+  const started = Date.now();
   const supabase = getSupabaseAdminClient();
   if (supabase) await sendRecoveryEmail(supabase, email);
+  await sleep(Math.max(0, MIN_RESPONSE_MS - (Date.now() - started)));
 
   return res.status(200).json({
     ok: true,

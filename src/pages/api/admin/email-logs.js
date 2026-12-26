@@ -12,7 +12,14 @@ export default async function handler(req, res) {
     if (!session) return;
     if (!getSupabaseAdminClient()) return res.json([]);
     const { data, error } = await emailLogs.list({ limit: 150 });
-    return error ? res.status(500).json({ error: error.message }) : res.json(data ?? []);
+    if (error) return res.status(500).json({ error: error.message });
+    // Never expose message bodies (kept briefly for pending retries) to the logs UI.
+    const rows = (data ?? []).map((row) =>
+      row?.metadata?.variables
+        ? { ...row, metadata: { ...row.metadata, variables: { ...row.metadata.variables, message_body: undefined } } }
+        : row,
+    );
+    return res.json(rows);
   }
   if (req.method === "POST") {
     const session = await requireApiPermission(req, res, "emails.manage");

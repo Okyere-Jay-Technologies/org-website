@@ -138,7 +138,12 @@ export async function sendTemplatedEmail({
   }
   const nextRetryAt =
     delivery.status === "retrying" ? new Date(Date.now() + 5 * 60 * 1000).toISOString() : null;
-  const loggedVariables = { ...variables, message_body: undefined };
+  // Message bodies (enquiries, cover notes) are personal data: keep them only while a retry is
+  // pending so the retry can rebuild the email; they are scrubbed once delivered or exhausted.
+  const loggedVariables = {
+    ...variables,
+    message_body: delivery.status === "retrying" ? variables.message_body : undefined,
+  };
   for (const key of redactVariables) loggedVariables[key] = "[redacted]";
 
   let logId = null;
@@ -197,15 +202,22 @@ export async function processEmailRetries({ limit = 20 } = {}) {
   for (const row of rows) {
     const template = await resolveTemplate(row.template_key);
     if (!template) {
-      await supabase.from("email_logs").update({ status: "failed", error_message: "Template missing", next_retry_at: null }).eq("id", row.id);
+      await supabase
+        .from("email_logs")
+        .update({ status: "failed", error_message: "Template missing", next_retry_at: null, metadata: { ...(row.metadata ?? {}), variables: { ...(row.metadata?.variables ?? {}), message_body: undefined } } })
+        .eq("id", row.id);
       failed++;
       continue;
     }
     const rendered = renderEmailTemplate(template, row.metadata?.variables ?? {});
+    const scrubbedMetadata = {
+      ...(row.metadata ?? {}),
+      variables: { ...(row.metadata?.variables ?? {}), message_body: undefined },
+    };
     const res = await sendRawEmail({ from, to: row.recipient, subject: rendered.subject, text: rendered.text, html: rendered.html });
     const attempts = (row.attempts ?? 1) + 1;
     if (res.ok) {
-      await supabase.from("email_logs").update({ status: "accepted", provider_id: res.providerId ?? null, error_message: null, attempts, next_retry_at: null }).eq("id", row.id);
+      await supabase.from("email_logs").update({ status: "accepted", provider_id: res.providerId ?? null, error_message: null, attempts, next_retry_at: null, metadata: scrubbedMetadata }).eq("id", row.id);
       accepted++;
     } else {
       const exhausted = attempts >= (row.max_attempts ?? DEFAULT_MAX_ATTEMPTS) || res.status === "failed";
@@ -217,6 +229,7 @@ export async function processEmailRetries({ limit = 20 } = {}) {
           error_message: res.error ?? "Retry failed",
           attempts,
           next_retry_at: exhausted ? null : new Date(Date.now() + backoffMs).toISOString(),
+          ...(exhausted ? { metadata: scrubbedMetadata } : {}),
         })
         .eq("id", row.id);
       if (exhausted) failed++;

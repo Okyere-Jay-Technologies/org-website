@@ -15,7 +15,7 @@ import { getSupabaseAdminClient, getSupabaseServerClient } from "./server";
 export const ROLES = { ADMIN: "admin", EDITOR: "editor", HR: "hr", SUPPORT: "support", VIEWER: "viewer" };
 
 /** Loads effective permissions and live staff status from Supabase RBAC tables. */
-export async function resolveUserAccess(user) {
+export async function resolveUserAccess(user, { ignoreStatus = false } = {}) {
   // app_metadata is writable only with the service role. user_metadata is editable by the user
   // themselves (supabase.auth.updateUser), so it must NEVER be trusted for authorization.
   const legacyRole = user?.app_metadata?.role ?? "viewer";
@@ -34,7 +34,7 @@ export async function resolveUserAccess(user) {
       .eq("user_id", user.id)
       .maybeSingle();
 
-    if (profile && (profile.status === "suspended" || profile.status === "deactivated")) {
+    if (!ignoreStatus && profile && (profile.status === "suspended" || profile.status === "deactivated")) {
       return { role: legacyRole, roles: [], permissions: [], status: profile.status, profile, source: "db" };
     }
 

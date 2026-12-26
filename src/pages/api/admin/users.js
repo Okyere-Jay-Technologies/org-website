@@ -10,7 +10,7 @@
 import { ROLES, getAdminSession } from "@/lib/supabase/auth";
 import { inviteStaffUser } from "@/lib/supabase/authLinks";
 import { logAudit } from "@/lib/supabase/cms";
-import { resolveGrantableRoles } from "@/lib/supabase/roleGrants";
+import { assertCanManageUser, resolveGrantableRoles } from "@/lib/supabase/roleGrants";
 import { getSupabaseAdminClient } from "@/lib/supabase/server";
 import { revokeAllSessions } from "@/lib/supabase/sessions";
 
@@ -69,6 +69,8 @@ export default async function handler(req, res) {
       if (disabled === true && id === session.user.id) {
         return res.status(400).json({ error: "You cannot deactivate your own account." });
       }
+      const target = await assertCanManageUser(supabase, session, id);
+      if (!target.ok) return res.status(target.status).json({ error: target.error, forbidden: target.forbidden });
 
       let roleRow = null;
       if (role !== undefined) {

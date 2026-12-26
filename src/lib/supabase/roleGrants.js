@@ -1,4 +1,5 @@
 import { canGrantPermissions } from "@/lib/rbac";
+import { resolveUserAccess } from "./auth";
 
 /**
  * Resolves requested role slugs and blocks privilege escalation: an actor may only assign roles
@@ -26,4 +27,23 @@ export async function resolveGrantableRoles(supabase, slugs, actorPermissions) {
     return { status: 403, error: "You cannot assign a role that has permissions you do not hold.", forbidden: check.forbidden };
   }
   return { rows: roleRows };
+}
+
+/**
+ * Target protection: an actor may only manage (edit, suspend, reset, revoke, re-role, delete) a
+ * user whose effective permissions are a subset of the actor's own. Uses the target's real
+ * permissions even when suspended, so a suspended super admin cannot be reactivated by HR.
+ * Managing yourself is always allowed (self-protection rules live in the route).
+ */
+export async function assertCanManageUser(supabase, session, targetId) {
+  if (!targetId) return { status: 400, error: "id required." };
+  if (targetId === session.user.id) return { ok: true };
+  const { data, error } = await supabase.auth.admin.getUserById(targetId);
+  if (error || !data?.user) return { status: 404, error: "User not found." };
+  const target = await resolveUserAccess(data.user, { ignoreStatus: true });
+  const check = canGrantPermissions(session.permissions, target.permissions ?? []);
+  if (check.forbidden.length > 0) {
+    return { status: 403, error: "You cannot manage a user who holds permissions you do not have.", forbidden: check.forbidden };
+  }
+  return { ok: true, targetUser: data.user };
 }

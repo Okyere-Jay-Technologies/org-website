@@ -5,7 +5,7 @@
  * password resets, session sign-out, and full audit logging.
  */
 import { canGrantPermissions, sanitizeFields } from "@/lib/rbac";
-import { resolveGrantableRoles } from "@/lib/supabase/roleGrants";
+import { assertCanManageUser, resolveGrantableRoles } from "@/lib/supabase/roleGrants";
 import { requireApiPermission } from "@/lib/supabase/auth";
 import { inviteStaffUser, sendRecoveryEmail } from "@/lib/supabase/authLinks";
 import { logAudit } from "@/lib/supabase/cms";
@@ -110,6 +110,8 @@ export default async function handler(req, res) {
 
       const { id, action, role_slugs, overrides } = req.body ?? {};
       if (!id) return res.status(400).json({ error: "id required." });
+      const target = await assertCanManageUser(supabase, session, id);
+      if (!target.ok) return res.status(target.status).json({ error: target.error, forbidden: target.forbidden });
 
       if (action === "reset_password") {
         const { data: targetUser } = await supabase.auth.admin.getUserById(id);
@@ -205,6 +207,8 @@ export default async function handler(req, res) {
       const { id } = req.body ?? {};
       if (!id) return res.status(400).json({ error: "id required." });
       if (id === session.user.id) return res.status(400).json({ error: "You cannot delete your own account." });
+      const target = await assertCanManageUser(supabase, session, id);
+      if (!target.ok) return res.status(target.status).json({ error: target.error, forbidden: target.forbidden });
 
       await supabase.from("staff_profiles").delete().eq("user_id", id);
       await supabase.auth.admin.deleteUser(id);

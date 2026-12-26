@@ -65,3 +65,22 @@ test("session revocation function is service-role only", () => {
   assert.match(sql, /REVOKE ALL ON FUNCTION public\.revoke_user_sessions\(UUID\) FROM PUBLIC, anon, authenticated/);
   assert.match(sql, /SECURITY DEFINER\s+SET search_path = ''/);
 });
+
+test("managing another user requires holding all of that user's permissions", () => {
+  const staff = code("src/pages/api/admin/staff.js");
+  assert.equal(staff.match(/assertCanManageUser\(/g)?.length, 2, "staff PUT and DELETE must both check the target");
+  assert.ok(code("src/pages/api/admin/users.js").includes("assertCanManageUser("));
+  const grants = code("src/lib/supabase/roleGrants.js");
+  assert.ok(grants.includes("ignoreStatus: true"), "suspended targets must be judged by their real permissions");
+});
+
+test("message bodies are kept only for pending retries and never exposed by the logs API", () => {
+  const svc = code("src/lib/email/service.js");
+  assert.match(svc, /message_body: delivery\.status === "retrying" \? variables\.message_body : undefined/);
+  assert.ok(svc.includes("scrubbedMetadata"));
+  assert.ok(code("src/pages/api/admin/email-logs.js").includes("message_body: undefined"));
+});
+
+test("forgot-password responds in uniform minimum time", () => {
+  assert.match(code("src/pages/api/auth/forgot-password.js"), /MIN_RESPONSE_MS - \(Date\.now\(\) - started\)/);
+});
