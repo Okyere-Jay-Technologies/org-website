@@ -10,7 +10,7 @@ const RESEND_URL = "https://api.resend.com/emails";
  * Send a single email.
  * @param {{ from: string, to: string | string[], subject: string, text: string, html?: string, replyTo?: string }} options
  */
-export async function sendEmail({ from, to, subject, text, html, replyTo }) {
+export async function sendEmail({ from, to, subject, text, html, replyTo, attachments }) {
   const key = process.env.RESEND_API_KEY;
   if (!key) {
     // In development without a key, log to the console rather than throw.
@@ -21,6 +21,7 @@ export async function sendEmail({ from, to, subject, text, html, replyTo }) {
     const body = { from, to: Array.isArray(to) ? to : [to], subject, text };
     if (html) body.html = html;
     if (replyTo) body.reply_to = replyTo;
+    if (attachments?.length) body.attachments = attachments;
     const res = await fetch(RESEND_URL, {
       method: "POST",
       headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },

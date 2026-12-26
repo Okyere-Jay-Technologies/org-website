@@ -131,6 +131,23 @@ export async function getPage(key) {
   return serializable(await source.page(key));
 }
 
+/** All open roles (summaries without body). Real roles first, samples after. */
+export async function getRoles() {
+  const list = serializable(await source.roles());
+  return list
+    .sort((a, b) => (a.sample === b.sample ? 0 : a.sample ? 1 : -1))
+    .map(({ body, ...summary }) => summary);
+}
+
+/** One role with its full body and other open roles. */
+export async function getRole(slug) {
+  const list = serializable(await source.roles());
+  const role = bySlug(list, slug);
+  if (!role) return null;
+  const otherRoles = list.filter((r) => r.slug !== slug).slice(0, 3).map(({ body, ...s }) => s);
+  return { ...role, body: role.body ?? [], otherRoles };
+}
+
 /** Data the header and footer need on every page. */
 export async function getLayoutData() {
   const [site, services] = await Promise.all([getSite(), getServices()]);

@@ -3,6 +3,7 @@
  */
 import { BANNED } from "../tests/banned.mjs";
 import { posts } from "../src/data/posts.js";
+import { roles } from "../src/data/careers.js";
 import { projects } from "../src/data/projects.js";
 import { services } from "../src/data/services.js";
 
@@ -19,6 +20,9 @@ const companyRoutes = [
   "/blog",
   "/faq",
   "/contact",
+  "/careers",
+  ...roles.map((r) => `/careers/${r.slug}`),
+
   ...posts.map((post) => `/blog/${post.slug}`),
   "/services",
   ...services.map((service) => `/services/${service.slug}`),
@@ -53,6 +57,11 @@ export default {
     },
     { match: "/faq", require: [/<h1\b/, /FAQPage/, /Working with us/, /Services and industries/, /About the company/] },
     { match: "/contact", require: [/<h1\b/, /Send message/, /hello@okyerejayconsult\.tech/, /\+233/] },
+    { match: "/careers", require: [/<h1\b/, /Sample roles/, /Open positions/, /Why join us/] },
+    {
+      match: /^\/careers\/sample-/,
+      require: [/<h1\b/, /Sample role/, /name="robots" content="noindex/, /Apply for this role/],
+    },
     { match: "/blog", require: [/<h1\b/, /Sample articles/, /href="\/blog\/sample-security-basics"/] },
     {
       match: /^\/blog\/sample-/,
@@ -87,5 +96,5 @@ export default {
   // These must return the 404 page.
   notFound: ["/this-page-does-not-exist", "/services/not-a-service", "/projects/not-a-project", "/blog/not-a-post", "/api/hello"],
   // Linked pages that are not yet live. The crawler finds them but does not fail on non-200 responses.
-  skipLinked: ["/careers", "/privacy", "/terms"],
+  skipLinked: ["/privacy", "/terms"],
 };

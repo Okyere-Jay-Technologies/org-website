@@ -9,6 +9,7 @@ import { GALLERY_CATEGORIES, gallery } from "../../data/gallery.js";
 import { impact } from "../../data/impact.js";
 import { industries } from "../../data/industries.js";
 import { posts } from "../../data/posts.js";
+import { roles } from "../../data/careers.js";
 import { partners } from "../../data/partners.js";
 import { projects } from "../../data/projects.js";
 import { serviceImage, services } from "../../data/services.js";
@@ -49,6 +50,9 @@ export const fileSource = {
   },
   async posts() {
     return posts.map((post) => withImage(post));
+  },
+  async roles() {
+    return roles;
   },
   async page(key) {
     if (key === "about") {
