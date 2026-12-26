@@ -25,6 +25,15 @@ export const site = {
   // From the earlier site on the main branch. Not yet confirmed by the company.
   hours: { days: "Monday to Friday", time: "07:00 AM to 06:30 PM", verified: false },
   ceo: { name: "John Okyere", role: "Chief Executive Officer" },
+  // Legal identifiers shown in the Privacy Policy and Terms ONLY when filled in. Never guess these.
+  legal: {
+    // Registrar-General's Department company registration number, e.g. "CS000000000".
+    companyRegistration: "",
+    // Data Protection Commission (Ghana) controller registration number, once registered.
+    dataProtectionRegistration: "",
+    // Address for privacy requests; falls back to site.email.
+    privacyEmail: "",
+  },
   // Show example impact figures (each badged "Placeholder figure"). Turn off to hide them.
   showPlaceholderFigures: true,
   // Days to keep job applications and CVs before automatic deletion (Phase 5).
