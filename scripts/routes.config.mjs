@@ -57,8 +57,16 @@ export default {
       require: [/<h1\b/, /Sample project/, /name="robots" content="noindex/, /What an engagement like this involves/, /href="\/services\//],
     },
     { match: "/faq", require: [/<h1\b/, /FAQPage/, /Working with us/, /Services and industries/, /About the company/] },
-    { match: "/privacy", require: [/<h1\b/, /Privacy Policy/, /hello@okyerejayconsult\.tech/, /Draft/] },
-    { match: "/terms", require: [/<h1\b/, /Terms and Conditions/, /hello@okyerejayconsult\.tech/, /Draft/] },
+    {
+      match: "/privacy",
+      require: [/<h1\b/, /Privacy Policy/, /hello@okyerejayconsult\.tech/, /Effective and last updated/, /Data Protection Act, 2012/, /Data Protection Commission/],
+      forbid: [/>Draft</],
+    },
+    {
+      match: "/terms",
+      require: [/<h1\b/, /Terms of Use/, /hello@okyerejayconsult\.tech/, /Effective and last updated/, /laws of the Republic of Ghana/],
+      forbid: [/>Draft</],
+    },
     { match: "/contact", require: [/<h1\b/, /Send message/, /hello@okyerejayconsult\.tech/, /\+233/] },
     { match: "/careers", require: [/<h1\b/, /Sample roles/, /Open positions/, /Why join us/] },
     {
