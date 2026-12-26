@@ -61,11 +61,23 @@
   scroll-margin-top: calc(var(--header-height) + 16px);
 }
 
+// Floating stack: WhatsApp sits in the corner, back to top stacks above it, and both lift
+// above the cookie banner while it is open (--ojt-cookie-offset is set by CookieConsent).
+:root {
+  --ojt-float-edge: 24px;
+  --ojt-wa-size: 56px;
+
+  @media (max-width: 639px) {
+    --ojt-float-edge: 16px;
+    --ojt-wa-size: 52px;
+  }
+}
+
 // Back to top
 .ojt-scroll-top {
   position: fixed;
-  right: 24px;
-  bottom: 24px;
+  right: calc(var(--ojt-float-edge) + (var(--ojt-wa-size) - 48px) / 2);
+  bottom: calc(var(--ojt-float-edge) + var(--ojt-wa-size) + 12px + var(--ojt-cookie-offset, 0px));
   z-index: 800;
   display: inline-flex;
   align-items: center;
@@ -82,7 +94,7 @@
   pointer-events: none;
   transform: translateY(12px);
   transition: opacity var(--duration) var(--ease), transform var(--duration) var(--ease),
-    color var(--duration) var(--ease), border-color var(--duration) var(--ease);
+    color var(--duration) var(--ease), border-color var(--duration) var(--ease), bottom var(--duration) var(--ease);
 
   &.is-visible {
     opacity: 1;
@@ -99,30 +111,64 @@
 // WhatsApp floating button
 .ojt-whatsapp {
   position: fixed;
-  right: 24px;
-  bottom: 24px;
-  z-index: 90;
+  right: var(--ojt-float-edge);
+  bottom: calc(var(--ojt-float-edge) + var(--ojt-cookie-offset, 0px));
+  z-index: 800;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 56px;
-  height: 56px;
+  width: var(--ojt-wa-size);
+  height: var(--ojt-wa-size);
   border-radius: 50%;
   background-color: #25d366;
   color: #fff;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
-  transition: transform var(--duration) var(--ease), box-shadow var(--duration) var(--ease);
+  box-shadow: 0 6px 20px rgba(37, 211, 102, 0.35), 0 2px 6px rgba(0, 0, 0, 0.15);
+  transition: transform var(--duration) var(--ease), box-shadow var(--duration) var(--ease),
+    background-color var(--duration) var(--ease), bottom var(--duration) var(--ease);
 
-  &:hover {
+  &:hover,
+  &:focus-visible {
+    background-color: #1ebe5b;
+    box-shadow: 0 10px 28px rgba(37, 211, 102, 0.45), 0 3px 8px rgba(0, 0, 0, 0.18);
     transform: translateY(-3px);
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
   }
 
-  @media (max-width: 639px) {
-    width: 48px;
-    height: 48px;
-    right: 16px;
-    bottom: 80px;
+  &:focus-visible {
+    outline: 3px solid var(--brand);
+    outline-offset: 3px;
+  }
+
+  &__icon {
+    width: 58%;
+    height: 58%;
+  }
+
+  // Tooltip-style label to the left, shown on hover and keyboard focus (desktop pointers only).
+  &__label {
+    position: absolute;
+    right: calc(100% + 12px);
+    top: 50%;
+    padding: 8px 14px;
+    border-radius: var(--radius-pill);
+    background-color: var(--surface-raised);
+    color: var(--text);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-md);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transform: translate(8px, -50%);
+    transition: opacity var(--duration) var(--ease), transform var(--duration) var(--ease);
+  }
+
+  @media (hover: hover) {
+    &:hover &__label,
+    &:focus-visible &__label {
+      opacity: 1;
+      transform: translate(0, -50%);
+    }
   }
 }
 

@@ -1,4 +1,5 @@
 import Badge from "./Badge";
+import CountUp from "./CountUp";
 
 /**
  * A figure with a label. Example figures (placeholder: true) always carry a visible
@@ -8,7 +9,9 @@ export default function Stat({ value, label, placeholder = false, showPlaceholde
   if (placeholder && !showPlaceholders) return null;
   return (
     <div className={`ojt-stat ${className}`.trim()}>
-      <span className="ojt-stat__value">{value}</span>
+      <span className="ojt-stat__value">
+        <CountUp value={value} />
+      </span>
       <span className="ojt-stat__label">{label}</span>
       {placeholder && <Badge tone="placeholder" className="ojt-stat__badge">Placeholder figure</Badge>}
     </div>

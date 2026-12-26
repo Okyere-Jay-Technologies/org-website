@@ -1,4 +1,5 @@
 import Image from "next/image";
+import CountUp from "@/components/ui/CountUp";
 import { useSiteData } from "@/components/layout/SiteData";
 import Button from "@/components/ui/Button";
 import Icon from "@/components/ui/Icon";
@@ -44,7 +45,9 @@ export default function Hero({ domains, image }) {
           </div>
           <div className="ojt-hero__card" aria-hidden="true">
             <span className="ojt-hero__card-label">Practice areas</span>
-            <span className="ojt-hero__card-value">{services.length}</span>
+            <span className="ojt-hero__card-value">
+              <CountUp value={services.length} duration={1200} />
+            </span>
             <span className="ojt-hero__card-text">from software and AI to training and R&amp;D</span>
           </div>
         </div>

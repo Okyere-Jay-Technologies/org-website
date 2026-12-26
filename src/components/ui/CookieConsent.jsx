@@ -9,7 +9,7 @@
  */
 import Link from "next/link";
 import Script from "next/script";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 const KEY = "ojt-cookie-consent";
 const ACCEPTED = "accepted";
@@ -30,6 +30,27 @@ export default function CookieConsent() {
   const GA_ID = process.env.NEXT_PUBLIC_GA_ID;
   const [visible, setVisible] = useState(false);
   const [accepted, setAccepted] = useState(false);
+  const bannerRef = useRef(null);
+
+  // Publish the banner's live height so floating buttons (WhatsApp, back to top) sit above it.
+  useEffect(() => {
+    const root = document.documentElement;
+    const node = bannerRef.current;
+    if (!visible || !node) {
+      root.style.setProperty("--ojt-cookie-offset", "0px");
+      return undefined;
+    }
+    const update = () => root.style.setProperty("--ojt-cookie-offset", `${node.offsetHeight}px`);
+    update();
+    const observer = "ResizeObserver" in window ? new ResizeObserver(update) : null;
+    observer?.observe(node);
+    window.addEventListener("resize", update);
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener("resize", update);
+      root.style.setProperty("--ojt-cookie-offset", "0px");
+    };
+  }, [visible]);
 
   useEffect(() => {
     const stored = localStorage.getItem(KEY);
@@ -64,7 +85,7 @@ export default function CookieConsent() {
       )}
 
       {visible && (
-        <div className="ojt-cookie" role="dialog" aria-label="Cookie preferences" aria-live="polite">
+        <div ref={bannerRef} className="ojt-cookie" role="dialog" aria-label="Cookie preferences" aria-live="polite">
           <p className="ojt-cookie__text">
             We use cookies to understand how visitors use this site. Analytics are only loaded if you accept them.{" "}
             <Link href="/privacy">Privacy Policy</Link>

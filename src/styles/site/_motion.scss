@@ -57,6 +57,65 @@
   .ojt-logos:focus-within .ojt-logos__track {
     animation-play-state: paused;
   }
+
+  // Eyebrow rule draws in from the left after its section reveals (and on the hero at load).
+  .ojt-js .ojt-reveal .ojt-eyebrow::before {
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 0.9s var(--ease) calc(var(--reveal-delay, 0ms) + 0.25s);
+  }
+
+  .ojt-js .ojt-reveal.is-visible .ojt-eyebrow::before {
+    transform: none;
+  }
+
+  .ojt-hero__eyebrow::before {
+    transform-origin: left center;
+    animation: ojt-draw 0.9s 0.35s var(--ease) backwards;
+  }
+
+  // Hero stat card floats gently once the entrance has finished.
+  .ojt-hero__card {
+    animation: ojt-float 7s ease-in-out 1.6s infinite;
+  }
+
+  // Capability card icons respond when their (linked) card is hovered or focused.
+  // Non-link tiles (industries, why-us) get no hover effect so they do not look clickable.
+  .ojt-capability__icon {
+    transition: transform var(--duration) var(--ease), background-color var(--duration) var(--ease),
+      color var(--duration) var(--ease);
+  }
+
+  .ojt-card:hover .ojt-capability__icon,
+  .ojt-card:focus-visible .ojt-capability__icon {
+    transform: translateY(-3px) scale(1.06);
+    background-color: var(--brand);
+    color: var(--on-brand);
+  }
+
+  // WhatsApp button pops in shortly after load, then pulses a few times to draw the eye.
+  // `backwards` (not `both`) so the finished animation does not block the hover lift.
+  .ojt-whatsapp {
+    animation: ojt-pop 0.6s 1.2s var(--ease) backwards;
+
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      pointer-events: none;
+      animation: ojt-pulse 2.4s 2.2s ease-out 3;
+    }
+  }
+
+  // Route progress bar: crawls while loading, completes and fades when the page arrives.
+  .ojt-route-progress.is-loading {
+    transition: transform 8s cubic-bezier(0.1, 0.6, 0.2, 1), opacity 0.2s linear;
+  }
+
+  .ojt-route-progress.is-done {
+    transition: transform 0.25s var(--ease), opacity 0.3s linear 0.15s;
+  }
 }
 
 // Reduced motion: the logo strip becomes a static, wrapped row without the duplicate copy.
@@ -89,4 +148,68 @@
   to {
     transform: translateX(-50%);
   }
+}
+
+@keyframes ojt-draw {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes ojt-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes ojt-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6) translateY(12px);
+  }
+}
+
+@keyframes ojt-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.55);
+  }
+
+  100% {
+    box-shadow: 0 0 0 18px rgba(37, 211, 102, 0);
+  }
+}
+
+// Route progress bar (base state; motion is added above only when the visitor allows it).
+.ojt-route-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+  height: 3px;
+  background: linear-gradient(90deg, var(--brand), var(--brand-hover));
+  transform: scaleX(0);
+  transform-origin: left center;
+  opacity: 0;
+  pointer-events: none;
+
+  &.is-loading {
+    opacity: 1;
+    transform: scaleX(0.85);
+  }
+
+  &.is-done {
+    opacity: 0;
+    transform: scaleX(1);
+  }
+}
+
+// Counting figures keep a steady width while the digits change.
+.ojt-countup {
+  font-variant-numeric: tabular-nums;
 }

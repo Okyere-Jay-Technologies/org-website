@@ -52,6 +52,9 @@ try {
   await page.viewport(1440, 900);
   await page.goto(`${base}/`);
   const broken = await page.evaluate(`(async () => {
+    // Wait for hydration first: changing img.loading before React hydrates (slow under next dev)
+    // makes React report a server/client mismatch that this check itself caused.
+    for (let i = 0; i < 200 && !window.__NEXT_HYDRATED; i += 1) await new Promise((r) => setTimeout(r, 100));
     document.querySelectorAll('img[loading="lazy"]').forEach((img) => { img.loading = "eager"; });
     await Promise.race([
       Promise.all([...document.images].map((img) => img.decode().catch(() => null))),
