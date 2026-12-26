@@ -6,6 +6,9 @@
  *   node scripts/seed-supabase.mjs --dry-run   # validate payload without credentials
  *   node scripts/seed-supabase.mjs             # push to Supabase (requires env vars)
  */
+import { createRequire } from "node:module";
+import { fileURLToPath } from "node:url";
+import path from "node:path";
 import { createClient } from "@supabase/supabase-js";
 import { roles } from "../src/data/careers.js";
 import { gallery } from "../src/data/gallery.js";
@@ -154,6 +157,19 @@ if (dryRun) {
   process.exit(0);
 }
 
+// Load .env / .env.local the way Next.js does (including $VAR references). Variables already set in
+// the shell or CI win. @next/env ships with next; it is resolved through next because pnpm does
+// not hoist it.
+{
+  const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+  try {
+    const fromRoot = createRequire(path.join(root, "package.json"));
+    const nextDir = path.dirname(fromRoot.resolve("next/package.json"));
+    createRequire(path.join(nextDir, "package.json"))("@next/env").loadEnvConfig(root, false, { info() {}, error: console.error });
+  } catch {
+    // next not installed: rely on the environment.
+  }
+}
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
 if (!url || !key) {
