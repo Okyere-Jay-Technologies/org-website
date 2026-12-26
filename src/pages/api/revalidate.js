@@ -1,10 +1,10 @@
 /**
  * POST /api/revalidate
  * On-demand ISR revalidation endpoint for CMS updates.
- * Requires an authenticated Admin, Editor or HR session.
+ * Requires a staff session with permission to change published content (content, jobs or settings).
  */
 import { isValidRevalidatePath } from "@/lib/infra";
-import { ROLES, getAdminSession } from "@/lib/supabase/auth";
+import { requireApiPermission } from "@/lib/supabase/auth";
 
 export { isValidRevalidatePath };
 
@@ -14,8 +14,24 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: "Method not allowed" });
   }
 
-  const session = await getAdminSession(req, res, [ROLES.ADMIN, ROLES.EDITOR, ROLES.HR]);
-  if (!session) return res.status(401).json({ error: "Unauthorized" });
+  // Permission-based (not a fixed role list), so super_admin and custom roles work too.
+  const session = await requireApiPermission(req, res, [
+    "content.create",
+    "content.edit",
+    "content.update",
+    "content.delete",
+    "content.publish",
+    "content.unpublish",
+    "jobs.create",
+    "jobs.edit",
+    "jobs.update",
+    "jobs.delete",
+    "jobs.publish",
+    "jobs.unpublish",
+    "settings.configure",
+    "settings.manage",
+  ]);
+  if (!session) return;
 
   const input = Array.isArray(req.body?.paths) ? req.body.paths : req.body?.path ? [req.body.path] : ["/"];
   const paths = [...new Set(input.filter(isValidRevalidatePath))].slice(0, 20);

@@ -102,3 +102,11 @@ test("Cal.com embed: lazy, scoped CSP, listed in the privacy policy; footer band
   const privacy = read("src/pages/privacy.jsx");
   assert.match(privacy, /Cal\.com, Inc\./);
 });
+
+test("users and revalidate APIs use RBAC permissions, not a fixed role list (super_admin must pass)", () => {
+  for (const file of ["src/pages/api/admin/users.js", "src/pages/api/revalidate.js"]) {
+    const src = read(file);
+    assert.doesNotMatch(src, /getAdminSession\(req, res, \[/, `${file} must not gate on a hard-coded role list`);
+    assert.match(src, /requireApiPermission\(/, `${file} must use requireApiPermission`);
+  }
+});

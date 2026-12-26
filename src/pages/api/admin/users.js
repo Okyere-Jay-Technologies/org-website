@@ -1,5 +1,6 @@
 /**
- * Admin user management (Admin role only) — legacy endpoint used by /admin/settings.
+ * Admin user management, used by /admin/settings. Guarded by RBAC permissions (users.view /
+ * users.create / users.edit), so super_admin and admin both pass; the role-grant and target checks below still apply.
  * GET    /api/admin/users  -> list users
  * POST   /api/admin/users  -> invite user by email with role (one branded invite email)
  * PUT    /api/admin/users  -> update role or ban/unban user (blocks self-deactivation)
@@ -7,7 +8,7 @@
  * Roles are written to the RBAC tables (source of truth) and mirrored to app_metadata, which only
  * the service role can write. user_metadata is never used for authorization.
  */
-import { ROLES, getAdminSession } from "@/lib/supabase/auth";
+import { ROLES, requireApiPermission } from "@/lib/supabase/auth";
 import { inviteStaffUser } from "@/lib/supabase/authLinks";
 import { logAudit } from "@/lib/supabase/cms";
 import { assertCanManageUser, resolveGrantableRoles } from "@/lib/supabase/roleGrants";
@@ -17,8 +18,13 @@ import { revokeAllSessions } from "@/lib/supabase/sessions";
 const VALID_ROLES = Object.values(ROLES);
 
 export default async function handler(req, res) {
-  const session = await getAdminSession(req, res, [ROLES.ADMIN]);
-  if (!session) return res.status(401).json({ error: "Unauthorized" });
+  if (!["GET", "POST", "PUT"].includes(req.method)) {
+    res.setHeader("Allow", "GET,POST,PUT");
+    return res.status(405).json({ error: "Method not allowed" });
+  }
+  const PERMS = { GET: "users.view", POST: "users.create", PUT: "users.edit" };
+  const session = await requireApiPermission(req, res, PERMS[req.method]);
+  if (!session) return;
 
   const supabase = getSupabaseAdminClient();
   if (!supabase) return res.status(503).json({ error: "Supabase service role client is not configured." });
