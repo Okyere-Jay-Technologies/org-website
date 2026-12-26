@@ -422,7 +422,7 @@
 .ojt-notif {
   display: flex;
   justify-content: space-between;
-  align-items: start;
+  align-items: flex-start;
   gap: 12px;
   padding: 12px;
   border: 1px solid var(--border);
