@@ -110,3 +110,18 @@ test("users and revalidate APIs use RBAC permissions, not a fixed role list (sup
     assert.match(src, /requireApiPermission\(/, `${file} must use requireApiPermission`);
   }
 });
+
+test("compiled site CSS has no byte-order mark (Turbopack production build rejects it)", async () => {
+  const { createRequire } = await import("node:module");
+  const require = createRequire(import.meta.url);
+  const sass = require("sass");
+  const nextConfig = require("../next.config.js");
+  const { css } = sass.compile(new URL("../src/styles/main.scss", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1"), {
+    style: "compressed",
+    charset: nextConfig.sassOptions?.charset,
+    silenceDeprecations: ["import"],
+    logger: sass.Logger.silent,
+  });
+  assert.notEqual(css.charCodeAt(0), 0xfeff, "main.scss compiles with a BOM; keep sassOptions.charset = false");
+  assert.doesNotMatch(css.slice(0, 20), /@charset/);
+});

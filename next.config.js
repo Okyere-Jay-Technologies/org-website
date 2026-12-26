@@ -55,6 +55,9 @@ const nextConfig = {
     // "legacy-js-api" comes from how Next.js calls Sass, not from our code.
     // "import": the site partials use @import; see src/styles/main.scss.
     silenceDeprecations: ["import", "legacy-js-api"],
+    // No BOM/@charset in compressed output. A BOM (added when the CSS holds any non-ASCII
+    // character, e.g. content: "\2192") makes the Turbopack production CSS parser fail at 1:2.
+    charset: false,
   },
   async headers() {
     return [
