@@ -58,6 +58,7 @@ jobs:
           if command -v google-chrome >/dev/null 2>&1 || command -v chromium >/dev/null 2>&1; then
             pnpm check:routes
             pnpm check:home
+            pnpm check:header
           else
             echo "Chromium not preinstalled on runner; skipping browser smoke checks."
           fi

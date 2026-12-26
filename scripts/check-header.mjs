@@ -98,6 +98,21 @@ try {
   d = await page.evaluate(drawer);
   expect("Escape closes the drawer, unlocks scroll, refocuses the burger", [d.open, d.locked, d.focusOnBurger], [false, false, true]);
 
+  // Regression: after scrolling, the frosted header must not clip the fixed drawer to the header
+  // bar (backdrop-filter on the header made it the containing block for the drawer).
+  await page.evaluate("window.scrollTo(0, 900)");
+  await wait(400);
+  await page.evaluate(`document.querySelector('.ojt-header__burger').click()`);
+  await wait(500);
+  const fill = await page.evaluate(`(() => {
+    const r = document.querySelector('.ojt-drawer').getBoundingClientRect();
+    const hit = document.elementFromPoint(window.innerWidth / 2, window.innerHeight / 2);
+    return { height: Math.round(r.height), viewport: window.innerHeight, centreInDrawer: document.querySelector('.ojt-drawer').contains(hit) };
+  })()`);
+  expect("after scrolling, the drawer fills the viewport and sits on top", [fill.height >= fill.viewport - 1, fill.centreInDrawer], [true, true]);
+  await page.press("Escape");
+  await wait(300);
+
   expect("no console errors", page.consoleErrors, []);
 } finally {
   await page.close();
