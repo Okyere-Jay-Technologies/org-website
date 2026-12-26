@@ -1,8 +1,8 @@
 import Reveal from "@/components/ui/Reveal";
 import SectionHeading from "@/components/ui/SectionHeading";
-import { process } from "@/data/company";
 
 export default function ProcessSection({
+  steps,
   id = "process",
   title = "How we deliver",
   lead = "A clear, repeatable process keeps projects predictable, from the first conversation to long-term support.",
@@ -12,7 +12,7 @@ export default function ProcessSection({
       <div className="ojt-container">
         <SectionHeading id={`${id}-title`} eyebrow="Our process" title={title} lead={lead} />
         <ol className="ojt-process__steps">
-          {process.map((step, index) => (
+          {steps.map((step, index) => (
             <Reveal as="li" key={step.title} className="ojt-process__step" delay={(index % 3) * 90}>
               <span className="ojt-process__num" aria-hidden="true">
                 {String(index + 1).padStart(2, "0")}

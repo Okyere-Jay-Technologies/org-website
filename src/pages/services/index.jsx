@@ -6,22 +6,23 @@ import Icon from "@/components/ui/Icon";
 import PageHero from "@/components/ui/PageHero";
 import Reveal from "@/components/ui/Reveal";
 import Seo from "@/components/ui/Seo";
-import { image } from "@/data/images";
-import { serviceHref, serviceImage, services } from "@/data/services";
-import { site } from "@/data/site";
+import { useSiteData } from "@/components/layout/SiteData";
+import { serviceHref } from "@/data/navigation";
+import { getPage, getServices, pageProps } from "@/lib/content";
 
-export default function Services() {
+export default function Services({ services, process }) {
+  const { site } = useSiteData();
   return (
     <>
       <Seo
         title="Services"
         path="/services"
-        description={`Software engineering, AI and data, cloud and DevOps, cybersecurity, IoT, consulting and emerging technology services from ${site.name}.`}
+        description={`Technology services from ${site.name}: ${services.map((service) => service.shortTitle ?? service.title).join(", ")}.`}
       />
       <PageHero
         eyebrow="Our services"
         title="Technology services for every stage of your journey"
-        lead="Seven practice areas, one team. Start with the problem you need to solve and we will bring the right mix of strategy, engineering and security."
+        lead="Our practice areas work as one team. Start with the problem you need to solve and we will bring the right mix of strategy, engineering and security."
         current="Services"
       >
         <nav aria-label="Service categories" className="ojt-service-jump">
@@ -38,7 +39,7 @@ export default function Services() {
       <section className="ojt-section ojt-service-list" aria-label="Service categories">
         <div className="ojt-container">
           {services.map((service, index) => {
-            const picture = image(serviceImage(service.slug));
+            const picture = service.image;
             return (
               <article
                 key={service.slug}
@@ -83,8 +84,13 @@ export default function Services() {
         </div>
       </section>
 
-      <ProcessSection />
+      <ProcessSection steps={process} />
       <CTASection title="Not sure which service you need?" text="Tell us about the challenge. We will recommend the right combination of services and a clear way to start." />
     </>
   );
+}
+
+export async function getStaticProps() {
+  const [services, company] = await Promise.all([getServices(), getPage("company")]);
+  return pageProps({ services, process: company.process });
 }

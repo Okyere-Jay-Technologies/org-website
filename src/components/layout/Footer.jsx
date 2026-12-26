@@ -2,10 +2,10 @@ import Link from "next/link";
 import Button from "@/components/ui/Button";
 import Icon from "@/components/ui/Icon";
 import Logo from "@/components/ui/Logo";
-import { getContactCta } from "@/data/navigation";
+import { getContactCta, serviceHref } from "@/data/navigation";
 import { resolveLink } from "@/data/routes";
-import { serviceHref, services } from "@/data/services";
-import { addressLines, site } from "@/data/site";
+import { addressLines } from "@/data/site";
+import { useSiteData } from "./SiteData";
 
 const COMPANY = [
   { label: "About us", href: "/about" },
@@ -28,7 +28,8 @@ function FooterLink({ href, children }) {
 }
 
 export default function Footer() {
-  const cta = getContactCta();
+  const { site, services } = useSiteData();
+  const cta = getContactCta(site);
   const company = live(COMPANY);
   const legal = live(LEGAL);
   const year = new Date().getFullYear();
@@ -85,7 +86,7 @@ export default function Footer() {
               <li>
                 <Icon name="pin" size={18} />
                 <address>
-                  {addressLines.map((line) => (
+                  {addressLines(site).map((line) => (
                     <span key={line}>{line}</span>
                   ))}
                 </address>

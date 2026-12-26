@@ -1,10 +1,13 @@
 import Link from "next/link";
+import { useSiteData } from "@/components/layout/SiteData";
 import Button from "@/components/ui/Button";
 import Icon from "@/components/ui/Icon";
 import Seo from "@/components/ui/Seo";
-import { serviceHref, services } from "@/data/services";
+import { serviceHref } from "@/data/navigation";
+import { pageProps } from "@/lib/content";
 
 export default function NotFound() {
+  const { services } = useSiteData();
   return (
     <>
       <Seo title="Page not found" path="/404" noindex />
@@ -39,4 +42,8 @@ export default function NotFound() {
       </section>
     </>
   );
+}
+
+export async function getStaticProps() {
+  return pageProps();
 }

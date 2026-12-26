@@ -1,11 +1,8 @@
 import Image from "next/image";
 import Button from "@/components/ui/Button";
 import Reveal from "@/components/ui/Reveal";
-import { image } from "@/data/images";
 
-export default function Intro() {
-  const picture = image("/images/company/data-center.webp");
-
+export default function Intro({ image: picture }) {
   return (
     <section className="ojt-section ojt-intro" aria-labelledby="intro-title">
       <div className="ojt-container ojt-intro__grid">

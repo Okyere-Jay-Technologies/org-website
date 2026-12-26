@@ -7,7 +7,10 @@ import { LIVE_ROUTES, isLive } from "../src/data/routes.js";
 import { BANNED } from "./banned.mjs";
 
 // Every page the sitemap plans for, live now or later.
-const PLANNED = ["/", "/about", "/services", "/solutions", "/industries", "/projects", "/insights", "/contact", "/privacy", "/terms"];
+const PLANNED = [
+  "/", "/about", "/leadership", "/impact", "/partners", "/gallery", "/careers", "/services", "/industries",
+  "/projects", "/blog", "/insights", "/faq", "/contact", "/privacy", "/terms",
+];
 
 const allText = (value) => JSON.stringify(value);
 
@@ -60,13 +63,13 @@ test("main navigation only links to live pages or homepage sections", () => {
 });
 
 test("the services menu covers every category", () => {
-  const menu = getServiceMenu();
+  const menu = getServiceMenu(services);
   assert.equal(menu.length, services.length);
   for (const item of menu) assert.match(item.href, /^\/services\/[a-z0-9-]+$/);
 });
 
 test("the contact CTA falls back to email until the contact page is live", () => {
-  const cta = getContactCta();
+  const cta = getContactCta(site);
   if (isLive("/contact")) assert.equal(cta.href, "/contact");
   else assert.match(cta.href, /^mailto:hello@okyerejayconsult\.tech/);
 });

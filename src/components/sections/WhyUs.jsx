@@ -2,12 +2,8 @@ import Image from "next/image";
 import Icon from "@/components/ui/Icon";
 import Reveal from "@/components/ui/Reveal";
 import SectionHeading from "@/components/ui/SectionHeading";
-import { reasons } from "@/data/company";
-import { image } from "@/data/images";
 
-export default function WhyUs({ title = "Why organizations work with us" }) {
-  const picture = image("/images/company/office.webp");
-
+export default function WhyUs({ reasons, image, title = "Why organizations work with us" }) {
   return (
     <section className="ojt-section ojt-why" id="why-us" aria-labelledby="why-title">
       <div className="ojt-container ojt-why__grid">
@@ -18,9 +14,11 @@ export default function WhyUs({ title = "Why organizations work with us" }) {
             title={title}
             lead="Technology projects succeed when strategy, engineering and security move together. That is how we work."
           />
-          <Reveal className="ojt-why__media">
-            <Image src={picture.src} width={picture.width} height={picture.height} alt={picture.alt} sizes="(min-width: 1100px) 480px, 100vw" />
-          </Reveal>
+          {image && (
+            <Reveal className="ojt-why__media">
+              <Image src={image.src} width={image.width} height={image.height} alt={image.alt} sizes="(min-width: 1100px) 480px, 100vw" />
+            </Reveal>
+          )}
         </div>
         <ul className="ojt-why__list">
           {reasons.map((reason, index) => (

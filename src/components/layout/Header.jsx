@@ -6,7 +6,7 @@ import Icon from "@/components/ui/Icon";
 import Logo from "@/components/ui/Logo";
 import ThemeToggle from "@/components/ui/ThemeToggle";
 import { getContactCta, getMainNav, getServiceMenu } from "@/data/navigation";
-import { site } from "@/data/site";
+import { useSiteData } from "./SiteData";
 import { lockScroll, unlockScroll } from "@/lib/scrollLock";
 
 const FOCUSABLE = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
@@ -53,8 +53,9 @@ function ServicesMenu({ items, id, onNavigate }) {
 export default function Header() {
   const router = useRouter();
   const nav = getMainNav();
-  const serviceMenu = getServiceMenu();
-  const cta = getContactCta();
+  const { site, services } = useSiteData();
+  const serviceMenu = getServiceMenu(services);
+  const cta = getContactCta(site);
 
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);

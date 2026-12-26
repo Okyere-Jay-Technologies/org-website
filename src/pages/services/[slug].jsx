@@ -7,18 +7,18 @@ import Reveal from "@/components/ui/Reveal";
 import SectionHeading from "@/components/ui/SectionHeading";
 import Seo from "@/components/ui/Seo";
 import Button from "@/components/ui/Button";
-import { image } from "@/data/images";
-import { getContactCta } from "@/data/navigation";
-import { serviceBySlug, serviceHref, serviceImage, services } from "@/data/services";
+import { useSiteData } from "@/components/layout/SiteData";
+import { getContactCta, serviceHref } from "@/data/navigation";
+import { getPage, getService, getServices, pageProps } from "@/lib/content";
 
 /**
  * Service category page. Phase 3 shows the overview, capabilities and related services.
  * Phase 4 adds problems addressed, solutions, applications, benefits and an FAQ.
  */
-export default function ServicePage({ slug }) {
-  const service = serviceBySlug(slug);
-  const related = service.related.map(serviceBySlug);
-  const cta = getContactCta();
+export default function ServicePage({ service, process }) {
+  const { site } = useSiteData();
+  const related = service.relatedServices;
+  const cta = getContactCta(site);
 
   return (
     <>
@@ -28,7 +28,7 @@ export default function ServicePage({ slug }) {
         title={service.title}
         lead={service.summary}
         crumbs={[{ label: "Services", href: "/services" }]}
-        image={image(serviceImage(service.slug))}
+        image={service.image}
       >
         <div className="ojt-page-hero__actions">
           <Button href={cta.href} size="lg">
@@ -67,7 +67,7 @@ export default function ServicePage({ slug }) {
         </div>
       </section>
 
-      <ProcessSection id="service-process" title="How we deliver it" />
+      <ProcessSection steps={process} id="service-process" title="How we deliver it" />
 
       <section className="ojt-section" aria-labelledby="related-title">
         <div className="ojt-container">
@@ -99,10 +99,13 @@ export default function ServicePage({ slug }) {
   );
 }
 
-export function getStaticPaths() {
+export async function getStaticPaths() {
+  const services = await getServices();
   return { paths: services.map((service) => ({ params: { slug: service.slug } })), fallback: false };
 }
 
-export function getStaticProps({ params }) {
-  return { props: { slug: params.slug } };
+export async function getStaticProps({ params }) {
+  const [service, company] = await Promise.all([getService(params.slug), getPage("company")]);
+  if (!service) return { notFound: true };
+  return pageProps({ service, process: company.process });
 }

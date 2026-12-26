@@ -40,6 +40,8 @@ export default {
     { from: "/blog-details", to: "/", status: 307 },
     { from: "/contact", to: "/", status: 307 },
   ],
+  // Error pages: path, expected status and text the page must contain.
+  statusPages: [{ path: "/500", status: 500, contains: "Something went wrong on our side" }],
   // These must return the 404 page.
   notFound: ["/this-page-does-not-exist", "/services/not-a-service", "/api/hello"],
 };

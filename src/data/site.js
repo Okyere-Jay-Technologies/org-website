@@ -12,7 +12,10 @@ export const site = {
     "OKYERE JAY TECHNOLOGIES is a technology solutions and consulting company in Accra, Ghana. We design, build and integrate software, AI, cloud, cybersecurity and IoT systems for organizations of every size.",
   url: "https://okyerejayconsult.tech",
   email: "hello@okyerejayconsult.tech",
+  careersEmail: "jobs@okyerejayconsult.tech",
   phone: { display: "+233 591 518 686", href: "tel:+233591518686" },
+  // Click-to-chat number in international format without + (wa.me/<number>).
+  whatsapp: "233591518686",
   address: {
     street: "Lower Mccarthy Hills Avenue",
     city: "Accra",
@@ -22,13 +25,17 @@ export const site = {
   // From the earlier site on the main branch. Not yet confirmed by the company.
   hours: { days: "Monday to Friday", time: "07:00 AM to 06:30 PM", verified: false },
   ceo: { name: "John Okyere", role: "Chief Executive Officer" },
+  // Show example impact figures (each badged "Placeholder figure"). Turn off to hide them.
+  showPlaceholderFigures: true,
+  // Days to keep job applications and CVs before automatic deletion (Phase 5).
+  retentionDays: 180,
   // Add profile URLs here; the footer shows only entries with a URL.
   socials: [
     // { label: "LinkedIn", icon: "linkedin", url: "https://www.linkedin.com/company/..." },
   ],
 };
 
-export const mailto = (subject) =>
-  `mailto:${site.email}${subject ? `?subject=${encodeURIComponent(subject)}` : ""}`;
+export const mailto = (email, subject) =>
+  `mailto:${email}${subject ? `?subject=${encodeURIComponent(subject)}` : ""}`;
 
-export const addressLines = [site.address.street, `${site.address.city}, ${site.address.country}`];
+export const addressLines = (facts) => [facts.address.street, `${facts.address.city}, ${facts.address.country}`];

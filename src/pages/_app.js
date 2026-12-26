@@ -1,6 +1,7 @@
 import "@/styles/main.scss";
 
 import { Inter, Playfair_Display } from "next/font/google";
+import { SiteDataProvider } from "@/components/layout/SiteData";
 import SiteLayout from "@/components/layout/SiteLayout";
 import { ThemeProvider } from "@/components/theme/ThemeProvider";
 
@@ -9,6 +10,10 @@ const inter = Inter({ subsets: ["latin"], display: "swap" });
 const playfair = Playfair_Display({ subsets: ["latin"], display: "swap" });
 
 export default function App({ Component, pageProps }) {
+  const { layout, ...props } = pageProps;
+  // Pages opt out of the public layout (for example the admin area) with `Page.layout = "none"`.
+  const page = <Component {...props} />;
+
   return (
     <ThemeProvider>
       {/* Expose the font families as tokens on :root, where --font-*-stack is defined. */}
@@ -18,9 +23,14 @@ export default function App({ Component, pageProps }) {
           --font-heading: ${playfair.style.fontFamily};
         }
       `}</style>
-      <SiteLayout>
-        <Component {...pageProps} />
-      </SiteLayout>
+      {/* No layout data means an internal Next.js page (for example _error): render it bare. */}
+      {Component.layout === "none" || !layout ? (
+        page
+      ) : (
+        <SiteDataProvider value={layout}>
+          <SiteLayout>{page}</SiteLayout>
+        </SiteDataProvider>
+      )}
     </ThemeProvider>
   );
 }

@@ -1,15 +1,12 @@
 import Image from "next/image";
+import { useSiteData } from "@/components/layout/SiteData";
 import Button from "@/components/ui/Button";
 import Icon from "@/components/ui/Icon";
-import { domains } from "@/data/company";
-import { image } from "@/data/images";
 import { getContactCta } from "@/data/navigation";
-import { services } from "@/data/services";
-import { site } from "@/data/site";
 
-export default function Hero() {
-  const cta = getContactCta();
-  const visual = image("/images/hero/network.webp");
+export default function Hero({ domains, image }) {
+  const { site, services } = useSiteData();
+  const cta = getContactCta(site);
 
   return (
     <section className="ojt-hero" aria-labelledby="hero-title">
@@ -37,10 +34,10 @@ export default function Hero() {
         <div className="ojt-hero__visual">
           <div className="ojt-hero__frame">
             <Image
-              src={visual.src}
-              width={visual.width}
-              height={visual.height}
-              alt={visual.alt}
+              src={image.src}
+              width={image.width}
+              height={image.height}
+              alt={image.alt}
               priority
               sizes="(min-width: 1100px) 560px, (min-width: 768px) 70vw, 100vw"
             />
@@ -48,7 +45,7 @@ export default function Hero() {
           <div className="ojt-hero__card" aria-hidden="true">
             <span className="ojt-hero__card-label">Practice areas</span>
             <span className="ojt-hero__card-value">{services.length}</span>
-            <span className="ojt-hero__card-text">from software and AI to IoT and R&amp;D</span>
+            <span className="ojt-hero__card-text">from software and AI to training and R&amp;D</span>
           </div>
         </div>
       </div>

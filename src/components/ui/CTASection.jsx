@@ -2,24 +2,28 @@ import Image from "next/image";
 import Button from "./Button";
 import Icon from "./Icon";
 import Reveal from "./Reveal";
+import { useSiteData } from "@/components/layout/SiteData";
 import { image } from "@/data/images";
 import { getContactCta } from "@/data/navigation";
-import { site } from "@/data/site";
+
+// Decorative background, part of the design rather than editable content.
+const BACKGROUND = image("/images/backgrounds/cta.webp");
 
 /** Closing call to action used at the end of pages. */
 export default function CTASection({
   eyebrow = "Start a conversation",
   title = "Have a problem worth solving? Let's talk.",
   text = "Tell us what you are trying to achieve. We will help you find the right approach and the right technology.",
+  action,
 }) {
-  const cta = getContactCta();
-  const background = image("/images/backgrounds/cta.webp");
+  const { site } = useSiteData();
+  const cta = action ?? getContactCta(site);
 
   return (
     <section className="ojt-cta" aria-labelledby="cta-title">
       <div className="ojt-container">
         <div className="ojt-cta__panel">
-          <Image className="ojt-cta__bg" src={background.src} alt="" fill sizes="(min-width: 1360px) 1280px, 100vw" />
+          <Image className="ojt-cta__bg" src={BACKGROUND.src} alt="" fill sizes="(min-width: 1360px) 1280px, 100vw" />
           <Reveal className="ojt-cta__content">
             <p className="ojt-eyebrow ojt-eyebrow--light">{eyebrow}</p>
             <h2 id="cta-title" className="ojt-cta__title">

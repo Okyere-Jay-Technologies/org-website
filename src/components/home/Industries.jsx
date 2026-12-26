@@ -1,9 +1,9 @@
 import Icon from "@/components/ui/Icon";
 import Reveal from "@/components/ui/Reveal";
 import SectionHeading from "@/components/ui/SectionHeading";
-import { industries } from "@/data/industries";
+import Button from "@/components/ui/Button";
 
-export default function Industries() {
+export default function Industries({ industries, moreHref = null }) {
   return (
     <section className="ojt-section ojt-section--surface ojt-industries" id="industries" aria-labelledby="industries-title">
       <div className="ojt-container">
@@ -24,6 +24,13 @@ export default function Industries() {
             </Reveal>
           ))}
         </ul>
+        {moreHref && (
+          <div className="ojt-section__more">
+            <Button href={moreHref} variant="secondary">
+              Explore industries
+            </Button>
+          </div>
+        )}
       </div>
     </section>
   );

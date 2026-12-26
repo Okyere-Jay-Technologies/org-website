@@ -135,6 +135,12 @@ async function main() {
       if (response.status !== 404) failures.push(`${path}: expected 404, got ${response.status}`);
       else if (!html.includes("This page could not be found")) failures.push(`${path}: custom 404 page is missing`);
     }
+    for (const { path, status, contains } of config.statusPages ?? []) {
+      const response = await fetch(base + path, { redirect: "manual" });
+      const html = await response.text();
+      if (response.status !== status) failures.push(`${path}: expected ${status}, got ${response.status}`);
+      else if (contains && !html.includes(contains)) failures.push(`${path}: missing text "${contains}"`);
+    }
   } finally {
     stop();
   }

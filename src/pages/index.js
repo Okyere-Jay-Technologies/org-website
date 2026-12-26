@@ -4,26 +4,43 @@ import Industries from "@/components/home/Industries";
 import Intro from "@/components/home/Intro";
 import LatestInsights from "@/components/home/LatestInsights";
 import SelectedProjects from "@/components/home/SelectedProjects";
+import { useSiteData } from "@/components/layout/SiteData";
 import CapabilitiesGrid from "@/components/sections/CapabilitiesGrid";
 import ProcessSection from "@/components/sections/ProcessSection";
 import WhyUs from "@/components/sections/WhyUs";
 import CTASection from "@/components/ui/CTASection";
 import Seo, { organizationJsonLd } from "@/components/ui/Seo";
+import { getIndustries, getPage, getPosts, getProjects, getServices, pageProps } from "@/lib/content";
 
-export default function Home() {
+const FEATURED = ["software-engineering", "ai-data", "cloud-devops", "cybersecurity"];
+
+export default function Home({ company, services, featured, industries, projects, posts }) {
+  const { site } = useSiteData();
   return (
     <>
-      <Seo path="/" jsonLd={organizationJsonLd()} />
-      <Hero />
-      <Intro />
-      <CapabilitiesGrid />
-      <FeaturedServices />
-      <Industries />
-      <WhyUs />
-      <ProcessSection />
-      <SelectedProjects />
-      <LatestInsights />
+      <Seo path="/" jsonLd={organizationJsonLd(site)} />
+      <Hero domains={company.domains} image={company.images.hero} />
+      <Intro image={company.images.intro} />
+      <CapabilitiesGrid services={services} />
+      <FeaturedServices services={featured} />
+      <Industries industries={industries} />
+      <WhyUs reasons={company.reasons} image={company.images.whyUs} />
+      <ProcessSection steps={company.process} />
+      <SelectedProjects projects={projects} services={services} />
+      <LatestInsights posts={posts} />
       <CTASection />
     </>
   );
+}
+
+export async function getStaticProps() {
+  const [company, services, industries, projects, posts] = await Promise.all([
+    getPage("company"),
+    getServices(),
+    getIndustries(),
+    getProjects(),
+    getPosts(),
+  ]);
+  const featured = FEATURED.map((slug) => services.find((service) => service.slug === slug)).filter(Boolean);
+  return pageProps({ company, services, featured, industries, projects, posts });
 }

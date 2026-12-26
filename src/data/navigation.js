@@ -1,5 +1,4 @@
 import { resolveLink } from "./routes.js";
-import { serviceHref, services } from "./services.js";
 import { mailto } from "./site.js";
 
 /**
@@ -8,7 +7,6 @@ import { mailto } from "./site.js";
  */
 export const MAIN_NAV = [
   { label: "Services", href: "/services", menu: "services" },
-  { label: "Solutions", href: "/solutions", interim: null },
   { label: "Industries", href: "/industries", interim: "/#industries" },
   { label: "Projects", href: "/projects", interim: "/#projects" },
   { label: "Insights", href: "/insights", interim: null },
@@ -20,14 +18,16 @@ export function getMainNav() {
 }
 
 /** Primary call to action: the contact page once it exists, email until then. */
-export function getContactCta() {
+export function getContactCta(site) {
   return {
     label: "Start a project",
-    href: resolveLink({ href: "/contact", interim: mailto("New project enquiry") }),
+    href: resolveLink({ href: "/contact", interim: mailto(site.email, "New project enquiry") }),
   };
 }
 
-export function getServiceMenu() {
+export const serviceHref = (slug) => `/services/${slug}`;
+
+export function getServiceMenu(services) {
   return services.map((service) => ({
     label: service.shortTitle ?? service.title,
     title: service.title,

@@ -2,17 +2,13 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Button from "@/components/ui/Button";
 import SectionHeading from "@/components/ui/SectionHeading";
-import { image } from "@/data/images";
-import { serviceBySlug, serviceHref, serviceImage } from "@/data/services";
-
-const FEATURED = ["software-engineering", "ai-data", "cloud-devops", "cybersecurity"];
+import { serviceHref } from "@/data/navigation";
 
 /**
  * Sticky list of featured services (pattern adapted from the template's Service1):
  * the left column stays in place while the panels scroll, and highlights the panel in view.
  */
-export default function FeaturedServices() {
-  const featured = FEATURED.map(serviceBySlug);
+export default function FeaturedServices({ services: featured }) {
   const [active, setActive] = useState(featured[0].slug);
   const panels = useRef({});
 
@@ -59,7 +55,7 @@ export default function FeaturedServices() {
 
         <div className="ojt-featured__panels">
           {featured.map((service) => {
-            const picture = image(serviceImage(service.slug));
+            const picture = service.image;
             return (
               <article
                 key={service.slug}

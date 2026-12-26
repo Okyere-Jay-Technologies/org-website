@@ -3,6 +3,13 @@
  * DRAFT FOR COMPANY APPROVAL: mission, vision and approach were written from the company's
  * stated positioning and central message. Confirm or replace before launch.
  */
+export const overviewTitle = "A technology partner from strategy to production";
+
+export const overview = [
+  "OKYERE JAY TECHNOLOGIES is a technology solutions and consulting company based in Accra, Ghana. We help organizations plan, build, integrate and run technology across the whole spectrum: software and AI, cloud and cybersecurity, connected devices, training and emerging technologies.",
+  "Our clients range from startups building a first product to enterprises and public institutions modernizing critical systems. What they share is a need for a partner who understands the business problem and has the engineering depth to solve it properly.",
+];
+
 export const mission =
   "To help organizations solve real problems with technology, by designing, building and integrating systems that are secure, dependable and built to last.";
 
