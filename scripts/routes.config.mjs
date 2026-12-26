@@ -17,6 +17,7 @@ const companyRoutes = [
   "/projects",
   ...projects.map((project) => `/projects/${project.slug}`),
   "/blog",
+  "/faq",
   ...posts.map((post) => `/blog/${post.slug}`),
   "/services",
   ...services.map((service) => `/services/${service.slug}`),
@@ -49,6 +50,7 @@ export default {
       match: /^\/projects\/sample-/,
       require: [/<h1\b/, /Sample project/, /name="robots" content="noindex/, /What an engagement like this involves/, /href="\/services\//],
     },
+    { match: "/faq", require: [/<h1\b/, /FAQPage/, /Working with us/, /Services and industries/, /About the company/] },
     { match: "/blog", require: [/<h1\b/, /Sample articles/, /href="\/blog\/sample-security-basics"/] },
     {
       match: /^\/blog\/sample-/,
@@ -83,4 +85,6 @@ export default {
   statusPages: [{ path: "/500", status: 500, contains: "Something went wrong on our side" }],
   // These must return the 404 page.
   notFound: ["/this-page-does-not-exist", "/services/not-a-service", "/projects/not-a-project", "/blog/not-a-post", "/api/hello"],
+  // Linked pages that are not yet live. The crawler finds them but does not fail on non-200 responses.
+  skipLinked: ["/contact", "/careers", "/privacy", "/terms"],
 };

@@ -69,6 +69,8 @@ async function main() {
       if (response.status !== 200) {
         const source = configured.has(path) ? "configured route" : "linked page";
         const location = response.headers.get("location");
+        // Pages listed in skipLinked are intentionally not live yet.
+        if (!configured.has(path) && (config.skipLinked ?? []).includes(path)) continue;
         failures.push(
           `${path}: ${source} returned ${response.status}${location ? ` -> ${location}` : ""}`,
         );

@@ -25,7 +25,6 @@ const legacyRedirects = [
   { source: "/service", destination: "/services", permanent: true },
   { source: "/service-v:n(\\d)", destination: "/services", permanent: true },
   { source: "/service-details", destination: "/services", permanent: true },
-  { source: "/faq", destination: "/services", permanent: true },
   { source: "/team", destination: "/about#team", permanent: true },
   { source: "/team-details", destination: "/about#team", permanent: true },
   { source: "/career", destination: "/about", permanent: true },

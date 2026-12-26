@@ -165,3 +165,68 @@
     line-height: 1.5;
   }
 }
+
+
+// FAQ accordion using native <details>/<summary>
+.ojt-faq__list {
+  display: grid;
+  gap: 0;
+  border-top: 1px solid var(--border);
+}
+
+.ojt-faq__item {
+  border-bottom: 1px solid var(--border);
+
+  &[open] .ojt-faq__icon {
+    transform: rotate(-180deg);
+  }
+}
+
+.ojt-faq__q {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding-block: 22px;
+  font-family: var(--font-heading-stack);
+  font-size: var(--text-xl);
+  font-weight: 600;
+  color: var(--text);
+  cursor: pointer;
+  list-style: none;
+
+  // Hide the native disclosure marker
+  &::-webkit-details-marker { display: none; }
+  &::marker { display: none; }
+
+  &:hover {
+    color: var(--brand);
+  }
+}
+
+.ojt-faq__icon {
+  flex-shrink: 0;
+  color: var(--brand);
+  transition: transform var(--duration) var(--ease);
+}
+
+.ojt-faq__a {
+  padding-bottom: 24px;
+  font-size: var(--text-lg);
+  line-height: 1.65;
+  color: var(--text-muted);
+}
+
+.ojt-faq__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 16px;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--brand);
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
