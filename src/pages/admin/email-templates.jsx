@@ -69,7 +69,7 @@ export default function EmailTemplatesPage({ role, permissions = [] }) {
     const data = await res.json().catch(() => ({}));
     if (res.ok) {
       if (data.status === "accepted") setNotice(`Test email accepted by provider (id: ${data.providerId ?? "n/a"}).`);
-      else if (data.status === "skipped_unconfigured") setNotice("Delivery skipped: RESEND_API_KEY is not configured in this environment.");
+      else if (data.status === "skipped_unconfigured") setNotice("Delivery skipped: no email provider is configured (set the Zoho SMTP_* variables or RESEND_API_KEY).");
       else setError(`Test email status: ${data.status} — ${data.error ?? "check email delivery logs"}`);
     } else {
       setError(data.error || "Test send failed.");

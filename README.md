@@ -72,8 +72,10 @@ Copy `.env.example` to `.env.local` and fill in:
 
 | Variable | Required | Purpose |
 |---|---|---|
-| `RESEND_API_KEY` | For email delivery | Contact and apply forms |
-| `EMAIL_FROM` | For email delivery | Sender address (must be verified in Resend) |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` | For email via Zoho | Zoho Mail SMTP (`smtppro.zoho.com`, port 465). See [Email (Zoho Mail)](#email-zoho-mail) |
+| `EMAIL_PROVIDER` | Optional | `smtp` or `resend`; empty auto-selects SMTP, then Resend |
+| `RESEND_API_KEY` | Optional | Alternative provider instead of Zoho SMTP |
+| `EMAIL_FROM` | For email delivery | Sender; with Zoho it must be the `SMTP_USER` mailbox or one of its aliases |
 | `CONTACT_TO` | For email delivery | Receives contact form submissions |
 | `CAREERS_TO` | For email delivery | Receives job applications |
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Optional | Cloudflare Turnstile on forms |
@@ -108,6 +110,27 @@ The site ships with file-backed content. When you configure Supabase:
    - Self-service profile, password policy & preferences: `/admin/profile`
 
 The content layer (`src/lib/content/`) switches to Supabase automatically when the env vars are set and falls back per entity to `src/data/` if a table is empty. CMS edits trigger `/api/revalidate` to refresh static pages, and `vercel.json` schedules `/api/cron/jobs` (daily at 06:00 UTC: due reminders and email retries) and `/api/cron/retention` (daily at 03:00 UTC: expired application/CV cleanup), both authenticated via `CRON_SECRET`. The daily schedule fits the Vercel Hobby plan, which only allows daily cron jobs and may fire them any time within the scheduled hour. Effect: reminders and email retries can be up to a day late; staff with `emails.manage` can run pending retries manually from `/admin/email-logs`. For faster processing, upgrade to Vercel Pro and set `/api/cron/jobs` to `*/15 * * * *`, or call it from an external scheduler with the `Authorization: Bearer $CRON_SECRET` header.
+
+### Email (Zoho Mail)
+
+Company mailboxes are on Zoho Mail, and the site sends through the same Zoho account over SMTP, so replies land in the normal inbox and there is no second provider to pay for.
+
+1. **Connect the domain in Zoho** (Zoho Mail Admin Console → Domains) and add the DNS records it shows at your DNS provider. Copy the exact values from the console: they depend on your Zoho data centre (`.com`, `.eu`, `.in`, ...). For the US data centre they are:
+
+   | Type | Host | Value | Priority |
+   |---|---|---|---|
+   | TXT | `@` | `zoho-verification=...` (from the console) | |
+   | MX | `@` | `mx.zoho.com` | 10 |
+   | MX | `@` | `mx2.zoho.com` | 20 |
+   | MX | `@` | `mx3.zoho.com` | 50 |
+   | TXT (SPF) | `@` | `v=spf1 include:zohomail.com ~all` | |
+   | TXT (DKIM) | `<selector>._domainkey` | public key generated in Zoho → Email Authentication → DKIM | |
+   | TXT (DMARC) | `_dmarc` | `v=DMARC1; p=none; rua=mailto:hello@okyerejayconsult.tech` (move to `p=quarantine` once reports look clean) | |
+
+   Only one SPF record may exist; if you also use Resend, merge both `include:` entries into it.
+2. **Create the mailboxes or aliases** the site uses: `hello@` (`site.email`, contact form) and `jobs@` (`site.careersEmail`, applications). Change them in `src/data/site.js` or the admin settings if your addresses differ.
+3. **Set the env vars** (`SMTP_HOST`, `SMTP_PORT=465`, `SMTP_USER`, `SMTP_PASS`, `EMAIL_FROM`) in Vercel. If the mailbox uses two-factor authentication, create an app-specific password in Zoho (My Account → Security → App Passwords) for `SMTP_PASS`.
+4. **Test**: submit the contact form, then check `/admin/email-logs` (status `accepted`) and the inbox. Zoho applies daily sending limits per plan, which is ample for contact and application mail but not for newsletters.
 
 ### CI/CD
 

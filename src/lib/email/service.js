@@ -8,6 +8,7 @@
  */
 import { getSupabaseAdminClient } from "@/lib/supabase/server";
 import { stripHeaderControlChars } from "@/lib/security";
+import { classifySmtpError, getEmailProvider } from "./provider.js";
 import { DEFAULT_EMAIL_TEMPLATES, renderEmailTemplate } from "./templates";
 
 const RESEND_URL = "https://api.resend.com/emails";
@@ -31,30 +32,54 @@ export async function resolveTemplate(templateKey) {
   return fallback ?? null;
 }
 
-/**
- * Low-level Resend sender. NEVER claims "accepted" without a 2xx response from Resend.
- */
-export async function sendRawEmail({ from, to, subject, text, html, replyTo, attachments }) {
-  const safeSubject = stripHeaderControlChars(subject);
-  const safeReplyTo = replyTo ? stripHeaderControlChars(replyTo) : undefined;
-  const key = process.env.RESEND_API_KEY;
-
-  if (!key) {
-    console.warn("[email] RESEND_API_KEY not configured — delivery skipped:", { to, subject: safeSubject });
-    return { ok: false, status: "skipped_unconfigured", error: "RESEND_API_KEY is not configured." };
+async function sendViaSmtp({ from, to, subject, text, html, replyTo, attachments }) {
+  const env = process.env;
+  if (!env.SMTP_HOST || !env.SMTP_USER || !env.SMTP_PASS) {
+    return { ok: false, status: "skipped_unconfigured", error: "SMTP_HOST, SMTP_USER and SMTP_PASS must be set." };
   }
-
+  const port = Number(env.SMTP_PORT ?? 465);
+  const secure = env.SMTP_SECURE ? env.SMTP_SECURE === "true" : port === 465;
+  // Server-only dependency; required lazily so it never reaches a client bundle.
+  const nodemailer = require("nodemailer");
+  // One short-lived connection per send: serverless functions do not keep pools alive.
+  const transport = nodemailer.createTransport({
+    host: env.SMTP_HOST,
+    port,
+    secure,
+    requireTLS: !secure,
+    auth: { user: env.SMTP_USER, pass: env.SMTP_PASS },
+    connectionTimeout: 10_000,
+    greetingTimeout: 10_000,
+    socketTimeout: 15_000,
+  });
   try {
-    const body = {
-      from: stripHeaderControlChars(from),
-      to: Array.isArray(to) ? to.map(stripHeaderControlChars) : [stripHeaderControlChars(to)],
-      subject: safeSubject,
+    const info = await transport.sendMail({
+      from,
+      to,
+      subject,
       text,
-    };
-    if (html) body.html = html;
-    if (safeReplyTo) body.reply_to = safeReplyTo;
-    if (attachments?.length) body.attachments = attachments;
+      html: html || undefined,
+      replyTo: replyTo || undefined,
+      attachments: (attachments ?? []).map((a) => ({ filename: a.filename, content: a.content, encoding: "base64" })),
+    });
+    const accepted = (info.accepted ?? []).length > 0 && (info.rejected ?? []).length === 0;
+    if (!accepted) return { ok: false, status: "failed", error: `SMTP rejected: ${(info.rejected ?? []).join(", ")}` };
+    return { ok: true, status: "accepted", providerId: info.messageId ?? null };
+  } catch (error) {
+    return { ok: false, status: classifySmtpError(error), error: error?.response ?? error?.message ?? "SMTP error" };
+  } finally {
+    transport.close();
+  }
+}
 
+async function sendViaResend({ from, to, subject, text, html, replyTo, attachments }) {
+  const key = process.env.RESEND_API_KEY;
+  if (!key) return { ok: false, status: "skipped_unconfigured", error: "RESEND_API_KEY is not configured." };
+  try {
+    const body = { from, to, subject, text };
+    if (html) body.html = html;
+    if (replyTo) body.reply_to = replyTo;
+    if (attachments?.length) body.attachments = attachments;
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 10_000);
     const res = await fetch(RESEND_URL, {
@@ -63,15 +88,10 @@ export async function sendRawEmail({ from, to, subject, text, html, replyTo, att
       body: JSON.stringify(body),
       signal: controller.signal,
     }).finally(() => clearTimeout(timer));
-
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {
       const transient = res.status >= 500 || res.status === 429;
-      return {
-        ok: false,
-        status: transient ? "retrying" : "failed",
-        error: data.message ?? `Resend HTTP ${res.status}`,
-      };
+      return { ok: false, status: transient ? "retrying" : "failed", error: data.message ?? `Resend HTTP ${res.status}` };
     }
     return { ok: true, status: "accepted", providerId: data.id ?? null };
   } catch (error) {
@@ -80,7 +100,32 @@ export async function sendRawEmail({ from, to, subject, text, html, replyTo, att
 }
 
 /**
- * Renders a template, enforces idempotency, sends via Resend, and logs to email_logs.
+ * Low-level sender (Zoho/any SMTP or Resend). NEVER claims "accepted" without the provider
+ * confirming it. Sanitizes headers against injection before any provider sees them.
+ */
+export async function sendRawEmail({ from, to, subject, text, html, replyTo, attachments }) {
+  const message = {
+    from: stripHeaderControlChars(from),
+    to: Array.isArray(to) ? to.map(stripHeaderControlChars) : [stripHeaderControlChars(to)],
+    subject: stripHeaderControlChars(subject),
+    text,
+    html,
+    replyTo: replyTo ? stripHeaderControlChars(replyTo) : undefined,
+    attachments,
+  };
+  const provider = getEmailProvider();
+  if (!provider) {
+    console.warn("[email] No email provider configured (SMTP_* or RESEND_API_KEY) — delivery skipped:", {
+      to: message.to,
+      subject: message.subject,
+    });
+    return { ok: false, status: "skipped_unconfigured", error: "No email provider is configured." };
+  }
+  return provider === "smtp" ? sendViaSmtp(message) : sendViaResend(message);
+}
+
+/**
+ * Renders a template, enforces idempotency, sends via the configured provider, and logs to email_logs.
  * Returns { ok, status, duplicate?, providerId?, error?, logId? }.
  */
 export async function sendTemplatedEmail({

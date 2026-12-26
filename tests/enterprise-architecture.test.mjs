@@ -148,3 +148,17 @@ test("security helpers enforce password policy, CV magic bytes, references and s
   assert.equal(safeNextPath("//evil.com"), "/admin");
   assert.equal(safeNextPath("https://evil.com"), "/admin");
 });
+
+test("email provider selection prefers explicit choice, then Zoho/SMTP, then Resend", async () => {
+  const { getEmailProvider, classifySmtpError } = await import("../src/lib/email/provider.js");
+  assert.equal(getEmailProvider({}), null);
+  assert.equal(getEmailProvider({ RESEND_API_KEY: "k" }), "resend");
+  assert.equal(getEmailProvider({ SMTP_HOST: "smtppro.zoho.com", SMTP_USER: "u", SMTP_PASS: "p", RESEND_API_KEY: "k" }), "smtp");
+  assert.equal(getEmailProvider({ SMTP_HOST: "smtppro.zoho.com", SMTP_USER: "u" }), null, "incomplete SMTP config must not be chosen");
+  assert.equal(getEmailProvider({ EMAIL_PROVIDER: "resend", SMTP_HOST: "h", SMTP_USER: "u", SMTP_PASS: "p" }), "resend");
+  // Honest statuses: permanent 5xx and auth errors fail, 4xx and network faults retry.
+  assert.equal(classifySmtpError({ responseCode: 550 }), "failed");
+  assert.equal(classifySmtpError({ responseCode: 451 }), "retrying");
+  assert.equal(classifySmtpError({ code: "EAUTH" }), "failed");
+  assert.equal(classifySmtpError({ code: "ETIMEDOUT" }), "retrying");
+});
