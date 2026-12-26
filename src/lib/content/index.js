@@ -55,6 +55,12 @@ export async function getTeam() {
   return serializable(await source.team());
 }
 
+/** Clients and partners. Pass a type ("client" or "partner") to filter. */
+export async function getPartners(type) {
+  const list = serializable(await source.partners());
+  return type ? list.filter((item) => item.type === type) : list;
+}
+
 export async function getPosts() {
   return serializable(await source.posts());
 }

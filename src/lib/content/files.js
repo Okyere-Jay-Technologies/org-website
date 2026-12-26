@@ -7,6 +7,7 @@ import * as company from "../../data/company.js";
 import { image } from "../../data/images.js";
 import { industries } from "../../data/industries.js";
 import { insights } from "../../data/insights.js";
+import { partners } from "../../data/partners.js";
 import { projects } from "../../data/projects.js";
 import { serviceImage, services } from "../../data/services.js";
 import { site } from "../../data/site.js";
@@ -37,6 +38,9 @@ export const fileSource = {
   },
   async team() {
     return team.map((member) => withImage(member, "photo"));
+  },
+  async partners() {
+    return partners.map((partner) => withImage(partner, "logo"));
   },
   async posts() {
     return insights;

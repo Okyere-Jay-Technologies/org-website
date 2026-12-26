@@ -9,17 +9,19 @@ import CapabilitiesGrid from "@/components/sections/CapabilitiesGrid";
 import ProcessSection from "@/components/sections/ProcessSection";
 import WhyUs from "@/components/sections/WhyUs";
 import CTASection from "@/components/ui/CTASection";
+import LogoMarquee from "@/components/ui/LogoMarquee";
 import Seo, { organizationJsonLd } from "@/components/ui/Seo";
-import { getIndustries, getPage, getPosts, getProjects, getServices, pageProps } from "@/lib/content";
+import { getIndustries, getPage, getPartners, getPosts, getProjects, getServices, pageProps } from "@/lib/content";
 
 const FEATURED = ["ai-data-automation", "software-engineering", "digital-platforms", "cybersecurity"];
 
-export default function Home({ company, services, featured, industries, projects, posts }) {
+export default function Home({ company, services, featured, industries, projects, posts, partners }) {
   const { site } = useSiteData();
   return (
     <>
       <Seo path="/" jsonLd={organizationJsonLd(site)} />
       <Hero domains={company.domains} image={company.images.hero} />
+      <LogoMarquee items={partners} />
       <Intro image={company.images.intro} />
       <CapabilitiesGrid services={services} />
       <FeaturedServices services={featured} />
@@ -34,13 +36,14 @@ export default function Home({ company, services, featured, industries, projects
 }
 
 export async function getStaticProps() {
-  const [company, services, industries, projects, posts] = await Promise.all([
+  const [company, services, industries, projects, posts, partners] = await Promise.all([
     getPage("company"),
     getServices(),
     getIndustries(),
     getProjects(),
     getPosts(),
+    getPartners(),
   ]);
   const featured = FEATURED.map((slug) => services.find((service) => service.slug === slug)).filter(Boolean);
-  return pageProps({ company, services, featured, industries, projects, posts });
+  return pageProps({ company, services, featured, industries, projects, posts, partners });
 }

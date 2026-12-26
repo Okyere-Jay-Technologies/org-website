@@ -48,6 +48,34 @@
   .ojt-marquee:hover .ojt-marquee__track {
     animation-play-state: paused;
   }
+
+  .ojt-logos__track {
+    animation: ojt-marquee 40s linear infinite;
+  }
+
+  .ojt-logos:hover .ojt-logos__track,
+  .ojt-logos:focus-within .ojt-logos__track {
+    animation-play-state: paused;
+  }
+}
+
+// Reduced motion: the logo strip becomes a static, wrapped row without the duplicate copy.
+@media (prefers-reduced-motion: reduce) {
+  .ojt-logos__viewport {
+    mask-image: none;
+  }
+
+  .ojt-logos__track {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 16px 0;
+    width: auto;
+    padding-inline: var(--gutter);
+  }
+
+  .ojt-logos__item[aria-hidden="true"] {
+    display: none;
+  }
 }
 
 @keyframes ojt-rise {
