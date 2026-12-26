@@ -2,9 +2,22 @@
  * Configuration for scripts/check-routes.mjs.
  */
 import { BANNED } from "../tests/banned.mjs";
+import { projects } from "../src/data/projects.js";
 import { services } from "../src/data/services.js";
 
-const companyRoutes = ["/", "/about", "/leadership", "/impact", "/partners", "/gallery", "/services", ...services.map((service) => `/services/${service.slug}`)];
+const companyRoutes = [
+  "/",
+  "/about",
+  "/leadership",
+  "/impact",
+  "/partners",
+  "/gallery",
+  "/industries",
+  "/projects",
+  ...projects.map((project) => `/projects/${project.slug}`),
+  "/services",
+  ...services.map((service) => `/services/${service.slug}`),
+];
 
 export default {
   routes: companyRoutes,
@@ -27,6 +40,12 @@ export default {
     { match: "/about", require: [/John Okyere/, /Placeholder/, /<h1\b/, /href="\/leadership"/] },
     { match: "/partners", require: [/Partner logo/, /Client logo/, /Placeholder logos/, /Become a partner/] },
     { match: "/gallery", require: [/Placeholder image/, /aria-pressed="true"/] },
+    { match: "/industries", require: [/<h1\b/, /Services we bring/, /href="\/services\/cybersecurity"/] },
+    { match: "/projects", require: [/<h1\b/, /Sample projects/, /href="\/projects\/sample-cloud-migration"/] },
+    {
+      match: /^\/projects\/sample-/,
+      require: [/<h1\b/, /Sample project/, /name="robots" content="noindex/, /What an engagement like this involves/, /href="\/services\//],
+    },
     { match: "/leadership", require: [/John Okyere/, /Chief Executive Officer/, /Placeholder/] },
     { match: "/impact", require: [/To be supplied/, /Placeholder figure/, /Community/, /Training delivered/, /Sustainability/] },
   ],
@@ -43,12 +62,14 @@ export default {
     { from: "/service-v4", to: "/services", status: 308 },
     { from: "/service-details-dark", to: "/service-details", status: 308 },
     { from: "/team", to: "/about#team", status: 308 },
-    { from: "/portfolio-v2", to: "/#projects", status: 307 },
+    { from: "/portfolio", to: "/projects", status: 308 },
+    { from: "/portfolio-v2", to: "/projects", status: 308 },
+    { from: "/portfolio-details", to: "/projects", status: 308 },
     { from: "/blog-details", to: "/", status: 307 },
     { from: "/contact", to: "/", status: 307 },
   ],
   // Error pages: path, expected status and text the page must contain.
   statusPages: [{ path: "/500", status: 500, contains: "Something went wrong on our side" }],
   // These must return the 404 page.
-  notFound: ["/this-page-does-not-exist", "/services/not-a-service", "/api/hello"],
+  notFound: ["/this-page-does-not-exist", "/services/not-a-service", "/projects/not-a-project", "/api/hello"],
 };

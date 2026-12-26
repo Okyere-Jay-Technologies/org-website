@@ -526,8 +526,41 @@ $desktop: "(min-width: 1100px)";
 }
 
 .ojt-project {
+  position: relative;
   display: grid;
   gap: 10px;
+
+  // The title link covers the card (see ProjectCard.jsx).
+  &__link {
+    color: inherit;
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      border-radius: var(--radius-lg);
+    }
+
+    &:focus-visible {
+      outline: none;
+
+      &::after {
+        outline: 2px solid var(--focus-ring);
+        outline-offset: 4px;
+      }
+    }
+  }
+
+  &:hover &__link {
+    color: var(--brand);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    &:hover &__media img {
+      transform: scale(1.03);
+    }
+  }
 
   &__media {
     position: relative;
@@ -539,6 +572,7 @@ $desktop: "(min-width: 1100px)";
       width: 100%;
       aspect-ratio: 16 / 11;
       object-fit: cover;
+      transition: transform calc(var(--duration) * 2) var(--ease);
     }
   }
 

@@ -31,10 +31,10 @@ const legacyRedirects = [
   { source: "/career", destination: "/about", permanent: true },
   { source: "/job-details", destination: "/about", permanent: true },
   { source: "/error", destination: "/", permanent: true },
-  // Temporary until Phase 4: /projects, /insights and /contact.
-  { source: "/portfolio", destination: "/#projects", permanent: false },
-  { source: "/portfolio-v:n(\\d)", destination: "/#projects", permanent: false },
-  { source: "/portfolio-details", destination: "/#projects", permanent: false },
+  { source: "/portfolio", destination: "/projects", permanent: true },
+  { source: "/portfolio-v:n(\\d)", destination: "/projects", permanent: true },
+  { source: "/portfolio-details", destination: "/projects", permanent: true },
+  // Temporary until their pages ship: /blog and /contact.
   { source: "/blog", destination: "/", permanent: false },
   { source: "/blog-v2", destination: "/", permanent: false },
   { source: "/blog-details", destination: "/", permanent: false },

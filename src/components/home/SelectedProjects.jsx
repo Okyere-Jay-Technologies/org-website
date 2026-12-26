@@ -1,6 +1,5 @@
-import Image from "next/image";
-import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
+import ProjectCard from "@/components/ui/ProjectCard";
 import Reveal from "@/components/ui/Reveal";
 import SectionHeading from "@/components/ui/SectionHeading";
 
@@ -24,23 +23,7 @@ export default function SelectedProjects({ projects, services, moreHref = null }
         <ul className="ojt-projects__grid">
           {projects.slice(0, 4).map((project, index) => (
             <Reveal as="li" key={project.slug} delay={(index % 2) * 90}>
-              <article className="ojt-project" aria-labelledby={`project-${project.slug}`}>
-                <div className="ojt-project__media">
-                  <Image
-                    src={project.image.src}
-                    width={project.image.width}
-                    height={project.image.height}
-                    alt={project.image.alt}
-                    sizes="(min-width: 768px) 50vw, 100vw"
-                  />
-                  {project.sample && <Badge tone="sample" className="ojt-project__badge" />}
-                </div>
-                <p className="ojt-project__category">{serviceTitle(project.service)}</p>
-                <h3 id={`project-${project.slug}`} className="ojt-project__title">
-                  {project.title}
-                </h3>
-                <p className="ojt-project__text">{project.summary}</p>
-              </article>
+              <ProjectCard project={project} serviceTitle={serviceTitle(project.service)} />
             </Reveal>
           ))}
         </ul>

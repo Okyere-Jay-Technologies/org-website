@@ -25,10 +25,10 @@ export default function Home({ company, services, featured, industries, projects
       <Intro image={company.images.intro} />
       <CapabilitiesGrid services={services} />
       <FeaturedServices services={featured} />
-      <Industries industries={industries} />
+      <Industries industries={industries} moreHref="/industries" />
       <WhyUs reasons={company.reasons} image={company.images.whyUs} />
       <ProcessSection steps={company.process} />
-      <SelectedProjects projects={projects} services={services} />
+      <SelectedProjects projects={projects} services={services} moreHref="/projects" />
       <LatestInsights posts={posts} />
       <CTASection />
     </>

@@ -852,3 +852,142 @@ $desktop: "(min-width: 1100px)";
     line-height: 1.6;
   }
 }
+
+
+// Industries page: sector cards with related services
+.ojt-sectors {
+  display: grid;
+  gap: 20px;
+
+  @media #{$tablet} {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.ojt-sector {
+  gap: 12px;
+
+  .ojt-capability__icon {
+    margin-bottom: 8px;
+  }
+
+  &__label {
+    margin-top: auto;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text);
+  }
+
+  &__services {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+
+    a {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 36px;
+      padding: 0 14px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-pill);
+      font-size: var(--text-sm);
+      font-weight: 500;
+      color: var(--text);
+      transition: border-color var(--duration) var(--ease), color var(--duration) var(--ease);
+
+      svg {
+        color: var(--brand);
+      }
+
+      &:hover {
+        border-color: var(--brand);
+        color: var(--brand);
+      }
+    }
+  }
+}
+
+// Project page
+.ojt-project-feature img {
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-lg);
+  aspect-ratio: 16 / 7;
+  object-fit: cover;
+}
+
+.ojt-project-detail {
+  display: grid;
+  gap: 8px 64px;
+
+  @media #{$desktop} {
+    grid-template-columns: 0.8fr 1.2fr;
+
+    .ojt-heading {
+      margin-bottom: 0;
+    }
+  }
+}
+
+.ojt-project-scope {
+  display: grid;
+
+  li {
+    display: grid;
+    grid-template-columns: 48px 1fr;
+    gap: 16px;
+    align-items: baseline;
+    padding-block: 20px;
+    border-bottom: 1px solid var(--border);
+    font-size: var(--text-lg);
+    color: var(--text);
+
+    &:first-child {
+      border-top: 1px solid var(--border);
+    }
+  }
+
+  &__num {
+    font-family: var(--font-heading-stack);
+    font-size: var(--text-xl);
+    color: var(--brand);
+  }
+}
+
+.ojt-project-service {
+  flex-direction: row;
+  align-items: center;
+  gap: 16px;
+  height: auto;
+  margin-top: 32px;
+
+  .ojt-capability__icon {
+    flex-shrink: 0;
+    margin: 0;
+  }
+
+  &__label {
+    display: block;
+    font-size: var(--text-xs);
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--brand);
+  }
+
+  &__title {
+    display: block;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  &__arrow {
+    margin-left: auto;
+    color: var(--brand);
+  }
+}

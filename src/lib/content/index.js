@@ -39,16 +39,40 @@ export async function getService(slug) {
   };
 }
 
+const serviceLink = ({ slug, title, icon, summary }) => ({ slug, title, icon, summary });
+
 export async function getIndustries() {
   return serializable(await source.industries());
+}
+
+/** Industries with their related services resolved to { slug, title, icon, summary }. */
+export async function getIndustriesWithServices() {
+  const [industries, services] = await Promise.all([getIndustries(), getServices()]);
+  return industries.map((industry) => ({
+    ...industry,
+    services: (industry.services ?? [])
+      .map((slug) => bySlug(services, slug))
+      .filter(Boolean)
+      .map(serviceLink),
+  }));
 }
 
 export async function getProjects() {
   return serializable(await source.projects());
 }
 
+/** One project with its service resolved and up to three other projects. */
 export async function getProject(slug) {
-  return bySlug(await getProjects(), slug);
+  const [projects, services] = await Promise.all([getProjects(), getServices()]);
+  const project = bySlug(projects, slug);
+  if (!project) return null;
+  const service = bySlug(services, project.service);
+  return {
+    ...project,
+    scope: project.scope ?? [],
+    serviceInfo: service ? serviceLink(service) : null,
+    otherProjects: projects.filter((item) => item.slug !== slug).slice(0, 3),
+  };
 }
 
 export async function getTeam() {
