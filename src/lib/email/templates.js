@@ -237,6 +237,19 @@ export const DEFAULT_EMAIL_TEMPLATES = {
     text_body: "Hi {{user_name}},\n\nReminder: {{subject}}\n\n{{message_body}}\n\n{{action_url}}",
     action_label: "View in admin",
   },
+  booking_admin_alert: {
+    key: "booking_admin_alert",
+    name: "Call booked, rescheduled or cancelled (admin alert)",
+    category: "contact",
+    subject: "{{booking_status}}: {{user_name}}, {{booking_time}}",
+    html_body:
+      `<p>A call booking was <strong>{{booking_status_lower}}</strong> through the website.</p>` +
+      `<p><strong>Who:</strong> {{user_name}} ({{user_email}})<br/><strong>When:</strong> {{booking_time}}<br/><strong>Event:</strong> {{subject}}<br/><strong>Where:</strong> {{booking_location}}</p>` +
+      `<p><strong>Notes from the guest:</strong><br/>{{message_body}}</p>`,
+    text_body:
+      "Call {{booking_status_lower}}\nWho: {{user_name}} ({{user_email}})\nWhen: {{booking_time}}\nEvent: {{subject}}\nWhere: {{booking_location}}\n\nNotes:\n{{message_body}}\n\nAll bookings: {{action_url}}",
+    action_label: "Open bookings",
+  },
   platform_announcement: {
     key: "platform_announcement",
     name: "Platform announcement",
@@ -262,6 +275,10 @@ export const TEMPLATE_PLACEHOLDERS = [
   "company_name",
   "support_email",
   "action_url",
+  "booking_status",
+  "booking_status_lower",
+  "booking_time",
+  "booking_location",
 ];
 
 /**

@@ -76,7 +76,8 @@ Copy `.env.example` to `.env.local` and fill in:
 | `EMAIL_PROVIDER` | Optional | `smtp` or `resend`; empty auto-selects SMTP, then Resend |
 | `RESEND_API_KEY` | Optional | Alternative provider instead of Zoho SMTP |
 | `EMAIL_FROM` | For email delivery | Sender; with Zoho it must be the `SMTP_USER` mailbox or one of its aliases |
-| `CONTACT_TO` | For email delivery | Receives contact form submissions |
+| `CONTACT_TO` | For email delivery | Receives contact form submissions and booking alerts |
+| `CAL_WEBHOOK_SECRET` | For booking alerts | Signing secret shared with the Cal.com webhook. See [Bookings (Cal.com)](#bookings-calcom) |
 | `CAREERS_TO` | For email delivery | Receives job applications |
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Optional | Cloudflare Turnstile on forms |
 | `TURNSTILE_SECRET_KEY` | Optional | Turnstile server-side verification |
@@ -131,6 +132,16 @@ Company mailboxes are on Zoho Mail, and the site sends through the same Zoho acc
 2. **Create the mailboxes or aliases** the site uses: `hello@` (`site.email`, contact form) and `jobs@` (`site.careersEmail`, applications). Change them in `src/data/site.js` or the admin settings if your addresses differ.
 3. **Set the env vars** (`SMTP_HOST`, `SMTP_PORT=465`, `SMTP_USER`, `SMTP_PASS`, `EMAIL_FROM`) in Vercel. If the mailbox uses two-factor authentication, create an app-specific password in Zoho (My Account → Security → App Passwords) for `SMTP_PASS`.
 4. **Test**: submit the contact form, then check `/admin/email-logs` (status `accepted`) and the inbox. Zoho applies daily sending limits per plan, which is ample for contact and application mail but not for newsletters.
+
+### Bookings (Cal.com)
+
+Visitors book calls on `/book` and the contact page through the Cal.com scheduler (event link set in **Admin → Company profile → Online booking**, default `johnokyere/15m`). The calendar loads only after the visitor opens it, so nothing is requested from Cal.com before then.
+
+1. In Cal.com, set the event's **organiser email** and connected calendar to the company mailbox so invites come from it. Cal.com sends the guest's confirmation, reminders and cancellation emails itself.
+2. **Webhook (bookings in the admin + an email to `CONTACT_TO`)**: Cal.com → Settings → Developer → Webhooks → New. URL `https://okyerejayconsult.tech/api/webhooks/cal`; events *Booking Created*, *Booking Rescheduled*, *Booking Cancelled*; set a secret and put the same value in `CAL_WEBHOOK_SECRET` on Vercel.
+3. Run `supabase/migrations/20261227_profiles_bookings.sql` so the `bookings` table exists. Bookings then appear in **Admin → Call bookings**.
+
+The webhook rejects requests without a valid `x-cal-signature-256` HMAC and accepts at most 64 KB.
 
 ### CI/CD
 

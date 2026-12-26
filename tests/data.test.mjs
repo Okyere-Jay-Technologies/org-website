@@ -9,7 +9,7 @@ import { BANNED } from "./banned.mjs";
 // Every page the sitemap plans for, live now or later.
 const PLANNED = [
   "/", "/about", "/leadership", "/impact", "/partners", "/gallery", "/careers", "/services", "/industries",
-  "/projects", "/blog", "/insights", "/faq", "/contact", "/privacy", "/terms",
+  "/projects", "/blog", "/insights", "/faq", "/contact", "/book", "/privacy", "/terms",
 ];
 
 const allText = (value) => JSON.stringify(value);
@@ -20,8 +20,8 @@ test("site facts are the confirmed company details", () => {
   assert.equal(site.url, "https://okyerejayconsult.tech");
   assert.equal(site.ceo.name, "John Okyere");
   assert.match(site.phone.href, /^tel:\+233\d{9}$/);
-  assert.ok(Array.isArray(site.socials));
-  for (const social of site.socials) assert.match(social.url, /^https:\/\//, "social links need a real URL");
+  assert.ok(site.socials && typeof site.socials === "object");
+  for (const url of Object.values(site.socials)) assert.ok(url === "" || /^https:\/\//.test(url), "social links are empty or a real https URL");
 });
 
 test("there are exactly the ten confirmed service categories, in menu order", () => {

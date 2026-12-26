@@ -6,6 +6,7 @@
  * (for example before initial seeding), so public pages stay intact.
  */
 import { fileSource, resolveImage } from "./files.js";
+import { teamLinksFromRow } from "../teamProfile.js";
 
 let _client = null;
 
@@ -105,6 +106,7 @@ export function createSupabaseSource({ clientFactory = getClient, fallback = fil
         bio: row.bio ?? "",
         placeholder: Boolean(row.placeholder),
         photo: row.photo_url ? cmsImage(row.photo_url, row.name) : null,
+        ...teamLinksFromRow(row),
       }));
     },
     async partners() {

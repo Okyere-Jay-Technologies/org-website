@@ -54,6 +54,14 @@ export const siteSettings = {
     db().from("site_settings").upsert({ key, value, updated_at: new Date().toISOString() }, { onConflict: "key" }).select().single(),
 };
 
+export const bookings = {
+  list: () => listRows("bookings", { orderBy: "start_time", ascending: false }),
+  upsert: (row) =>
+    db().from("bookings").upsert({ ...row, updated_at: new Date().toISOString() }, { onConflict: "cal_uid" }).select().single(),
+  markRescheduled: (uid) =>
+    db().from("bookings").update({ status: "rescheduled", updated_at: new Date().toISOString() }).eq("cal_uid", uid),
+};
+
 export const services = {
   list: () => listRows("services", { orderBy: "sort_order", ascending: true }),
   get: (id) => getRow("services", id),

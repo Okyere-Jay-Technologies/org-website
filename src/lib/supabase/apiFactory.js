@@ -5,6 +5,7 @@
  * - Strict field allowlisting (defends against mass assignment)
  * - Slug validation when a slug field is present
  * - Audit logging on every mutation
+ * - Optional `validate(payload)` hook: return an error message to reject the write (400)
  */
 import { isValidSlug, sanitizeFields } from "@/lib/rbac";
 import { requireApiPermission } from "./auth";
@@ -18,6 +19,7 @@ export function createAdminCrudHandler({
   requiredOnCreate = [],
   methods = ["GET", "POST", "PUT", "DELETE"],
   permissionMap,
+  validate,
 }) {
   const perms = {
     GET: permissionMap?.GET ?? `${mod}.view`,
@@ -50,6 +52,8 @@ export function createAdminCrudHandler({
         if (payload.slug !== undefined && !isValidSlug(payload.slug)) {
           return res.status(400).json({ error: "Invalid slug format." });
         }
+        const createError = validate?.(payload);
+        if (createError) return res.status(400).json({ error: createError });
         const { data, error } = await repo.insert(payload);
         if (error) return res.status(400).json({ error: error.message });
         await logAudit({
@@ -72,6 +76,8 @@ export function createAdminCrudHandler({
         if (patch.slug !== undefined && !isValidSlug(patch.slug)) {
           return res.status(400).json({ error: "Invalid slug format." });
         }
+        const updateError = validate?.(patch);
+        if (updateError) return res.status(400).json({ error: updateError });
         const { data, error } = await repo.update(id, patch);
         if (error) return res.status(400).json({ error: error.message });
         await logAudit({

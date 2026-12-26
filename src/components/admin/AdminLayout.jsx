@@ -21,6 +21,7 @@ const NAV_GROUPS = [
   {
     label: "Content",
     items: [
+      { href: "/admin/company", label: "Company profile", perms: ["content.view"] },
       { href: "/admin/services", label: "Services", perms: ["content.view"] },
       { href: "/admin/projects", label: "Projects", perms: ["content.view"] },
       { href: "/admin/posts", label: "Blog posts", perms: ["content.view"] },
@@ -34,6 +35,7 @@ const NAV_GROUPS = [
     label: "Operations",
     items: [
       { href: "/admin/messages", label: "Contact enquiries", perms: ["contacts.view", "messages.view"] },
+      { href: "/admin/bookings", label: "Call bookings", perms: ["contacts.view"] },
       { href: "/admin/roles", label: "Job listings", perms: ["jobs.view"] },
       { href: "/admin/applications", label: "Job applications", perms: ["applications.view"] },
     ],

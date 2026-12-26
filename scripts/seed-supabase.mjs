@@ -76,6 +76,13 @@ const payload = {
     photo_url: m.photo ?? null,
     placeholder: Boolean(m.placeholder),
     sort_order: index,
+    // Needs supabase/migrations/20261227_profiles_bookings.sql.
+    email: m.email || null,
+    linkedin_url: m.socials?.linkedin || null,
+    x_url: m.socials?.x || null,
+    github_url: m.socials?.github || null,
+    instagram_url: m.socials?.instagram || null,
+    website_url: m.socials?.website || null,
   })),
   partners: partners.map((p) => ({
     name: p.name,
