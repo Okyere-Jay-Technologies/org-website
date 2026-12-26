@@ -1,12 +1,11 @@
-import { ROLES, getAdminSession } from "@/lib/supabase/auth";
-import { services as repo } from "@/lib/supabase/cms";
-const ALLOWED = [ROLES.ADMIN, ROLES.EDITOR];
-export default async function handler(req, res) {
-  const session = await getAdminSession(req, res, ALLOWED);
-  if (!session) return res.status(401).json({ error: "Unauthorized" });
-  switch (req.method) {
-    case "GET": { const { data, error } = await repo.list(); return error ? res.status(500).json({ error: error.message }) : res.json(data); }
-    case "PUT": { const { id, ...patch } = req.body; if (!id) return res.status(400).json({ error: "id required" }); const { data, error } = await repo.update(id, patch); return error ? res.status(400).json({ error: error.message }) : res.json(data); }
-    default: res.setHeader("Allow", "GET,PUT"); return res.status(405).json({ error: "Method not allowed" });
-  }
-}
+import { createAdminCrudHandler } from "@/lib/supabase/apiFactory";
+import { services } from "@/lib/supabase/cms";
+
+export default createAdminCrudHandler({
+  repo: services,
+  table: "services",
+  module: "content",
+  allowedFields: ["slug", "title", "short_title", "icon", "summary", "intro", "capabilities", "related", "image_url", "sort_order"],
+  requiredOnCreate: ["slug", "title"],
+  methods: ["GET", "POST", "PUT", "DELETE"],
+});

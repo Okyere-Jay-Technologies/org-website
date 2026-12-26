@@ -1,7 +1,8 @@
 -- OKYERE JAY TECHNOLOGIES — Supabase CMS Schema
 -- Run in the Supabase SQL editor on your project.
--- After running: set user roles via user_metadata in Supabase Auth
---   e.g.  UPDATE auth.users SET raw_user_meta_data = '{"role":"admin"}' WHERE email = '...';
+-- After running: also run supabase/migrations/20261226_enterprise_platform.sql, seed, then grant
+-- your first admin with:  pnpm seed:supabase -- --bootstrap-admin you@example.org
+-- NEVER grant roles via user_metadata (raw_user_meta_data): users can edit it themselves.
 
 -- ── Helper: updated_at auto-update ───────────────────────────────────────────
 CREATE OR REPLACE FUNCTION set_updated_at()

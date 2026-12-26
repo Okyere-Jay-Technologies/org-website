@@ -82,7 +82,8 @@ Copy `.env.example` to `.env.local` and fill in:
 | `NEXT_PUBLIC_SUPABASE_URL` | For CMS | Supabase project URL |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | For CMS | Supabase anon key |
 | `SUPABASE_SERVICE_ROLE_KEY` | For CMS API routes | Never expose to the browser |
-| `CRON_SECRET` | Optional | Authenticates scheduled API calls |
+| `CRON_SECRET` | For background jobs | Authenticates `/api/cron/*`. Without it, reminders, email retries and retention cleanup never run (fail-closed) |
+| `NEXT_PUBLIC_SITE_URL` | For CMS emails | Public base URL used in invitation and password-reset links (e.g. `https://okyerejayconsult.tech`) |
 
 Forms work in development without keys: email calls are logged to the console and Turnstile verification is skipped.
 
@@ -92,15 +93,21 @@ Forms work in development without keys: email calls are logged to the console an
 
 The site ships with file-backed content. When you configure Supabase:
 
-1. Run `docs/cms-schema.sql` in the Supabase SQL editor.
+1. Run `docs/cms-schema.sql`, then `supabase/migrations/20261226_enterprise_platform.sql` in the Supabase SQL editor.
 2. Set the env vars above.
-3. Preview or load the initial content with `pnpm seed:supabase -- --dry-run` and `pnpm seed:supabase`.
-4. Set user roles via Supabase Auth `user_metadata` (or invite staff from `/admin/settings`):
-   - `{ "role": "admin" }` — full access (including staff accounts and activity log)
-   - `{ "role": "editor" }` — content and contact messages
-   - `{ "role": "hr" }` — careers and job applications
+3. Preview or load the initial content, RBAC permissions, roles, and email templates with `pnpm seed:supabase -- --dry-run` and `pnpm seed:supabase`.
+4. Create your own account in Supabase → Authentication → Users, then grant it `super_admin`:
+   `pnpm seed:supabase -- --bootstrap-admin you@example.org`. Invite everyone else from `/admin/staff`.
+   Roles live in the RBAC tables, mirrored to `app_metadata` (service-role only). **`user_metadata` is never trusted for authorization**: any signed-in user can edit their own `user_metadata`.
+5. In Supabase → Authentication → URL Configuration, set **Site URL** to `NEXT_PUBLIC_SITE_URL`. Invitation and password-reset emails are sent by the app (Resend) with links to `/api/auth/confirm`, so Supabase's own email templates are not used for these flows.
+6. Platform features:
+   - Granular RBAC matrix across 15 modules (`src/lib/rbac.js`), editable at `/admin/access-control`
+   - Default least-privilege roles: `super_admin`, `admin`, `editor`, `hr`, `support`, `viewer`
+   - Branded email templates & honest delivery logs: `/admin/email-templates`, `/admin/email-logs`
+   - Notifications, announcements & reminders: `/admin/notifications`
+   - Self-service profile, password policy & preferences: `/admin/profile`
 
-The content layer (`src/lib/content/`) switches to Supabase automatically when the env vars are set and falls back per entity to `src/data/` if a table is empty. CMS edits trigger `/api/revalidate` to refresh static pages, and `vercel.json` schedules `/api/cron/retention` daily to prune expired applications and CVs (authenticated via `CRON_SECRET`).
+The content layer (`src/lib/content/`) switches to Supabase automatically when the env vars are set and falls back per entity to `src/data/` if a table is empty. CMS edits trigger `/api/revalidate` to refresh static pages, and `vercel.json` schedules `/api/cron/jobs` (every 15 min for due reminders and email retries) and `/api/cron/retention` (daily for expired application/CV cleanup), both authenticated via `CRON_SECRET`. **Vercel Hobby only allows daily cron jobs**, so the 15-minute schedule needs Vercel Pro (or change it to a daily schedule, or call `/api/cron/jobs` from an external scheduler with the `Authorization: Bearer $CRON_SECRET` header).
 
 ### CI/CD
 

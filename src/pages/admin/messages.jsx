@@ -1,23 +1,25 @@
 import CmsListPage from "@/components/admin/CmsListPage";
-import { ROLES, getAdminSession, requireAdminSession } from "@/lib/supabase/auth";
+import { requireAdminPage } from "@/lib/supabase/auth";
 
-export default function AdminMessages({ role }) {
+export default function AdminMessages({ role, permissions }) {
   return (
     <CmsListPage
-      title="Messages"
+      title="Contact enquiries"
       apiPath="/api/admin/messages"
       columns={[
+        { key: "reference", label: "Ref" },
         { key: "name", label: "Name" },
         { key: "email", label: "Email" },
         { key: "subject", label: "Subject" },
         { key: "status", label: "Status" },
       ]}
       editFields={[
-        { key: "status", label: "Status (new | reviewed | archived)", type: "select", options: ["new", "reviewed", "archived"] },
+        { key: "status", label: "Status", type: "select", options: ["new", "reviewed", "archived"] },
       ]}
       canCreate={false}
       canDelete={true}
       role={role}
+      permissions={permissions}
     />
   );
 }
@@ -25,8 +27,5 @@ export default function AdminMessages({ role }) {
 AdminMessages.layout = "none";
 
 export async function getServerSideProps({ req, res }) {
-  const redirect = await requireAdminSession(req, res, [ROLES.ADMIN, ROLES.EDITOR]);
-  if (redirect) return redirect;
-  const session = await getAdminSession(req, res);
-  return { props: { role: session?.role ?? null } };
+  return requireAdminPage(req, res, ["contacts.view", "messages.view"]);
 }

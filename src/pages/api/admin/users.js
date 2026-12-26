@@ -1,12 +1,18 @@
 /**
- * Admin user management (Admin role only):
+ * Admin user management (Admin role only) — legacy endpoint used by /admin/settings.
  * GET    /api/admin/users  -> list users
- * POST   /api/admin/users  -> invite user by email with role
+ * POST   /api/admin/users  -> invite user by email with role (one branded invite email)
  * PUT    /api/admin/users  -> update role or ban/unban user (blocks self-deactivation)
+ *
+ * Roles are written to the RBAC tables (source of truth) and mirrored to app_metadata, which only
+ * the service role can write. user_metadata is never used for authorization.
  */
 import { ROLES, getAdminSession } from "@/lib/supabase/auth";
+import { inviteStaffUser } from "@/lib/supabase/authLinks";
 import { logAudit } from "@/lib/supabase/cms";
+import { resolveGrantableRoles } from "@/lib/supabase/roleGrants";
 import { getSupabaseAdminClient } from "@/lib/supabase/server";
+import { revokeAllSessions } from "@/lib/supabase/sessions";
 
 const VALID_ROLES = Object.values(ROLES);
 
@@ -24,7 +30,7 @@ export default async function handler(req, res) {
       const users = (data?.users ?? []).map((u) => ({
         id: u.id,
         email: u.email,
-        role: u.user_metadata?.role ?? "none",
+        role: u.app_metadata?.role ?? "none",
         disabled: Boolean(u.banned_until && new Date(u.banned_until) > new Date()),
         lastSignInAt: u.last_sign_in_at ?? null,
       }));
@@ -38,10 +44,24 @@ export default async function handler(req, res) {
       if (!VALID_ROLES.includes(role)) {
         return res.status(400).json({ error: "Invalid role." });
       }
-      const { data, error } = await supabase.auth.admin.inviteUserByEmail(email, { data: { role } });
-      if (error) return res.status(400).json({ error: error.message });
-      await logAudit({ user: session.user, role: session.role, action: "invite", table: "auth.users", recordId: data?.user?.id, summary: `${email} (${role})` });
-      return res.status(201).json({ id: data?.user?.id, email, role });
+      const grant = await resolveGrantableRoles(supabase, [role], session.permissions);
+      if (grant.error) return res.status(grant.status).json({ error: grant.error, forbidden: grant.forbidden });
+      const roleRow = grant.rows[0];
+
+      const invite = await inviteStaffUser(supabase, {
+        email: String(email).trim().toLowerCase(),
+        roleSlug: roleRow.slug,
+        roleName: roleRow.name,
+      });
+      if (invite.error) return res.status(400).json({ error: invite.error });
+
+      await supabase.from("staff_profiles").upsert({ user_id: invite.userId, email, status: "invited" }, { onConflict: "user_id" });
+      await supabase
+        .from("user_role_assignments")
+        .upsert({ user_id: invite.userId, role_id: roleRow.id, assigned_by: session.user.id }, { onConflict: "user_id,role_id" });
+
+      await logAudit({ user: session.user, role: session.role, action: "invite", table: "auth.users", recordId: invite.userId, summary: `${email} (${role})` });
+      return res.status(201).json({ id: invite.userId, email, role, emailStatus: invite.emailStatus });
     }
     case "PUT": {
       const { id, role, disabled } = req.body ?? {};
@@ -49,21 +69,33 @@ export default async function handler(req, res) {
       if (disabled === true && id === session.user.id) {
         return res.status(400).json({ error: "You cannot deactivate your own account." });
       }
-      const update = {};
+
+      let roleRow = null;
       if (role !== undefined) {
         if (!VALID_ROLES.includes(role)) return res.status(400).json({ error: "Invalid role." });
-        update.user_metadata = { role };
+        const grant = await resolveGrantableRoles(supabase, [role], session.permissions);
+        if (grant.error) return res.status(grant.status).json({ error: grant.error, forbidden: grant.forbidden });
+        roleRow = grant.rows[0];
       }
-      if (disabled !== undefined) {
-        update.ban_duration = disabled ? "876000h" : "none";
-      }
+
+      const update = {};
+      if (roleRow) update.app_metadata = { role: roleRow.slug };
+      if (disabled !== undefined) update.ban_duration = disabled ? "876000h" : "none";
+
       const { data, error } = await supabase.auth.admin.updateUserById(id, update);
       if (error) return res.status(400).json({ error: error.message });
+
+      if (roleRow) {
+        await supabase.from("user_role_assignments").delete().eq("user_id", id);
+        await supabase.from("user_role_assignments").insert({ user_id: id, role_id: roleRow.id, assigned_by: session.user.id });
+      }
+      if (disabled === true) await revokeAllSessions(supabase, id);
+
       await logAudit({ user: session.user, role: session.role, action: "update", table: "auth.users", recordId: id, summary: `role=${role ?? "unchanged"} disabled=${disabled ?? "unchanged"}` });
       return res.json({
         id: data?.user?.id,
         email: data?.user?.email,
-        role: data?.user?.user_metadata?.role ?? "none",
+        role: data?.user?.app_metadata?.role ?? "none",
         disabled: Boolean(disabled),
       });
     }

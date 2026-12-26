@@ -20,7 +20,7 @@ export function getSupabaseServerClient(req, res) {
         const newCookies = toSet.map(({ name, value, options }) => {
           const opts = options ?? {};
           const parts = [`${name}=${value}`];
-          if (opts.maxAge) parts.push(`Max-Age=${opts.maxAge}`);
+          if (opts.maxAge !== undefined && opts.maxAge !== null) parts.push(`Max-Age=${opts.maxAge}`);
           if (opts.path) parts.push(`Path=${opts.path}`);
           if (opts.httpOnly) parts.push("HttpOnly");
           if (opts.secure) parts.push("Secure");

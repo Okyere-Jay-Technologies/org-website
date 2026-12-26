@@ -1,11 +1,5 @@
 /**
- * CMS data layer for the admin area.
- * All functions use the service-role client (server only).
- * Returns { data, error } to match Supabase's own convention.
- *
- * Table structure (see docs/cms-schema.sql for the full schema):
- *   site_settings, services, projects, posts, team, partners, gallery,
- *   open_roles, applications, contact_messages, impact_figures, audit_log
+ * CMS & platform data layer (server-only, service-role client).
  */
 import { getSupabaseAdminClient } from "./server";
 
@@ -14,8 +8,6 @@ function db() {
   if (!client) throw new Error("Supabase service role client is not configured.");
   return client;
 }
-
-// ── Generic helpers ────────────────────────────────────────────────────────────
 
 export async function listRows(table, { orderBy = "created_at", ascending = false } = {}) {
   return db().from(table).select("*").order(orderBy, { ascending });
@@ -37,7 +29,7 @@ export async function deleteRow(table, id) {
   return db().from(table).delete().eq("id", id);
 }
 
-/** Best-effort audit log entry. Never throws so primary mutations succeed. */
+/** Best-effort append-only audit log entry. Never throws. */
 export async function logAudit({ user = null, role = null, action, table, recordId = null, summary = null }) {
   try {
     const client = getSupabaseAdminClient();
@@ -45,18 +37,16 @@ export async function logAudit({ user = null, role = null, action, table, record
     await client.from("audit_log").insert({
       actor_id: user?.id ?? null,
       actor_email: user?.email ?? null,
-      actor_role: role ?? user?.user_metadata?.role ?? null,
+      actor_role: role ?? user?.app_metadata?.role ?? null,
       action,
       table_name: table,
       record_id: recordId ? String(recordId) : null,
       summary: summary ? String(summary).slice(0, 240) : null,
     });
   } catch {
-    // Non-fatal: logging failure must not break admin operations.
+    // Non-fatal so mutations stay resilient if audit_log isn't migrated yet.
   }
 }
-
-// ── Specific helpers ───────────────────────────────────────────────────────────
 
 export const siteSettings = {
   list: () => listRows("site_settings", { orderBy: "key", ascending: true }),
@@ -67,7 +57,9 @@ export const siteSettings = {
 export const services = {
   list: () => listRows("services", { orderBy: "sort_order", ascending: true }),
   get: (id) => getRow("services", id),
+  insert: (row) => insertRow("services", row),
   update: (id, patch) => updateRow("services", id, { ...patch, updated_at: new Date().toISOString() }),
+  delete: (id) => deleteRow("services", id),
 };
 
 export const projects = {
@@ -147,5 +139,44 @@ export const impact = {
 };
 
 export const auditLog = {
-  list: ({ limit = 100 } = {}) => db().from("audit_log").select("*").order("created_at", { ascending: false }).limit(limit),
+  list: ({ limit = 150 } = {}) => db().from("audit_log").select("*").order("created_at", { ascending: false }).limit(limit),
+};
+
+export const rbacRoles = {
+  list: () => listRows("rbac_roles", { orderBy: "name", ascending: true }),
+  get: (id) => getRow("rbac_roles", id),
+  insert: (row) => insertRow("rbac_roles", row),
+  update: (id, patch) => updateRow("rbac_roles", id, { ...patch, updated_at: new Date().toISOString() }),
+  delete: (id) => deleteRow("rbac_roles", id),
+};
+
+export const permissions = {
+  list: () => listRows("permissions", { orderBy: "key", ascending: true }),
+};
+
+export const staffProfiles = {
+  list: () => listRows("staff_profiles", { orderBy: "created_at", ascending: false }),
+  getByUserId: (userId) => db().from("staff_profiles").select("*").eq("user_id", userId).maybeSingle(),
+  upsert: (row) => db().from("staff_profiles").upsert({ ...row, updated_at: new Date().toISOString() }, { onConflict: "user_id" }).select().single(),
+  updateByUserId: (userId, patch) => db().from("staff_profiles").update({ ...patch, updated_at: new Date().toISOString() }).eq("user_id", userId).select().single(),
+  deleteByUserId: (userId) => db().from("staff_profiles").delete().eq("user_id", userId),
+};
+
+export const emailTemplates = {
+  list: () => listRows("email_templates", { orderBy: "category", ascending: true }),
+  upsert: (row) => db().from("email_templates").upsert({ ...row, updated_at: new Date().toISOString() }, { onConflict: "key" }).select().single(),
+};
+
+export const emailLogs = {
+  list: ({ limit = 100 } = {}) => db().from("email_logs").select("*").order("created_at", { ascending: false }).limit(limit),
+  get: (id) => getRow("email_logs", id),
+};
+
+export const notifications = {
+  list: ({ limit = 100 } = {}) => db().from("notifications").select("*").order("created_at", { ascending: false }).limit(limit),
+};
+
+export const reminders = {
+  list: () => listRows("reminders", { orderBy: "scheduled_for", ascending: true }),
+  update: (id, patch) => updateRow("reminders", id, { ...patch, updated_at: new Date().toISOString() }),
 };

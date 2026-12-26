@@ -1,7 +1,7 @@
 /**
- * GET /api/admin/audit -> list recent CMS audit log entries (Admin only).
+ * GET /api/admin/audit -> list immutable audit log entries (requires audit.view).
  */
-import { ROLES, getAdminSession } from "@/lib/supabase/auth";
+import { requireApiPermission } from "@/lib/supabase/auth";
 import { auditLog } from "@/lib/supabase/cms";
 
 export default async function handler(req, res) {
@@ -9,9 +9,9 @@ export default async function handler(req, res) {
     res.setHeader("Allow", "GET");
     return res.status(405).json({ error: "Method not allowed" });
   }
-  const session = await getAdminSession(req, res, [ROLES.ADMIN]);
-  if (!session) return res.status(401).json({ error: "Unauthorized" });
+  const session = await requireApiPermission(req, res, "audit.view");
+  if (!session) return;
 
-  const { data, error } = await auditLog.list({ limit: 100 });
+  const { data, error } = await auditLog.list({ limit: 150 });
   return error ? res.status(500).json({ error: error.message }) : res.json(data);
 }

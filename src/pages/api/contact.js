@@ -1,11 +1,14 @@
 /**
  * POST /api/contact
- * Validates the contact form, sends an email via Resend and acks the sender.
- * Rate-limited to 5 submissions per IP per 60 s.
+ * Validates contact enquiry, generates reference number, persists with idempotency,
+ * sends branded acknowledgement + admin alert emails via the centralized email service,
+ * and emits an in-app notification for staff.
  */
 import { guardPost } from "@/lib/apiGuard";
-import { contactAckBody, contactEmailBody, sendEmail } from "@/lib/email";
+import { sendTemplatedEmail } from "@/lib/email/service";
+import { createNotification } from "@/lib/notifications";
 import { rateLimit } from "@/lib/rateLimit";
+import { generateReference, makeIdempotencyKey } from "@/lib/security";
 import { contactMessages } from "@/lib/supabase/cms";
 import { getSupabaseAdminClient } from "@/lib/supabase/server";
 import { verifyTurnstile } from "@/lib/turnstile";
@@ -15,59 +18,88 @@ const limiter = rateLimit({ window: 60_000, max: 5 });
 
 export default async function handler(req, res) {
   if (!guardPost(req, res)) return;
-
   if (!limiter.check(req)) {
     return res.status(429).json({ error: "Too many requests. Please try again in a minute." });
   }
 
+  // Honeypot field check (bots fill hidden fields).
+  if (req.body?.website) return res.status(200).json({ ok: true });
+
   const result = validateContact(req.body);
-  if (!result.ok) {
-    return res.status(422).json({ errors: result.errors });
-  }
+  if (!result.ok) return res.status(422).json({ errors: result.errors });
 
   const turnstile = await verifyTurnstile(req.body["cf-turnstile-response"]);
-  if (!turnstile.ok) {
-    return res.status(422).json({ errors: { form: turnstile.error } });
-  }
+  if (!turnstile.ok) return res.status(422).json({ errors: { form: turnstile.error } });
 
   const { name, email, subject, message } = result.fields;
   const from = process.env.EMAIL_FROM ?? "noreply@okyerejayconsult.tech";
   const to = process.env.CONTACT_TO ?? "hello@okyerejayconsult.tech";
-  const siteName = "OKYERE JAY TECHNOLOGIES";
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://okyerejayconsult.tech";
 
-  const { text, html } = contactEmailBody({ name, email, subject, message });
+  const bucket = Math.floor(Date.now() / (5 * 60_000));
+  const idempBase = req.headers["x-idempotency-key"]
+    ? String(req.headers["x-idempotency-key"]).slice(0, 64)
+    : makeIdempotencyKey("contact", email, subject, message, bucket);
+  const reference = generateReference("MSG");
 
-  // Persist to Supabase inbox when configured; never block email delivery on DB failures.
   let saved = false;
   if (getSupabaseAdminClient()) {
     const { error: dbError } = await contactMessages
-      .insert({ name, email, subject: subject || null, message, status: "new" })
+      .insert({ name, email, subject: subject || null, message, status: "new", reference })
       .catch((err) => ({ error: err }));
     if (dbError) console.error("[contact] db error", dbError.message ?? dbError);
     else saved = true;
   }
 
-  const send = await sendEmail({
-    from,
+  const vars = {
+    user_name: name,
+    user_email: email,
+    subject: subject || "General enquiry",
+    message_body: message,
+    message_reference: reference,
+    support_email: to,
+    action_url: `${siteUrl}/admin/messages`,
+  };
+
+  const adminAlert = await sendTemplatedEmail({
+    templateKey: "contact_admin_alert",
     to,
-    subject: subject ? `Contact: ${subject}` : `Contact form message from ${name}`,
-    text,
-    html,
+    from,
     replyTo: email,
+    reference,
+    idempotencyKey: `${idempBase}:admin`,
+    variables: vars,
   });
 
-  if (!send.ok && !saved) {
-    console.error("[contact] send error", send.error);
+  const ack = await sendTemplatedEmail({
+    templateKey: "contact_acknowledgement",
+    to: email,
+    from,
+    reference,
+    idempotencyKey: `${idempBase}:ack`,
+    variables: { ...vars, action_url: siteUrl },
+  }).catch(() => ({ ok: false, status: "failed" }));
+
+  await createNotification({
+    targetRole: "admin",
+    type: "contact",
+    title: `New enquiry from ${name}`,
+    body: `${reference} — ${subject || "General enquiry"}`,
+    link: "/admin/messages",
+    dedupeKey: `contact-${idempBase}`,
+  });
+
+  if (!adminAlert.ok && !saved && adminAlert.status !== "skipped_unconfigured") {
     return res.status(500).json({ error: "Could not send your message. Please try again or email us directly." });
   }
 
-  // Best-effort ack. If it fails we do not expose the error to the sender.
-  const { text: ackText } = contactAckBody({ name, siteName, email: to });
-  await sendEmail({ from, to: email, subject: `We received your message – ${siteName}`, text: ackText }).catch(
-    () => null,
-  );
-
-  return res.status(200).json({ ok: true });
+  return res.status(200).json({
+    ok: true,
+    reference,
+    emailStatus: adminAlert.status,
+    acknowledgementStatus: ack.status,
+    saved,
+  });
 }
 
 export const config = { api: { bodyParser: { sizeLimit: "50kb" } } };

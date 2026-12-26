@@ -70,7 +70,7 @@ function EditForm({ item, fields, onSave, onCancel, canDelete, onDelete }) {
   );
 }
 
-export default function CmsListPage({ title, apiPath, columns, editFields, canCreate, canDelete, role }) {
+export default function CmsListPage({ title, apiPath, columns, editFields, canCreate, canDelete, role, permissions = [] }) {
   const [rows, setRows] = useState(null);
   const [editing, setEditing] = useState(null);
   const [error, setError] = useState("");
@@ -134,7 +134,7 @@ export default function CmsListPage({ title, apiPath, columns, editFields, canCr
   }
 
   return (
-    <AdminLayout role={role}>
+    <AdminLayout role={role} permissions={permissions}>
       <div className="ojt-cms">
         <div className="ojt-cms__header">
           <h1 className="ojt-admin-h1">{title}</h1>

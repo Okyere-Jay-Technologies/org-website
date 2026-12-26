@@ -16,8 +16,16 @@ import { posts } from "../src/data/posts.js";
 import { projects } from "../src/data/projects.js";
 import { serviceImage, services } from "../src/data/services.js";
 import { team } from "../src/data/team.js";
+import { DEFAULT_EMAIL_TEMPLATES } from "../src/lib/email/templates.js";
+import { ALL_PERMISSIONS, DEFAULT_ROLES } from "../src/lib/rbac.js";
 
 const dryRun = process.argv.includes("--dry-run");
+const bootstrapIdx = process.argv.indexOf("--bootstrap-admin");
+const bootstrapEmail = bootstrapIdx > -1 ? String(process.argv[bootstrapIdx + 1] ?? "").trim().toLowerCase() : "";
+if (bootstrapIdx > -1 && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(bootstrapEmail)) {
+  console.error("--bootstrap-admin requires an email address.");
+  process.exit(1);
+}
 
 const slugify = (value) =>
   String(value)
@@ -104,6 +112,31 @@ const payload = {
       sort_order: sIdx * 10 + idx,
     })),
   ),
+  permissions: ALL_PERMISSIONS.map(({ key, module, action, label, description, is_sensitive }) => ({
+    key,
+    module,
+    action,
+    label,
+    description,
+    is_sensitive,
+  })),
+  rbac_roles: DEFAULT_ROLES.map(({ slug, name, description, is_system }) => ({
+    slug,
+    name,
+    description,
+    is_system,
+    is_active: true,
+  })),
+  email_templates: Object.values(DEFAULT_EMAIL_TEMPLATES).map((t) => ({
+    key: t.key,
+    name: t.name,
+    category: t.category,
+    subject: t.subject,
+    html_body: t.html_body,
+    text_body: t.text_body,
+    action_label: t.action_label ?? null,
+    is_active: true,
+  })),
 };
 
 if (dryRun) {
@@ -150,6 +183,46 @@ try {
   await upsertByConflict("impact_figures", payload.impact_figures, "label");
   await seedIfEmpty("partners", payload.partners);
   await seedIfEmpty("gallery", payload.gallery);
+  await upsertByConflict("permissions", payload.permissions, "key");
+  await upsertByConflict("rbac_roles", payload.rbac_roles, "slug");
+  await upsertByConflict("email_templates", payload.email_templates, "key");
+
+  // Map default role permissions idempotently.
+  const { data: roleRows } = await supabase.from("rbac_roles").select("id, slug");
+  const { data: permRows } = await supabase.from("permissions").select("id, key");
+  if (roleRows?.length && permRows?.length) {
+    const roleIdBySlug = new Map(roleRows.map((r) => [r.slug, r.id]));
+    const permIdByKey = new Map(permRows.map((p) => [p.key, p.id]));
+    const mappings = [];
+    for (const role of DEFAULT_ROLES) {
+      const roleId = roleIdBySlug.get(role.slug);
+      if (!roleId) continue;
+      for (const permKey of role.permissions) {
+        const permId = permIdByKey.get(permKey);
+        if (permId) mappings.push({ role_id: roleId, permission_id: permId });
+      }
+    }
+    if (mappings.length > 0) {
+      await supabase.from("role_permissions").upsert(mappings, { onConflict: "role_id,permission_id" });
+      console.log(`Seeded role_permissions: ${mappings.length} mappings`);
+    }
+  }
+
+  // Optional: grant super_admin to an EXISTING auth user (create them first in Supabase Auth).
+  // Usage: pnpm seed:supabase -- --bootstrap-admin you@example.org
+  if (bootstrapEmail) {
+    const { data: list, error: listErr } = await supabase.auth.admin.listUsers({ perPage: 1000 });
+    if (listErr) throw new Error(`bootstrap-admin: ${listErr.message}`);
+    const target = list.users.find((u) => u.email?.toLowerCase() === bootstrapEmail);
+    if (!target) throw new Error(`bootstrap-admin: no auth user with email ${bootstrapEmail}. Create the user first.`);
+    const { data: superRole } = await supabase.from("rbac_roles").select("id").eq("slug", "super_admin").maybeSingle();
+    if (!superRole) throw new Error("bootstrap-admin: super_admin role missing; seeding RBAC must succeed first.");
+    await supabase.from("user_role_assignments").upsert({ user_id: target.id, role_id: superRole.id }, { onConflict: "user_id,role_id" });
+    await supabase.from("staff_profiles").upsert({ user_id: target.id, email: target.email, status: "active" }, { onConflict: "user_id" });
+    // app_metadata is service-role-only (user_metadata is user-editable and never trusted).
+    await supabase.auth.admin.updateUserById(target.id, { app_metadata: { role: "super_admin" } });
+    console.log(`Granted super_admin to ${bootstrapEmail}`);
+  }
   console.log("Supabase seed complete.");
 } catch (err) {
   console.error("Seed failed:", err.message);

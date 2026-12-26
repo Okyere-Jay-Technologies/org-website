@@ -1,8 +1,8 @@
 import AdminLayout from "@/components/admin/AdminLayout";
-import { ROLES, getAdminSession, requireAdminSession } from "@/lib/supabase/auth";
+import { requireAdminPage } from "@/lib/supabase/auth";
 import { useEffect, useState } from "react";
 
-export default function AdminAudit({ role }) {
+export default function AdminAudit({ role, permissions = [] }) {
   const [rows, setRows] = useState(null);
   const [error, setError] = useState("");
 
@@ -17,7 +17,7 @@ export default function AdminAudit({ role }) {
   }, []);
 
   return (
-    <AdminLayout role={role}>
+    <AdminLayout role={role} permissions={permissions}>
       <div className="ojt-cms">
         <div className="ojt-cms__header">
           <h1 className="ojt-admin-h1">Activity log</h1>
@@ -63,8 +63,5 @@ export default function AdminAudit({ role }) {
 AdminAudit.layout = "none";
 
 export async function getServerSideProps({ req, res }) {
-  const redirect = await requireAdminSession(req, res, [ROLES.ADMIN]);
-  if (redirect) return redirect;
-  const session = await getAdminSession(req, res);
-  return { props: { role: session?.role ?? null } };
+  return requireAdminPage(req, res, "audit.view");
 }

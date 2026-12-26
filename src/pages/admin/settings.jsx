@@ -3,10 +3,10 @@
  * Lists users, invites new staff by email, updates roles and toggles account status.
  */
 import AdminLayout from "@/components/admin/AdminLayout";
-import { ROLES, getAdminSession, requireAdminSession } from "@/lib/supabase/auth";
+import { ROLES, requireAdminPage } from "@/lib/supabase/auth";
 import { useCallback, useEffect, useState } from "react";
 
-export default function AdminSettings({ role }) {
+export default function AdminSettings({ role, permissions = [] }) {
   const [users, setUsers] = useState(null);
   const [email, setEmail] = useState("");
   const [newRole, setNewRole] = useState(ROLES.EDITOR);
@@ -69,7 +69,7 @@ export default function AdminSettings({ role }) {
   }
 
   return (
-    <AdminLayout role={role}>
+    <AdminLayout role={role} permissions={permissions}>
       <div className="ojt-cms">
         <h1 className="ojt-admin-h1">Settings &amp; staff</h1>
 
@@ -163,8 +163,5 @@ export default function AdminSettings({ role }) {
 AdminSettings.layout = "none";
 
 export async function getServerSideProps({ req, res }) {
-  const redirect = await requireAdminSession(req, res, [ROLES.ADMIN]);
-  if (redirect) return redirect;
-  const session = await getAdminSession(req, res);
-  return { props: { role: session?.role ?? null } };
+  return requireAdminPage(req, res, ["settings.view", "users.view"]);
 }
