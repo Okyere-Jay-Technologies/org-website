@@ -18,6 +18,7 @@ const companyRoutes = [
   ...projects.map((project) => `/projects/${project.slug}`),
   "/blog",
   "/faq",
+  "/contact",
   ...posts.map((post) => `/blog/${post.slug}`),
   "/services",
   ...services.map((service) => `/services/${service.slug}`),
@@ -51,6 +52,7 @@ export default {
       require: [/<h1\b/, /Sample project/, /name="robots" content="noindex/, /What an engagement like this involves/, /href="\/services\//],
     },
     { match: "/faq", require: [/<h1\b/, /FAQPage/, /Working with us/, /Services and industries/, /About the company/] },
+    { match: "/contact", require: [/<h1\b/, /Send message/, /hello@okyerejayconsult\.tech/, /\+233/] },
     { match: "/blog", require: [/<h1\b/, /Sample articles/, /href="\/blog\/sample-security-basics"/] },
     {
       match: /^\/blog\/sample-/,
@@ -79,12 +81,11 @@ export default {
     { from: "/blog-details", to: "/blog", status: 308 },
     { from: "/blog-v2", to: "/blog", status: 308 },
     { from: "/insights", to: "/blog", status: 308 },
-    { from: "/contact", to: "/", status: 307 },
   ],
   // Error pages: path, expected status and text the page must contain.
   statusPages: [{ path: "/500", status: 500, contains: "Something went wrong on our side" }],
   // These must return the 404 page.
   notFound: ["/this-page-does-not-exist", "/services/not-a-service", "/projects/not-a-project", "/blog/not-a-post", "/api/hello"],
   // Linked pages that are not yet live. The crawler finds them but does not fail on non-200 responses.
-  skipLinked: ["/contact", "/careers", "/privacy", "/terms"],
+  skipLinked: ["/careers", "/privacy", "/terms"],
 };

@@ -39,7 +39,7 @@ const legacyRedirects = [
   { source: "/insights", destination: "/blog", permanent: true },
   { source: "/insights/:slug", destination: "/blog/:slug", permanent: true },
   // Temporary until its page ships.
-  { source: "/contact", destination: "/", permanent: false },
+  { source: "/contact-v2", destination: "/contact", permanent: true },
 ];
 
 const nextConfig = {

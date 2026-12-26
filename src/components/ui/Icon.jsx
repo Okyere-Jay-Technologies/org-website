@@ -3,6 +3,18 @@
  * Decorative by default; pass `label` to expose the icon to assistive technology.
  */
 const PATHS = {
+  alertCircle: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 8v4M12 16h.01" />
+    </>
+  ),
+  location: (
+    <>
+      <path d="M12 2C8.7 2 6 4.7 6 8c0 5 6 14 6 14s6-9 6-14c0-3.3-2.7-6-6-6Z" />
+      <circle cx="12" cy="8" r="2" />
+    </>
+  ),
   code: (
     <>
       <path d="m8 8-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14" />
