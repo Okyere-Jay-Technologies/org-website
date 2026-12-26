@@ -84,3 +84,25 @@ test("message bodies are kept only for pending retries and never exposed by the 
 test("forgot-password responds in uniform minimum time", () => {
   assert.match(code("src/pages/api/auth/forgot-password.js"), /MIN_RESPONSE_MS - \(Date\.now\(\) - started\)/);
 });
+
+test("production CSP never allows eval; only next dev relaxes it", async () => {
+  const { createRequire } = await import("node:module");
+  const require = createRequire(import.meta.url);
+  const configPath = require.resolve("../next.config.js");
+  const cspFor = async (env) => {
+    const previous = process.env.NODE_ENV;
+    process.env.NODE_ENV = env;
+    delete require.cache[configPath];
+    try {
+      const headers = await require(configPath).headers();
+      return headers.flatMap((h) => h.headers).find((h) => h.key === "Content-Security-Policy").value;
+    } finally {
+      process.env.NODE_ENV = previous;
+      delete require.cache[configPath];
+    }
+  };
+  const prod = await cspFor("production");
+  assert.ok(!prod.includes("unsafe-eval"), "production CSP must not allow eval");
+  assert.ok(prod.includes("upgrade-insecure-requests"));
+  assert.ok((await cspFor("development")).includes("'unsafe-eval'"));
+});

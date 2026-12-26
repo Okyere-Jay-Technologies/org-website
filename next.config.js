@@ -1,5 +1,10 @@
 /** @type {import('next').NextConfig} */
 
+// `next dev` needs eval() for Fast Refresh, and runs on plain http://localhost where
+// upgrade-insecure-requests makes Safari/WebKit upgrade every request to HTTPS and fail.
+// Production builds use neither, so the production CSP stays strict.
+const isDev = process.env.NODE_ENV === "development";
+
 // Old Axtra template routes (now in _unused/pages) and where they lead today.
 // Entries marked temporary point at an interim target until the Phase 4 page exists;
 // switch them to the new page (and to permanent) when it ships.
@@ -71,7 +76,7 @@ const nextConfig = {
             key: "Content-Security-Policy",
             value: [
               "default-src 'self'",
-              "script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com https://www.googletagmanager.com https://www.google-analytics.com",
+              `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""} https://challenges.cloudflare.com https://www.googletagmanager.com https://www.google-analytics.com`,
               "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
               "font-src 'self' https://fonts.gstatic.com",
               "img-src 'self' data: https:",
@@ -81,7 +86,7 @@ const nextConfig = {
               "object-src 'none'",
               "base-uri 'self'",
               "form-action 'self'",
-              "upgrade-insecure-requests",
+              ...(isDev ? [] : ["upgrade-insecure-requests"]),
             ].join("; "),
           },
         ],
