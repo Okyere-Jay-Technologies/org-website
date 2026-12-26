@@ -29,12 +29,13 @@ jobs:
       - name: Set up pnpm
         uses: pnpm/action-setup@v4
         with:
-          version: 9
+          version: 10
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          # Node 22: `node --test` with a glob ("tests/**/*.test.mjs") needs Node 21+.
+          node-version: "22"
           cache: pnpm
 
       - name: Install dependencies
