@@ -41,11 +41,11 @@ export default {
   rules: [
     {
       match: "/",
-      require: [/Sample project/, /<h1\b/, /rel="canonical" href="https:\/\/okyerejayconsult\.tech\/"/],
+      require: [/Sample project/, /<h1\b/, /rel="canonical" href="https:\/\/www\.okyerejayconsult\.tech\/"/],
     },
     {
       match: /^\/services\/[a-z-]+$/,
-      require: [/<h1\b/, /Capabilities/, /Often combined with/, /rel="canonical" href="https:\/\/okyerejayconsult\.tech\/services\//],
+      require: [/<h1\b/, /Capabilities/, /Often combined with/, /rel="canonical" href="https:\/\/www\.okyerejayconsult\.tech\/services\//],
     },
     { match: "/about", require: [/John Okyere/, /Placeholder/, /<h1\b/, /href="\/leadership"/] },
     { match: "/partners", require: [/Partner logo/, /Client logo/, /Placeholder logos/, /Become a partner/] },
