@@ -38,6 +38,11 @@ test("Cal.com events map to booking rows; other events are ignored", () => {
   assert.equal(parsed.row.attendee_email, "ama@example.org");
   assert.equal(parsed.row.start_time, "2027-01-05T10:00:00.000Z");
   assert.equal(parseCalEvent({ triggerEvent: "BOOKING_CANCELLED", payload: { uid: "u1" } }).row.status, "cancelled");
+  // A moved call is live at its new time; only the replaced slot becomes "rescheduled".
+  const moved = parseCalEvent({ triggerEvent: "BOOKING_RESCHEDULED", payload: { uid: "u2", rescheduleUid: "u1" } });
+  assert.equal(moved.row.status, "confirmed");
+  assert.equal(moved.kind, "rescheduled");
+  assert.equal(moved.rescheduledFrom, "u1");
   assert.equal(parseCalEvent({ triggerEvent: "PING", payload: {} }), null);
   assert.equal(parseCalEvent({ triggerEvent: "BOOKING_CREATED", payload: {} }), null);
   assert.match(formatBookingTime("2027-01-05T10:00:00Z"), /2027/);

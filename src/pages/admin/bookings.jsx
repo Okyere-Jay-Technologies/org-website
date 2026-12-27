@@ -341,7 +341,7 @@ export default function AdminBookings({ role, permissions = [], calLink = "", ca
 
   const now = Date.now();
   const visible = (rows ?? [])
-    .filter((b) => (show === "upcoming" ? b.status !== "cancelled" && new Date(b.end_time ?? b.start_time).getTime() >= now : true))
+    .filter((b) => (show === "upcoming" ? b.status === "confirmed" && new Date(b.end_time ?? b.start_time).getTime() >= now : true))
     .sort((a, b) => (show === "upcoming" ? new Date(a.start_time) - new Date(b.start_time) : new Date(b.start_time) - new Date(a.start_time)));
 
   return (

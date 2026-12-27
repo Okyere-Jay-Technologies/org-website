@@ -83,7 +83,7 @@ export default async function handler(req, res) {
     return res.status(200).json({ ok: true, ignored: true });
   }
 
-  const { row, event, rescheduledFrom } = parsed;
+  const { row, event, kind, rescheduledFrom } = parsed;
   let saved = false;
   if (getSupabaseAdminClient()) {
     const { error } = await bookings.upsert(row).catch((err) => ({ error: err }));
@@ -92,7 +92,7 @@ export default async function handler(req, res) {
     if (rescheduledFrom && rescheduledFrom !== row.cal_uid) await bookings.markRescheduled(rescheduledFrom).catch(() => null);
   }
 
-  const label = LABELS[row.status];
+  const label = LABELS[kind] ?? LABELS[row.status];
   const when = formatBookingTime(row.start_time);
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.okyerejayconsult.tech";
   const to = process.env.CONTACT_TO ?? "hello@okyerejayconsult.tech";

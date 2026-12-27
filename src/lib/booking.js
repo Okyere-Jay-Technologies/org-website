@@ -32,15 +32,20 @@ const isoOrNull = (value) => {
  * (pings, meeting started/ended, etc.).
  */
 export function parseCalEvent(body) {
-  const status = BOOKING_EVENTS[body?.triggerEvent];
+  const kind = BOOKING_EVENTS[body?.triggerEvent];
   const p = body?.payload;
-  if (!status || !p || typeof p !== "object") return null;
+  if (!kind || !p || typeof p !== "object") return null;
   const uid = clip(p.uid, 120);
   if (!uid) return null;
   const attendee = Array.isArray(p.attendees) ? p.attendees[0] ?? {} : {};
   const location = clip(typeof p.location === "string" ? p.location : p.videoCallData?.url, 300);
+  const rescheduledFrom = clip(p.rescheduleUid ?? p.fromReschedule, 120);
+  // A moved call is a live booking at its new time ("confirmed"); only the slot it replaced
+  // (rescheduledFrom) is marked "rescheduled". `kind` still says what happened, for alerts.
+  const status = kind === "rescheduled" && rescheduledFrom !== uid ? "confirmed" : kind;
   return {
     event: body.triggerEvent,
+    kind,
     row: {
       cal_uid: uid,
       status,
@@ -53,7 +58,7 @@ export function parseCalEvent(body) {
       notes: clip(p.additionalNotes ?? p.description ?? p.responses?.notes?.value, 2000),
       location,
     },
-    rescheduledFrom: clip(p.rescheduleUid ?? p.fromReschedule, 120),
+    rescheduledFrom,
   };
 }
 
