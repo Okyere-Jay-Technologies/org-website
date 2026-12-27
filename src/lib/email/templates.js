@@ -370,6 +370,19 @@ export const DEFAULT_EMAIL_TEMPLATES = {
     text_body: "Hi {{user_name}},\n\n{{message_body}}\n\n— {{company_name}}",
     action_label: "Open dashboard",
   },
+  call_invitation: {
+    key: "call_invitation",
+    name: "Call invitation (book a time)",
+    category: "contact",
+    subject: "Book a call with {{company_name}}{{reference_suffix}}",
+    html_body:
+      `<p>Hi {{user_name}},</p>` +
+      `<p>Thank you for your interest in {{company_name}}. We would love to speak with you. Please choose a time that suits you using the button below; you will receive a calendar invite and a video link straight away.</p>` +
+      `<p>{{message_body}}</p>`,
+    text_body:
+      "Hi {{user_name}},\n\nThank you for your interest in {{company_name}}. We would love to speak with you. Please choose a time that suits you; you will receive a calendar invite and a video link straight away.\n\n{{message_body}}\n\nChoose a time: {{action_url}}",
+    action_label: "Choose a time",
+  },
 };
 
 export const TEMPLATE_PLACEHOLDERS = [
@@ -391,6 +404,7 @@ export const TEMPLATE_PLACEHOLDERS = [
   "booking_status_lower",
   "booking_time",
   "booking_location",
+  "reference_suffix",
 ];
 
 /** Shown under one-time links. /api/auth/confirm enforces these limits (see authLinks.js). */
