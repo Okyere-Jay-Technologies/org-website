@@ -47,6 +47,8 @@ async function sendViaSmtp({ from, to, subject, text, html, replyTo, attachments
     port,
     secure,
     requireTLS: !secure,
+    // Encrypted with a verified certificate, TLS 1.2 or newer, or no send at all.
+    tls: { minVersion: "TLSv1.2", rejectUnauthorized: true },
     auth: { user: env.SMTP_USER, pass: env.SMTP_PASS },
     connectionTimeout: 10_000,
     greetingTimeout: 10_000,

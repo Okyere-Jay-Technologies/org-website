@@ -11,6 +11,12 @@
  */
 import { DEFAULT_ROLE_MAP, computeEffectivePermissions, hasAnyPermission, hasPermission } from "@/lib/rbac";
 import { getSupabaseAdminClient, getSupabaseServerClient } from "./server";
+import { rateLimit } from "@/lib/rateLimit";
+import { isCrossSiteWrite } from "@/lib/requestOrigin";
+
+// Generous for a person using the dashboard; stops a stolen session or a runaway script.
+const adminWriteLimiter = rateLimit({ name: "admin-write", window: 60_000, max: 60 });
+const WRITE_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
 
 export const ROLES = { ADMIN: "admin", EDITOR: "editor", HR: "hr", SUPPORT: "support", VIEWER: "viewer" };
 
@@ -109,13 +115,23 @@ export async function getAdminSession(req, res, allowedRoles) {
 }
 
 /**
- * API route guard enforcing authentication (401) and granular RBAC permission (403).
+ * API route guard: refuses cross-site writes (403), enforces authentication (401), a per-user
+ * write rate limit (429) and granular RBAC permission (403). Responses are never cached.
  * Pass a single permission string or an array (any match passes).
  */
 export async function requireApiPermission(req, res, required) {
+  res.setHeader("Cache-Control", "no-store");
+  if (isCrossSiteWrite(req)) {
+    res.status(403).json({ error: "Cross-site request refused." });
+    return null;
+  }
   const session = await getAdminSession(req, res);
   if (!session) {
     res.status(401).json({ error: "Unauthorized" });
+    return null;
+  }
+  if (WRITE_METHODS.has(req.method) && !(await adminWriteLimiter.consume(req, res, session.user.id))) {
+    res.status(429).json({ error: "Too many changes in a short time. Please wait a minute." });
     return null;
   }
   const ok = Array.isArray(required)

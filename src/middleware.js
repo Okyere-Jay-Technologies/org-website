@@ -6,6 +6,7 @@
  */
 import { NextResponse } from "next/server";
 import { createServerClient } from "@supabase/ssr";
+import { TIMEOUTS, authCookieOptions, timeoutFetch } from "@/lib/timeoutFetch";
 
 export async function middleware(request) {
   const { pathname } = request.nextUrl;
@@ -21,6 +22,8 @@ export async function middleware(request) {
   if (!url || !key) return response;
 
   const supabase = createServerClient(url, key, {
+    global: { fetch: timeoutFetch(TIMEOUTS.middleware) },
+    cookieOptions: authCookieOptions(),
     cookies: {
       getAll() {
         return request.cookies.getAll();
@@ -34,9 +37,11 @@ export async function middleware(request) {
     },
   });
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  // A timeout or network error counts as signed out: the page redirects to login rather than hanging.
+  const user = await supabase.auth
+    .getUser()
+    .then(({ data }) => data?.user ?? null)
+    .catch(() => null);
 
   if (!user) {
     const loginUrl = request.nextUrl.clone();

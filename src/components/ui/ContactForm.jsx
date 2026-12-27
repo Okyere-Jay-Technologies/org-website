@@ -46,6 +46,8 @@ export default function ContactForm() {
       const res = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        // Never leave the button spinning: give up after a minute (the server's own limit).
+        signal: AbortSignal.timeout(60_000),
         body: JSON.stringify({ ...values, "cf-turnstile-response": token }),
       });
       const data = await res.json();
@@ -59,8 +61,12 @@ export default function ContactForm() {
         setServerError(data.error ?? "Something went wrong. Please try again.");
         setStatus(STATUS.error);
       }
-    } catch {
-      setServerError("Could not reach the server. Please check your connection and try again.");
+    } catch (err) {
+      setServerError(
+        err?.name === "TimeoutError"
+          ? "This is taking longer than expected. It may still have gone through: check your inbox for our confirmation before trying again."
+          : "Could not reach the server. Please check your connection and try again."
+      );
       setStatus(STATUS.error);
     } finally {
       turnstile.current?.reset();

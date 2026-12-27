@@ -3,6 +3,7 @@
  * Returns null clients when Supabase is not configured.
  */
 import { createServerClient } from "@supabase/ssr";
+import { TIMEOUTS, authCookieOptions, timeoutFetch } from "../timeoutFetch.js";
 
 /** Anon client — for auth operations. */
 export function getSupabaseServerClient(req, res) {
@@ -10,6 +11,8 @@ export function getSupabaseServerClient(req, res) {
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   if (!url || !key) return null;
   return createServerClient(url, key, {
+    global: { fetch: timeoutFetch(TIMEOUTS.api) },
+    cookieOptions: authCookieOptions(),
     cookies: {
       getAll() {
         return Object.entries(req.cookies ?? {}).map(([name, value]) => ({ name, value }));
@@ -40,5 +43,9 @@ export function getSupabaseAdminClient() {
   if (!url || !key) return null;
   // Dynamic import avoids bundling the service role key into browser chunks.
   const { createClient } = require("@supabase/supabase-js");
-  return createClient(url, key, { auth: { autoRefreshToken: false, persistSession: false } });
+  // The longer storage timeout covers CV uploads; everything else answers well within it.
+  return createClient(url, key, {
+    auth: { autoRefreshToken: false, persistSession: false },
+    global: { fetch: timeoutFetch(TIMEOUTS.storage) },
+  });
 }

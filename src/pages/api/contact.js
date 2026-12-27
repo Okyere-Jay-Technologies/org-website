@@ -14,11 +14,11 @@ import { getSupabaseAdminClient } from "@/lib/supabase/server";
 import { clientIp, verifyTurnstile } from "@/lib/turnstile";
 import { validateContact } from "@/lib/validation";
 
-const limiter = rateLimit({ window: 60_000, max: 5 });
+const limiter = rateLimit({ name: "contact", window: 60_000, max: 5 });
 
 export default async function handler(req, res) {
   if (!guardPost(req, res)) return;
-  if (!limiter.check(req)) {
+  if (!(await limiter.consume(req, res))) {
     return res.status(429).json({ error: "Too many requests. Please try again in a minute." });
   }
 

@@ -78,6 +78,9 @@ export default function AdminLogin() {
         <h1 className="ojt-admin-login__title">{mode === "login" ? "Admin login" : "Reset password"}</h1>
         {mode === "login" ? (
           <form onSubmit={handleLogin} noValidate className="ojt-contact-form">
+            {router.query?.reason === "idle" && (
+              <p role="status" className="ojt-cms-success">You were signed out after 30 minutes without activity. Please sign in again.</p>
+            )}
             <div className="ojt-field">
               <label htmlFor="email" className="ojt-field__label">Email</label>
               <input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" required disabled={loading} />

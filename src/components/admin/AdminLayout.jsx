@@ -6,6 +6,8 @@
  * brand and Sign out stay visible on long pages.
  * Mobile: a sticky top bar opens a slide-in drawer with a backdrop. Page scroll is locked while it
  * is open; Escape, the backdrop, a link or a route change closes it, and focus is restored.
+ * Both have a light/dark theme toggle. After 30 minutes without activity (in any admin tab) the
+ * user is warned, then signed out.
  */
 import Link from "next/link";
 import { useRouter } from "next/router";
@@ -13,6 +15,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { hasAnyPermission } from "@/lib/rbac";
 import { lockScroll, unlockScroll } from "@/lib/scrollLock";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
+import { useIdleSignOut } from "@/lib/useIdleSignOut";
+import ThemeToggle from "@/components/ui/ThemeToggle";
 
 const NAV_GROUPS = [
   {
@@ -122,27 +126,43 @@ export default function AdminLayout({ children, role, permissions = [] }) {
     };
   }, [router.events, closeMenu]);
 
-  async function signOut() {
-    if (supabase) await supabase.auth.signOut();
-    router.push("/admin/login");
+  async function signOut(reason) {
+    if (supabase) await supabase.auth.signOut().catch(() => null);
+    router.replace(reason ? `/admin/login?reason=${reason}` : "/admin/login");
   }
+
+  const { secondsLeft, stayActive } = useIdleSignOut({ onTimeout: () => signOut("idle") });
 
   return (
     <div className={`ojt-admin${menuOpen ? " is-menu-open" : ""}`}>
       <header className="ojt-admin-topbar">
         <Link href="/admin" className="ojt-admin-topbar__brand">OJT Admin</Link>
-        <button
-          ref={toggleRef}
-          type="button"
-          className="ojt-admin-topbar__menu"
-          aria-expanded={menuOpen}
-          aria-controls="admin-sidebar"
-          aria-label={menuOpen ? "Close navigation" : "Open navigation"}
-          onClick={() => setMenuOpen((prev) => !prev)}
-        >
-          <MenuIcon open={menuOpen} />
-        </button>
+        <div className="ojt-admin-topbar__actions">
+          <ThemeToggle />
+          <button
+            ref={toggleRef}
+            type="button"
+            className="ojt-admin-topbar__menu"
+            aria-expanded={menuOpen}
+            aria-controls="admin-sidebar"
+            aria-label={menuOpen ? "Close navigation" : "Open navigation"}
+            onClick={() => setMenuOpen((prev) => !prev)}
+          >
+            <MenuIcon open={menuOpen} />
+          </button>
+        </div>
       </header>
+
+      {secondsLeft !== null && (
+        <div className="ojt-admin-idle">
+          {/* Announced once; the ticking countdown is visual only so screen readers are not flooded. */}
+          <p role="alert">
+            No activity for a while: you will be signed out soon.{" "}
+            <strong aria-hidden="true">{Math.floor(secondsLeft / 60)}:{String(secondsLeft % 60).padStart(2, "0")}</strong>
+          </p>
+          <button type="button" className="ojt-cms-btn" onClick={stayActive}>Stay signed in</button>
+        </div>
+      )}
 
       <button
         type="button"
@@ -178,7 +198,10 @@ export default function AdminLayout({ children, role, permissions = [] }) {
         </nav>
         <div className="ojt-admin-sidebar__footer">
           <span className="ojt-admin-sidebar__role">{formatRole(role)}</span>
-          <button type="button" onClick={signOut}>Sign out</button>
+          <div className="ojt-admin-sidebar__actions">
+            <ThemeToggle className="ojt-admin-sidebar__theme" />
+            <button type="button" className="ojt-admin-sidebar__signout" onClick={() => signOut()}>Sign out</button>
+          </div>
         </div>
       </aside>
 

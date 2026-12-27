@@ -1,6 +1,7 @@
 /**
  * GET / POST /api/cron/retention
- * Deletes job applications (and attached CVs in private storage) older than site.retentionDays.
+ * Deletes job applications (and attached CVs in private storage) older than site.retentionDays,
+ * and rate-limit counters older than a day.
  * Authenticated with `Authorization: Bearer <CRON_SECRET>`.
  */
 import { site } from "@/data/site";
@@ -23,6 +24,14 @@ export default async function handler(req, res) {
   if (!supabase) {
     return res.status(503).json({ error: "Supabase service role client is not configured." });
   }
+
+  // Rate-limit counters are only useful for their window (a day at most); drop stale ones.
+  await supabase
+    .from("rate_limits")
+    .delete()
+    .lt("window_start", getCutoffIso(1))
+    .then(({ error }) => error && console.warn("[retention] rate_limits cleanup:", error.message))
+    .catch(() => null);
 
   const cutoff = getCutoffIso(site.retentionDays);
   const { data: expired, error: listErr } = await supabase

@@ -68,6 +68,8 @@ export default function ApplyForm({ role = "" }) {
       const res = await fetch("/api/apply", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        // Never leave the button spinning: give up after a minute (the server's own limit).
+        signal: AbortSignal.timeout(60_000),
         body: JSON.stringify({ ...values, role, cv, "cf-turnstile-response": token }),
       });
       const data = await res.json();
@@ -83,8 +85,12 @@ export default function ApplyForm({ role = "" }) {
         setServerError(data.error ?? "Something went wrong. Please try again.");
         setStatus(STATUS.error);
       }
-    } catch {
-      setServerError("Could not reach the server. Please check your connection and try again.");
+    } catch (err) {
+      setServerError(
+        err?.name === "TimeoutError"
+          ? "This is taking longer than expected. It may still have gone through: check your inbox for our confirmation before trying again."
+          : "Could not reach the server. Please check your connection and try again."
+      );
       setStatus(STATUS.error);
     } finally {
       turnstile.current?.reset();

@@ -15,13 +15,13 @@ import { getSupabaseAdminClient } from "@/lib/supabase/server";
 import { clientIp, verifyTurnstile } from "@/lib/turnstile";
 import { validateApply } from "@/lib/validation";
 
-const limiter = rateLimit({ window: 5 * 60_000, max: 3 });
+const limiter = rateLimit({ name: "apply", window: 5 * 60_000, max: 3 });
 const MAX_CV_BYTES = 3 * 1024 * 1024;
 const ALLOWED_EXTS = ["pdf", "doc", "docx"];
 
 export default async function handler(req, res) {
   if (!guardPost(req, res, { maxBytes: 5 * 1024 * 1024 })) return;
-  if (!limiter.check(req)) {
+  if (!(await limiter.consume(req, res))) {
     return res.status(429).json({ error: "Too many applications from this connection. Please try again later." });
   }
 

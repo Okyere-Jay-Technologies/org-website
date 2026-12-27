@@ -49,6 +49,8 @@ const legacyRedirects = [
 
 const nextConfig = {
   reactStrictMode: true,
+  // Do not advertise the framework in every response.
+  poweredByHeader: false,
   // Pin the project root so a lockfile in a parent folder is not picked up.
   outputFileTracingRoot: __dirname,
   sassOptions: {
@@ -66,9 +68,16 @@ const nextConfig = {
         headers: [
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "X-Frame-Options", value: "DENY" },
-          { key: "X-XSS-Protection", value: "1; mode=block" },
+          // "0" is the current advice: the old XSS auditor could itself be abused, and the CSP below does the job.
+          { key: "X-XSS-Protection", value: "0" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+          {
+            key: "Permissions-Policy",
+            value: "camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()",
+          },
+          // Pages opened from this site (or that open it) cannot reach back into its window.
+          { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
+          { key: "X-Permitted-Cross-Domain-Policies", value: "none" },
           {
             key: "Strict-Transport-Security",
             value: "max-age=63072000; includeSubDomains; preload",

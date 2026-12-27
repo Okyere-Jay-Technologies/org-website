@@ -79,7 +79,5 @@ export async function verifyTurnstile(token, { action, remoteip, env = process.e
   return ok ? { ok: true } : { ok: false, error: "Security check failed. Please try again.", codes };
 }
 
-/** Client IP for siteverify's remoteip (first X-Forwarded-For entry on Vercel). */
-export function clientIp(req) {
-  return (String(req.headers?.["x-forwarded-for"] ?? "").split(",")[0].trim() || req.socket?.remoteAddress || "").slice(0, 64);
-}
+/** Client IP for siteverify's remoteip. */
+export { clientIp } from "./clientIp.js";

@@ -7,6 +7,7 @@
  */
 import { fileSource, resolveImage } from "./files.js";
 import { teamLinksFromRow } from "../teamProfile.js";
+import { TIMEOUTS, timeoutFetch } from "../timeoutFetch.js";
 
 let _client = null;
 
@@ -16,7 +17,11 @@ async function getClient() {
   if (!url || !key) return null;
   if (!_client) {
     const { createClient } = await import("@supabase/supabase-js");
-    _client = createClient(url, key, { auth: { autoRefreshToken: false, persistSession: false } });
+    // A slow database falls back to the bundled content instead of stalling the page.
+    _client = createClient(url, key, {
+      auth: { autoRefreshToken: false, persistSession: false },
+      global: { fetch: timeoutFetch(TIMEOUTS.api) },
+    });
   }
   return _client;
 }

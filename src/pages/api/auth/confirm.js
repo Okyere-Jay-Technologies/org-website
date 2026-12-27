@@ -11,7 +11,7 @@ import { escapeHtml } from "@/lib/email/templates";
 import { rateLimit } from "@/lib/rateLimit";
 import { getSupabaseAdminClient, getSupabaseServerClient } from "@/lib/supabase/server";
 
-const limiter = rateLimit({ window: 15 * 60_000, max: 20 });
+const limiter = rateLimit({ name: "auth-confirm", window: 15 * 60_000, max: 20 });
 const TOKEN_RE = /^[A-Za-z0-9_-]{16,256}$/;
 
 function readParams(source) {
@@ -65,7 +65,7 @@ export default async function handler(req, res) {
     res.setHeader("Allow", "GET,POST");
     return res.status(405).json({ error: "Method not allowed." });
   }
-  if (!limiter.check(req)) return sendPage(res, 429, "Too many attempts", "<p>Please wait a few minutes and try again.</p>");
+  if (!(await limiter.consume(req, res))) return sendPage(res, 429, "Too many attempts", "<p>Please wait a few minutes and try again.</p>");
 
   const params = readParams(req.body);
   if (!params) return sendExpired(res);
