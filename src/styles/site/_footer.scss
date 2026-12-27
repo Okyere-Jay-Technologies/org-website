@@ -145,9 +145,16 @@
     gap: 8px 24px;
   }
 
+  // Contact links and "Back to top" get a taller tap area; the negative margin keeps the layout.
+  &__contact a,
   &__top-link {
     display: inline-flex;
     align-items: center;
+    min-height: 32px;
+    margin-block: -5px;
+  }
+
+  &__top-link {
     gap: 6px;
     font-weight: 600;
   }

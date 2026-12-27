@@ -48,6 +48,13 @@
   transition: background-color var(--duration) var(--ease), border-color var(--duration) var(--ease),
     color var(--duration) var(--ease), transform var(--duration) var(--ease);
 
+  // Smallest size still meets the 40px+ touch target on phones.
+  &--sm {
+    min-height: 40px;
+    padding: 0 18px;
+    font-size: var(--text-sm);
+  }
+
   &--md {
     min-height: 46px;
     padding: 0 22px;
