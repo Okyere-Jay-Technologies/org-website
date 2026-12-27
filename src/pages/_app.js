@@ -6,6 +6,7 @@ import SiteLayout from "@/components/layout/SiteLayout";
 import { ThemeProvider } from "@/components/theme/ThemeProvider";
 import CookieConsent from "@/components/ui/CookieConsent";
 import WhatsAppButton from "@/components/ui/WhatsAppButton";
+import NewsletterPopup from "@/components/ui/NewsletterPopup";
 
 // Self-hosted by next/font at build time: no request to Google from the browser.
 const inter = Inter({ subsets: ["latin"], display: "swap" });
@@ -33,6 +34,7 @@ export default function App({ Component, pageProps }) {
           <SiteLayout>{page}</SiteLayout>
           <WhatsAppButton number={layout.site.whatsapp} />
           <CookieConsent />
+          <NewsletterPopup />
         </SiteDataProvider>
       )}
     </ThemeProvider>

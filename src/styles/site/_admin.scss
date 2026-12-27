@@ -596,6 +596,54 @@ $admin-topbar-h: 56px;
 }
 
 // A row of buttons under a form or panel.
+/* Newsletter numbers and campaign list. */
+.ojt-nl-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 12px;
+  margin: 0 0 20px;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: grid;
+    gap: 2px;
+    padding: 14px 16px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface-raised);
+  }
+
+  strong {
+    font-size: 1.5rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  span {
+    font-size: var(--text-sm);
+    color: var(--text-muted);
+  }
+}
+
+.ojt-nl-campaigns {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: grid;
+    gap: 2px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+}
+
+.ojt-status-pill--active { background: var(--brand-tint); color: var(--brand); }
+.ojt-status-pill--pending { background: #fff4d6; color: #7a5600; }
+.ojt-status-pill--unsubscribed { background: var(--surface); color: var(--text-muted); }
+
 /* Grouped section inside a form (e.g. "Book a time now"). */
 .ojt-cms-fieldset {
   display: grid;

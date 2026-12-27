@@ -64,7 +64,7 @@ export async function resolveTemplate(templateKey) {
   return fallback ?? null;
 }
 
-async function sendViaSmtp({ from, to, subject, text, html, replyTo, attachments }) {
+async function sendViaSmtp({ from, to, subject, text, html, replyTo, attachments, headers }) {
   const env = process.env;
   if (!env.SMTP_HOST || !env.SMTP_USER || !env.SMTP_PASS) {
     return { ok: false, status: "skipped_unconfigured", error: "SMTP_HOST, SMTP_USER and SMTP_PASS must be set." };
@@ -94,6 +94,7 @@ async function sendViaSmtp({ from, to, subject, text, html, replyTo, attachments
       text,
       html: html || undefined,
       replyTo: replyTo || undefined,
+      headers: headers && Object.keys(headers).length ? headers : undefined,
       attachments: (attachments ?? []).map((a) => ({ filename: a.filename, content: a.content, encoding: "base64" })),
     });
     const accepted = (info.accepted ?? []).length > 0 && (info.rejected ?? []).length === 0;
@@ -106,7 +107,7 @@ async function sendViaSmtp({ from, to, subject, text, html, replyTo, attachments
   }
 }
 
-async function sendViaResend({ from, to, subject, text, html, replyTo, attachments }) {
+async function sendViaResend({ from, to, subject, text, html, replyTo, attachments, headers }) {
   const key = process.env.RESEND_API_KEY;
   if (!key) return { ok: false, status: "skipped_unconfigured", error: "RESEND_API_KEY is not configured." };
   try {
@@ -114,6 +115,7 @@ async function sendViaResend({ from, to, subject, text, html, replyTo, attachmen
     if (html) body.html = html;
     if (replyTo) body.reply_to = replyTo;
     if (attachments?.length) body.attachments = attachments;
+    if (headers && Object.keys(headers).length) body.headers = headers;
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 10_000);
     const res = await fetch(RESEND_URL, {
@@ -137,7 +139,7 @@ async function sendViaResend({ from, to, subject, text, html, replyTo, attachmen
  * Low-level sender (Zoho/any SMTP or Resend). NEVER claims "accepted" without the provider
  * confirming it. Sanitizes headers against injection before any provider sees them.
  */
-export async function sendRawEmail({ from, to, subject, text, html, replyTo, attachments }) {
+export async function sendRawEmail({ from, to, subject, text, html, replyTo, attachments, headers }) {
   const message = {
     from: stripHeaderControlChars(from),
     to: Array.isArray(to) ? to.map(stripHeaderControlChars) : [stripHeaderControlChars(to)],
@@ -146,6 +148,12 @@ export async function sendRawEmail({ from, to, subject, text, html, replyTo, att
     html,
     replyTo: replyTo ? stripHeaderControlChars(replyTo) : undefined,
     attachments,
+    // Extra headers (e.g. List-Unsubscribe), names and values cleaned against header injection.
+    headers: Object.fromEntries(
+      Object.entries(headers ?? {})
+        .filter(([name]) => /^[A-Za-z][A-Za-z0-9-]{1,40}$/.test(name))
+        .map(([name, value]) => [name, stripHeaderControlChars(String(value)).slice(0, 900)]),
+    ),
   };
   const provider = getEmailProvider();
   if (!provider) {
@@ -178,6 +186,8 @@ export async function sendTemplatedEmail({
   redactVariables = [],
   // { name, title, email } of the staff member sending a personal reply.
   signature = null,
+  // Extra email headers, e.g. List-Unsubscribe for newsletters.
+  headers,
 }) {
   const supabase = getSupabaseAdminClient();
 
@@ -210,6 +220,7 @@ export async function sendTemplatedEmail({
     html: rendered.html,
     replyTo,
     attachments,
+    headers,
   });
 
   const hasSecrets = redactVariables.length > 0;

@@ -67,6 +67,7 @@ const CATEGORY_LABELS = {
   security: "Account security",
   system: "Notification",
   bookings: "Bookings",
+  newsletter: "Newsletter",
 };
 
 /** A button plus the same address as plain text, for mail apps that block or break buttons. */
@@ -108,7 +109,7 @@ function socialIcons(socials, siteUrl) {
  * address and a short safety note. Every button also shows its address as text. `expiryNote`
  * explains when a one-time link stops working; `preheader` is the inbox preview line.
  */
-export function wrapEmailHtml({ title, eyebrow, preheader, bodyHtml, companyName, supportEmail, actionLabel, actionUrl, footerNote, brand: brandIn, signature, expiryNote }) {
+export function wrapEmailHtml({ title, eyebrow, preheader, bodyHtml, companyName, supportEmail, actionLabel, actionUrl, footerNote, brand: brandIn, signature, expiryNote, unsubscribeUrl }) {
   const brand = { ...DEFAULT_EMAIL_BRAND, ...(brandIn ?? {}) };
   if (companyName) brand.companyName = companyName;
   if (supportEmail) brand.email = supportEmail;
@@ -170,6 +171,7 @@ export function wrapEmailHtml({ title, eyebrow, preheader, bodyHtml, companyName
               <p style="margin:0 0 4px;font-size:13px;"><strong style="color:${INK};letter-spacing:0.04em;">${escapeHtml(brand.companyName)}</strong></p>
               <p style="margin:0 0 4px;">${escapeHtml(brand.tagline)}<br/>${escapeHtml(brand.address)}</p>
               <p style="margin:0 0 14px;"><a href="${escapeHtml(siteUrl)}" style="color:${TEAL};text-decoration:none;font-weight:600;">${escapeHtml(siteHost)}</a> &nbsp;&middot;&nbsp; <a href="mailto:${escapeHtml(brand.email)}" style="color:${TEAL};text-decoration:none;">${escapeHtml(brand.email)}</a>${brand.phone ? ` &nbsp;&middot;&nbsp; ${escapeHtml(brand.phone)}` : ""}</p>
+              ${safeUrl(unsubscribeUrl || "").startsWith("https://") ? `<p style="margin:0 0 10px;font-size:12px;">You are receiving this because you subscribed to updates from ${escapeHtml(brand.companyName)}. <a href="${escapeHtml(safeUrl(unsubscribeUrl))}" style="color:${TEAL};font-weight:600;">Unsubscribe</a></p>` : ""}
               <p style="margin:0;font-size:11px;color:#6b7a82;">For your safety: we never ask for passwords or payment details by email, and our links only lead to ${escapeHtml(siteHost)} or cal.com.${footerNote ? ` ${escapeHtml(footerNote)}.` : ""}</p>
             </td>
           </tr>
@@ -370,6 +372,28 @@ export const DEFAULT_EMAIL_TEMPLATES = {
     text_body: "Hi {{user_name}},\n\n{{message_body}}\n\n— {{company_name}}",
     action_label: "Open dashboard",
   },
+  newsletter_confirm: {
+    key: "newsletter_confirm",
+    name: "Newsletter: confirm subscription",
+    category: "newsletter",
+    subject: "Please confirm your subscription to {{company_name}}",
+    html_body:
+      `<p>Hi {{user_name}},</p>` +
+      `<p>Thanks for signing up for updates from {{company_name}}: {{subject}}. Please confirm that this is your email address and that you want to receive them.</p>` +
+      `<p>If you did not sign up, ignore this email and you will not hear from us.</p>`,
+    text_body:
+      "Hi {{user_name}},\n\nThanks for signing up for updates from {{company_name}}: {{subject}}. Please confirm your subscription:\n{{action_url}}\n\nIf you did not sign up, ignore this email and you will not hear from us.",
+    action_label: "Confirm subscription",
+  },
+  newsletter: {
+    key: "newsletter",
+    name: "Newsletter / alert",
+    category: "newsletter",
+    subject: "{{subject}}",
+    html_body: `<p>Hi {{user_name}},</p><p>{{message_body}}</p>`,
+    text_body: "Hi {{user_name}},\n\n{{message_body}}\n\n{{action_url}}\n\nUnsubscribe: {{unsubscribe_url}}",
+    action_label: "",
+  },
   call_invitation: {
     key: "call_invitation",
     name: "Call invitation (book a time)",
@@ -405,12 +429,14 @@ export const TEMPLATE_PLACEHOLDERS = [
   "booking_time",
   "booking_location",
   "reference_suffix",
+  "unsubscribe_url",
 ];
 
 /** Shown under one-time links. /api/auth/confirm enforces these limits (see authLinks.js). */
 export const LINK_EXPIRY_NOTES = {
   password_reset: "For your security this link works once and expires 60 minutes after it was sent. If it has expired, request a new one from the sign-in page.",
   staff_invitation: "For your security this link works once and expires within 24 hours. If it has expired, ask your administrator to send a new invitation.",
+  newsletter_confirm: "This confirmation link expires after 7 days. If it has expired, simply sign up again on our website.",
 };
 
 function emailEyebrow(template, vars) {
@@ -452,8 +478,9 @@ export function renderEmailTemplate(template, variables = {}, { brand, signature
     bodyHtml: rawBodyHtml,
     companyName: vars.company_name,
     supportEmail: vars.support_email,
-    actionLabel: template.action_label,
+    actionLabel: vars.action_label || template.action_label,
     actionUrl: vars.action_url,
+    unsubscribeUrl: vars.unsubscribe_url,
     footerNote: template.category === "system" ? "Manage preferences in Account Settings" : undefined,
     brand,
     signature,

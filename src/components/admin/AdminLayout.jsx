@@ -45,6 +45,7 @@ const NAV_GROUPS = [
     items: [
       { href: "/admin/messages", label: "Contact enquiries", perms: ["contacts.view", "messages.view"] },
       { href: "/admin/bookings", label: "Call bookings", perms: ["contacts.view"] },
+      { href: "/admin/newsletter", label: "Newsletter & alerts", perms: ["newsletter.view"] },
       { href: "/admin/roles", label: "Job listings", perms: ["jobs.view"] },
       { href: "/admin/applications", label: "Job applications", perms: ["applications.view"] },
     ],

@@ -11,7 +11,7 @@ import { pageProps } from "@/lib/content";
  * Every statement must match what the site actually does: update this page when the data flows,
  * providers or retention rules change. Have it reviewed by a Ghanaian legal adviser.
  */
-const UPDATED = "2026-12-26";
+const UPDATED = "2026-12-27";
 
 export default function PrivacyPage() {
   const { site } = useSiteData();
@@ -25,6 +25,7 @@ export default function PrivacyPage() {
       <li>We collect what you send us (enquiries, job applications) and limited technical data needed to run and protect the site.</li>
       <li>We use it to reply to you, assess applications, keep the site secure and, only if you agree, understand how the site is used.</li>
       <li>We never sell your personal data, and we do not use it for advertising.</li>
+      <li>If you subscribe to our newsletter, we email you only about the topics you chose, and every email has a one-click unsubscribe link.</li>
       <li>Job applications and CVs are deleted automatically after {site.retentionDays} days unless you join us.</li>
       <li>You can ask to see, correct or delete your data at any time by emailing {privacyEmail}.</li>
     </ul>
@@ -73,6 +74,7 @@ export default function PrivacyPage() {
             <li><strong>Contact form:</strong> your name, email address, the subject and your message.</li>
             <li><strong>Job applications:</strong> your name, email address, the role you are applying for, your covering note and, if you attach one, your CV (PDF, DOC or DOCX). Please do not include sensitive personal data (such as health, religious beliefs or national ID numbers) in your CV or note; we do not need it.</li>
             <li><strong>Call bookings:</strong> when you book a call, Cal.com collects your name, email address, the time you choose, your time zone and any notes you add, and passes the booking details to us.</li>
+            <li id="newsletter"><strong>Newsletter and alerts:</strong> your email address, optional first name, the topics you chose (job openings, company news, insights), when and where on the site you signed up, when you confirmed, the wording you agreed to, and a one-way hash of your IP address as a record of consent. We add you only after you click the confirmation link we email you (double opt-in). We use this to send the emails you asked for, at most a few a month, and we never sell or share the list. Every email has a one-click unsubscribe link; after you unsubscribe we keep your address only as &ldquo;unsubscribed&rdquo; so you are not emailed again, or delete it on request. Our legal basis is your consent, which you can withdraw at any time.</li>
             <li><strong>Email and WhatsApp:</strong> anything you choose to send us directly, including your contact details.</li>
           </ul>
           <h3>Information collected automatically</h3>

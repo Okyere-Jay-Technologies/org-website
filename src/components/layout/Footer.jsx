@@ -5,6 +5,7 @@ import SocialLinks from "@/components/ui/SocialLinks";
 import { getFooterNav, serviceHref } from "@/data/navigation";
 import { addressLines } from "@/data/site";
 import { useSiteData } from "./SiteData";
+import NewsletterForm from "@/components/ui/NewsletterForm";
 
 function LinkList({ id, title, links, className = "" }) {
   return (
@@ -38,6 +39,14 @@ export default function Footer() {
           <div className="ojt-footer__brand">
             <Logo variant="full" height={88} />
             <p className="ojt-footer__blurb">{site.message}</p>
+            {site.regions?.length > 0 && (
+              <p className="ojt-footer__regions">
+                Headquartered in Accra, serving clients across {site.regions
+                  .map((r) => (r.name === "United States" ? "the United States" : r.name))
+                  .join(", ")
+                  .replace(/, ([^,]*)$/, " and $1")}.
+              </p>
+            )}
             <SocialLinks socials={site.socials} name={site.name} />
           </div>
 
@@ -74,6 +83,14 @@ export default function Footer() {
               )}
             </ul>
           </div>
+        </div>
+
+        <div className="ojt-footer__newsletter">
+          <div>
+            <h2 className="ojt-footer__title">Newsletter</h2>
+            <p>Job openings, company news and insights. About one email a month.</p>
+          </div>
+          <NewsletterForm compact source="footer" />
         </div>
 
         <div className="ojt-footer__bottom">
