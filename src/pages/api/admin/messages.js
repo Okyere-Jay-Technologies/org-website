@@ -6,12 +6,20 @@
  * POST {id, body, subject?}  emails a reply to the client in the company template, signed by the
  *                  sender, with the enquiry's reference in the subject. Replies to that email go
  *                  to the team inbox. The reply is stored and the enquiry marked "replied".
+ * POST {compose: true, name, email, subject, body}  starts a new conversation: emails the client
+ *                  in the company template with a new reference and stores it as an enquiry.
  * PUT {id, status} change status. DELETE {id} delete (replies go with it).
  */
 import { requireApiPermission } from "@/lib/supabase/auth";
 import { contactMessages as repo, logAudit } from "@/lib/supabase/cms";
 import { sendTemplatedEmail } from "@/lib/email/service";
 import { getSupabaseAdminClient } from "@/lib/supabase/server";
+import { isCrossSiteWrite } from "@/lib/requestOrigin";
+import { rateLimit } from "@/lib/rateLimit";
+import { generateReference } from "@/lib/security";
+import { STAFF_STARTED_NOTE, cleanCompose, isStaffStarted } from "@/lib/enquiries";
+
+const composeLimiter = rateLimit({ name: "compose-email", window: 60 * 60_000, max: 40 });
 
 export const MESSAGE_STATUSES = ["new", "reviewed", "replied", "archived"];
 const UUID_RE = /^[0-9a-f-]{36}$/i;
@@ -51,8 +59,10 @@ export default async function handler(req, res) {
       return res.json({ message, replies: replies ?? [] });
     }
     case "POST": {
+      if (isCrossSiteWrite(req)) return res.status(403).json({ error: "Cross-site request refused." });
       const session = await requireApiPermission(req, res, ["contacts.reply", "contacts.edit"]);
       if (!session) return;
+      if (req.body?.compose === true) return compose(req, res, db, session);
       const { id } = req.body ?? {};
       if (typeof id !== "string" || !UUID_RE.test(id)) return res.status(400).json({ error: "id required" });
       const { data: message } = await db.from("contact_messages").select("*").eq("id", id).maybeSingle();
@@ -65,7 +75,8 @@ export default async function handler(req, res) {
       const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.okyerejayconsult.tech").replace(/\/+$/, "");
       const teamInbox = process.env.CONTACT_TO || "hello@okyerejayconsult.tech";
       const mail = await sendTemplatedEmail({
-        templateKey: "contact_reply",
+        // Conversations we started have no client message to quote.
+        templateKey: isStaffStarted(message) ? "client_message" : "contact_reply",
         to: message.email,
         replyTo: teamInbox,
         reference: message.reference,
@@ -134,4 +145,46 @@ export default async function handler(req, res) {
       res.setHeader("Allow", "GET,POST,PUT,DELETE");
       return res.status(405).json({ error: "Method not allowed" });
   }
+}
+
+/** Starts a conversation with a client: new reference, company-template email, stored as an enquiry. */
+async function compose(req, res, db, session) {
+  if (!(await composeLimiter.consume(req, null, session.user.id))) return res.status(429).json({ error: "Too many new emails in the last hour. Please try again later." });
+  const input = cleanCompose(req.body ?? {});
+  if (input.error) return res.status(400).json({ error: input.error });
+  const reference = generateReference("MSG");
+  const { data: message, error } = await db
+    .from("contact_messages")
+    .insert({ name: input.name, email: input.email, subject: input.subject, message: STAFF_STARTED_NOTE, status: "replied", reference, reviewed_by: session.user.id })
+    .select("*")
+    .single();
+  if (error) return res.status(500).json({ error: `Could not start the conversation: ${error.message}` });
+
+  const senderName = session.profile?.full_name || session.user.email;
+  const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.okyerejayconsult.tech").replace(/\/+$/, "");
+  const teamInbox = process.env.CONTACT_TO || "hello@okyerejayconsult.tech";
+  const mail = await sendTemplatedEmail({
+    templateKey: "client_message",
+    to: input.email,
+    replyTo: teamInbox,
+    reference,
+    signature: { name: senderName, title: session.profile?.job_title || "", email: teamInbox },
+    metadata: { message_id: message.id, kind: "client_message" },
+    variables: { user_name: input.name.split(" ")[0] || input.name, user_email: input.email, subject: input.subject, message_reference: reference, message_body: input.body, action_url: `${siteUrl}/book` },
+  });
+  const status = mail?.status ?? "failed";
+  await db.from("contact_replies").insert({
+    message_id: message.id,
+    sender_id: session.user.id,
+    sender_name: senderName.slice(0, 120),
+    sender_email: session.user.email,
+    recipient: input.email,
+    subject: (mail?.subject || input.subject).slice(0, 200),
+    body: input.body,
+    email_status: status.slice(0, 20),
+    email_log_id: mail?.logId ?? null,
+  });
+  await logAudit({ user: session.user, role: session.role, action: "compose", table: "contact_messages", recordId: message.id, summary: `${reference} email ${status}` });
+  if (!mail?.ok && status !== "retrying") return res.status(502).json({ error: `The email was not sent (${mail?.error || status}). The conversation is saved.`, id: message.id });
+  return res.status(201).json({ ok: true, id: message.id, reference, emailStatus: status });
 }

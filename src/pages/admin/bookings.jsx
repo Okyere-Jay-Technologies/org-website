@@ -2,6 +2,8 @@
  * Admin > Call bookings: calls booked through Cal.com (filled by /api/webhooks/cal), plus
  * "Book a call with a client": email the client a pre-filled booking link, or open Cal.com to book
  * the time for them. Opened with ?book=1&name=&email=&ref=&message= from an enquiry.
+ * Each call has Manage: change the time or cancel (through the Cal.com API, which emails the guest),
+ * join the video call, email the guest or book a follow-up.
  */
 import AdminLayout from "@/components/admin/AdminLayout";
 import AdminModal from "@/components/admin/AdminModal";
@@ -161,6 +163,145 @@ const when = (iso) =>
     ? new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "Africa/Accra" }).format(new Date(iso))
     : "—";
 
+const isLink = (value) => /^https:\/\/[^\s]+$/.test(String(value ?? ""));
+const VIDEO_APPS = { "google:meet": "Google Meet", "daily": "Cal Video", "zoom": "Zoom", "office365_video": "Microsoft Teams", "msteams": "Microsoft Teams" };
+/** "integrations:google:meet" -> "Google Meet" */
+function placeLabel(location) {
+  const value = String(location ?? "");
+  if (!value) return "Video call";
+  const app = value.match(/^integrations:(.+)$/)?.[1];
+  return app ? VIDEO_APPS[app] ?? "Video call" : value;
+}
+
+/** Manage one call: change its time, cancel it (Cal.com emails the guest), join, email or book a follow-up. */
+function ManageCallDialog({ call, calApi, canChange, onClose, onChanged, onFollowUp }) {
+  const [mode, setMode] = useState(null); // "move" | "cancel" | null
+  const [slots, setSlots] = useState(null);
+  const [day, setDay] = useState("");
+  const [slot, setSlot] = useState("");
+  const [reason, setReason] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  const isUpcoming = call.status === "confirmed" && new Date(call.end_time ?? call.start_time).getTime() > Date.now();
+  const [meetingUrl, setMeetingUrl] = useState(isLink(call.location) ? call.location : "");
+  useEffect(() => {
+    if (meetingUrl || !isUpcoming || !calApi) return;
+    fetch(`/api/admin/bookings?meeting=${encodeURIComponent(call.id)}`, { signal: AbortSignal.timeout(15_000) })
+      .then((res) => (res.ok ? res.json() : {}))
+      .then((json) => isLink(json?.meetingUrl) && setMeetingUrl(json.meetingUrl))
+      .catch(() => null);
+  }, [call.id, calApi, isUpcoming, meetingUrl]);
+  const firstName = (call.attendee_name ?? "").split(" ")[0] || "there";
+
+  useEffect(() => {
+    if (mode !== "move" || slots) return;
+    fetch("/api/admin/bookings?slots=1", { signal: AbortSignal.timeout(20_000) })
+      .then(async (res) => {
+        const json = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(json.error || "Could not load free times.");
+        setSlots(json.slots ?? {});
+        setDay(Object.keys(json.slots ?? {})[0] ?? "");
+      })
+      .catch((e) => {
+        setSlots({});
+        setError(e.message || "Could not load free times.");
+      });
+  }, [mode, slots]);
+
+  async function submit(event) {
+    event.preventDefault();
+    setBusy(true);
+    setError("");
+    const res = await fetch("/api/admin/bookings", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id: call.id, action: mode === "move" ? "reschedule" : "cancel", start: mode === "move" ? slot : undefined, reason }),
+      signal: AbortSignal.timeout(45_000),
+    }).catch(() => null);
+    const json = res ? await res.json().catch(() => ({})) : {};
+    setBusy(false);
+    if (!res?.ok) return setError(json.error || "Cal.com did not respond. Please try again.");
+    setNotice(mode === "move" ? `Moved to ${json.when} (GMT). Cal.com has emailed ${call.attendee_email} the new time.` : `Cancelled. Cal.com has told ${call.attendee_email}.`);
+    setMode(null);
+    onChanged();
+  }
+
+  const composeHref = `/admin/messages?${new URLSearchParams({ compose: "1", name: call.attendee_name ?? "", email: call.attendee_email ?? "", subject: `Our call on ${when(call.start_time)}` })}`;
+
+  return (
+    <AdminModal size="lg" title={`Call with ${call.attendee_name ?? "guest"}`} subtitle={`${when(call.start_time)} (GMT) · ${call.title ?? "Call"}`} onClose={onClose}>
+      <div aria-live="polite">
+        {error && <p className="ojt-form-error" role="alert">{error}</p>}
+        {notice && <p className="ojt-cms-success" role="status">{notice}</p>}
+      </div>
+      <dl className="ojt-call-details">
+        <div><dt>Status</dt><dd><span className={`ojt-cms-status ojt-cms-status--${call.status}`}>{call.status}</span></dd></div>
+        <div><dt>Guest</dt><dd>{call.attendee_name ?? "—"}{call.attendee_email && <> · <a href={`mailto:${call.attendee_email}`}>{call.attendee_email}</a></>}</dd></div>
+        {call.attendee_timezone && <div><dt>Guest time zone</dt><dd>{call.attendee_timezone}</dd></div>}
+        <div><dt>Where</dt><dd>{meetingUrl ? <a href={meetingUrl} target="_blank" rel="noopener noreferrer">{placeLabel(call.location)} ↗</a> : `${placeLabel(call.location)} (link in the calendar invite)`}</dd></div>
+        {call.notes && <div><dt>Notes</dt><dd>{call.notes}</dd></div>}
+      </dl>
+
+      <div className="ojt-call-actions">
+        {meetingUrl && isUpcoming && <a className="ojt-cms-btn ojt-cms-btn--primary" href={meetingUrl} target="_blank" rel="noopener noreferrer">Join call ↗</a>}
+        {call.attendee_email && <a className="ojt-cms-btn ojt-cms-btn--secondary" href={composeHref}>Email {firstName}</a>}
+        {canChange && <button type="button" className="ojt-cms-btn ojt-cms-btn--secondary" onClick={() => onFollowUp(call)}>Book a follow-up</button>}
+        {canChange && isUpcoming && calApi && (
+          <>
+            <button type="button" className="ojt-cms-btn ojt-cms-btn--secondary" aria-pressed={mode === "move"} onClick={() => setMode(mode === "move" ? null : "move")}>Change time</button>
+            <button type="button" className="ojt-cms-btn ojt-cms-btn--danger" aria-pressed={mode === "cancel"} onClick={() => setMode(mode === "cancel" ? null : "cancel")}>Cancel call</button>
+          </>
+        )}
+      </div>
+      {canChange && isUpcoming && !calApi && <p className="ojt-cms-help">Changing or cancelling from here needs the Cal.com API key. You can still do it in Cal.com.</p>}
+
+      {mode && (
+        <form className="ojt-cms-fieldset ojt-call-form" onSubmit={submit}>
+          {mode === "move" ? (
+            <>
+              <h3 className="ojt-cms-h3">Move to a new time</h3>
+              {slots === null ? (
+                <p className="ojt-cms-muted">Loading free times…</p>
+              ) : Object.keys(slots).length === 0 ? (
+                <p className="ojt-cms-muted">No free times in the next two weeks.</p>
+              ) : (
+                <div className="ojt-cms-grid-2">
+                  <div className="ojt-field">
+                    <label htmlFor="move-day" className="ojt-field__label">Day</label>
+                    <select id="move-day" className="ojt-cms-select" value={day} onChange={(e) => { setDay(e.target.value); setSlot(""); }}>
+                      {Object.keys(slots).map((d) => <option key={d} value={d}>{dayLabel(d)}</option>)}
+                    </select>
+                  </div>
+                  <div className="ojt-field">
+                    <label htmlFor="move-time" className="ojt-field__label">Time (GMT)</label>
+                    <select id="move-time" className="ojt-cms-select" value={slot} onChange={(e) => setSlot(e.target.value)} required>
+                      <option value="">Choose a time</option>
+                      {(slots[day] ?? []).map((iso) => <option key={iso} value={iso}>{timeLabel(iso)}</option>)}
+                    </select>
+                  </div>
+                </div>
+              )}
+            </>
+          ) : (
+            <h3 className="ojt-cms-h3">Cancel this call?</h3>
+          )}
+          <div className="ojt-field">
+            <label htmlFor="change-reason" className="ojt-field__label">{mode === "move" ? "Reason (optional, shown to the guest)" : "Reason (shown to the guest)"}</label>
+            <input id="change-reason" autoComplete="off" maxLength={300} value={reason} onChange={(e) => setReason(e.target.value)} placeholder={mode === "move" ? "Something came up on our side" : "We need to reschedule; we'll be in touch"} />
+          </div>
+          <div className="ojt-cms-modal__actions">
+            <button type="button" className="ojt-cms-btn ojt-cms-btn--secondary" onClick={() => setMode(null)}>Back</button>
+            <button type="submit" className={`ojt-cms-btn ${mode === "cancel" ? "ojt-cms-btn--danger" : "ojt-cms-btn--primary"}`} disabled={busy || (mode === "move" && !slot)}>
+              {busy ? "Working…" : mode === "move" ? "Move call" : "Cancel call"}
+            </button>
+          </div>
+        </form>
+      )}
+    </AdminModal>
+  );
+}
+
 export default function AdminBookings({ role, permissions = [], calLink = "", calApi = false }) {
   const router = useRouter();
   const canInvite = hasAnyPermission(permissions, ["contacts.reply", "contacts.edit"]);
@@ -168,6 +309,7 @@ export default function AdminBookings({ role, permissions = [], calLink = "", ca
   const [rows, setRows] = useState(null);
   const [error, setError] = useState("");
   const [show, setShow] = useState("upcoming");
+  const [managing, setManaging] = useState(null);
 
   // Opened from an enquiry: /admin/bookings?book=1&name=&email=&ref=&message=
   useEffect(() => {
@@ -182,7 +324,10 @@ export default function AdminBookings({ role, permissions = [], calLink = "", ca
     fetch("/api/admin/bookings")
       .then(async (res) => {
         const data = await res.json().catch(() => null);
-        if (res.ok && Array.isArray(data)) setRows(data);
+        if (res.ok && Array.isArray(data)) {
+          setRows(data);
+          setManaging((m) => (m ? data.find((r) => r.id === m.id) ?? m : m));
+        }
         else {
           setError(data?.error || "Could not load bookings.");
           setRows([]);
@@ -243,6 +388,7 @@ export default function AdminBookings({ role, permissions = [], calLink = "", ca
                   <th>Event</th>
                   <th>Status</th>
                   <th>Notes</th>
+                  <th><span className="ojt-visually-hidden">Actions</span></th>
                 </tr>
               </thead>
               <tbody>
@@ -263,6 +409,14 @@ export default function AdminBookings({ role, permissions = [], calLink = "", ca
                       <span className={`ojt-cms-status ojt-cms-status--${b.status}`}>{b.status}</span>
                     </td>
                     <td>{b.notes ?? ""}</td>
+                    <td>
+                      <div className="ojt-cms-row-actions">
+                        {isLink(b.location) && b.status === "confirmed" && new Date(b.end_time ?? b.start_time).getTime() > now && (
+                          <a className="ojt-cms-btn ojt-cms-btn--primary" href={b.location} target="_blank" rel="noopener noreferrer" aria-label={`Join call with ${b.attendee_name ?? "guest"}`}>Join</a>
+                        )}
+                        <button type="button" className="ojt-cms-btn ojt-cms-btn--secondary" aria-label={`Manage call with ${b.attendee_name ?? "guest"}`} onClick={() => setManaging(b)}>Manage</button>
+                      </div>
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -270,6 +424,24 @@ export default function AdminBookings({ role, permissions = [], calLink = "", ca
           </div>
         )}
       </div>
+      {managing && (
+        <ManageCallDialog
+          key={managing.id}
+          call={managing}
+          calApi={calApi}
+          canChange={canInvite}
+          onClose={() => setManaging(null)}
+          // Status changes at once; the moved booking arrives through the webhook a few seconds later.
+          onChanged={() => {
+            setReload((n) => n + 1);
+            setTimeout(() => setReload((n) => n + 1), 6000);
+          }}
+          onFollowUp={(c) => {
+            setManaging(null);
+            setBooking({ name: c.attendee_name ?? "", email: c.attendee_email ?? "" });
+          }}
+        />
+      )}
       {booking && (
         <BookCallDialog
           calLink={calLink}

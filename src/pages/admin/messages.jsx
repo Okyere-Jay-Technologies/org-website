@@ -4,10 +4,12 @@
  * in the subject; the client's answers come back to the team inbox.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useRouter } from "next/router";
 import AdminLayout from "@/components/admin/AdminLayout";
 import AdminModal from "@/components/admin/AdminModal";
 import { hasAnyPermission } from "@/lib/rbac";
 import { requireAdminPage } from "@/lib/supabase/auth";
+import { isStaffStarted } from "@/lib/enquiries";
 
 const STATUSES = ["new", "reviewed", "replied", "archived"];
 const FILTERS = ["all", ...STATUSES];
@@ -127,10 +129,14 @@ function Conversation({ id, canReply, canEdit, canDelete, focusReply, onChanged,
           </div>
 
           <ol className="ojt-thread__list">
-            <li className="ojt-thread__item ojt-thread__item--in">
-              <div className="ojt-thread__meta"><strong>{m.name}</strong> wrote · {when(m.created_at)}</div>
-              <p>{m.message}</p>
-            </li>
+            {isStaffStarted(m) ? (
+              <li className="ojt-thread__note">Conversation started by our team · {when(m.created_at)}</li>
+            ) : (
+              <li className="ojt-thread__item ojt-thread__item--in">
+                <div className="ojt-thread__meta"><strong>{m.name}</strong> wrote · {when(m.created_at)}</div>
+                <p>{m.message}</p>
+              </li>
+            )}
             {data.replies.map((r) => (
               <li key={r.id} className="ojt-thread__item ojt-thread__item--out">
                 <div className="ojt-thread__meta">
@@ -171,12 +177,81 @@ function Conversation({ id, canReply, canEdit, canDelete, focusReply, onChanged,
   );
 }
 
+/** "New email": write to any client; the conversation is kept here with its own reference. */
+function ComposeEmail({ initial = {}, onSent, onClose }) {
+  const [form, setForm] = useState({ name: initial.name ?? "", email: initial.email ?? "", subject: initial.subject ?? "", body: "" });
+  const [error, setError] = useState("");
+  const [sending, setSending] = useState(false);
+  const set = (key) => (event) => setForm((prev) => ({ ...prev, [key]: event.target.value }));
+
+  async function submit(event) {
+    event.preventDefault();
+    setSending(true);
+    setError("");
+    const res = await fetch("/api/admin/messages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ compose: true, ...form }),
+      signal: AbortSignal.timeout(30_000),
+    }).catch(() => null);
+    const json = await res?.json().catch(() => ({}));
+    setSending(false);
+    if (!res?.ok) {
+      if (json?.id) return onSent(json.id, json.error);
+      return setError(json?.error || "Could not send the email. Check your connection and try again.");
+    }
+    onSent(json.id, "");
+  }
+
+  return (
+    <AdminModal size="lg" title="New email" subtitle="Write to a client or prospect. They get a reference, and their reply comes back to the team inbox." onClose={onClose}>
+      <form className="ojt-thread__reply" onSubmit={submit}>
+        {error && <p className="ojt-form-error" role="alert">{error}</p>}
+        <div className="ojt-cms-grid-2">
+          <div className="ojt-field">
+            <label htmlFor="compose-name" className="ojt-field__label">Name</label>
+            <input id="compose-name" name="name" autoComplete="off" required maxLength={120} value={form.name} onChange={set("name")} placeholder="Ama Mensah" />
+          </div>
+          <div className="ojt-field">
+            <label htmlFor="compose-email" className="ojt-field__label">Email</label>
+            <input id="compose-email" name="email" type="email" autoComplete="off" spellCheck={false} required maxLength={254} value={form.email} onChange={set("email")} placeholder="ama@company.com" />
+          </div>
+        </div>
+        <div className="ojt-field">
+          <label htmlFor="compose-subject" className="ojt-field__label">Subject</label>
+          <input id="compose-subject" name="subject" autoComplete="off" required maxLength={160} value={form.subject} onChange={set("subject")} placeholder="Following up on our conversation" />
+          <p className="ojt-cms-help">A reference such as MSG-20261227-A1B2C3 is added so replies stay in one thread.</p>
+        </div>
+        <div className="ojt-field">
+          <label htmlFor="compose-body" className="ojt-field__label">Message</label>
+          <textarea id="compose-body" name="body" rows={8} required maxLength={10000} value={form.body} onChange={set("body")} placeholder="Hi Ama, …" />
+          <p className="ojt-cms-help">Sent in our company template, signed with your name, with a &ldquo;Book a call&rdquo; button.</p>
+        </div>
+        <div className="ojt-cms-modal__actions">
+          <button type="button" className="ojt-cms-btn ojt-cms-btn--secondary" onClick={onClose}>Cancel</button>
+          <button type="submit" className="ojt-cms-btn ojt-cms-btn--primary" disabled={sending}>{sending ? "Sending…" : "Send email"}</button>
+        </div>
+      </form>
+    </AdminModal>
+  );
+}
+
 export default function AdminMessages({ role, permissions }) {
   const [items, setItems] = useState(null);
   const [error, setError] = useState("");
   const [filter, setFilter] = useState("all");
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(null); // { id, focusReply }
+  const [composing, setComposing] = useState(null); // initial values, or null when closed
+  const router = useRouter();
+  // Opened from elsewhere (e.g. a call booking): /admin/messages?compose=1&name=&email=&subject=
+  useEffect(() => {
+    if (!router.isReady || router.query.compose !== "1") return;
+    const q = (k) => (typeof router.query[k] === "string" ? router.query[k].slice(0, 200) : "");
+    setComposing({ name: q("name"), email: q("email"), subject: q("subject") });
+    router.replace("/admin/messages", undefined, { shallow: true });
+  }, [router]);
+  const [notice, setNotice] = useState("");
   const canReply = hasAnyPermission(permissions, ["contacts.reply", "contacts.edit"]);
 
   const load = useCallback(async () => {
@@ -202,9 +277,15 @@ export default function AdminMessages({ role, permissions }) {
       <div className="ojt-cms">
         <div className="ojt-cms__header">
           <h1 className="ojt-admin-h1">Contact enquiries</h1>
+          {canReply && (
+            <button type="button" className="ojt-cms-btn ojt-cms-btn--primary" onClick={() => setComposing({})}>
+              + New email
+            </button>
+          )}
         </div>
-        <p className="ojt-cms-intro">Messages from the contact form. Use Email to write to the client straight from here (sent in our company template with the same reference), or Open to read the conversation and change its status.</p>
+        <p className="ojt-cms-intro">Messages from the contact form, plus conversations you start with New email. Use Email to reply in our company template (same reference), or Open to read the conversation and change its status.</p>
         {error && <p className="ojt-form-error" role="alert">{error}</p>}
+        {notice && <p className="ojt-cms-success" role="status">{notice}</p>}
 
         <div className="ojt-cms-toolbar">
           <div className="ojt-cms-tabs" role="group" aria-label="Filter by status">
@@ -250,6 +331,18 @@ export default function AdminMessages({ role, permissions }) {
           </div>
         )}
       </div>
+      {composing && (
+        <ComposeEmail
+          initial={composing}
+          onClose={() => setComposing(null)}
+          onSent={(id, problem) => {
+            setComposing(null);
+            setNotice(problem || "Email sent. The conversation is in the list below.");
+            load();
+            if (problem) setOpen({ id, focusReply: false });
+          }}
+        />
+      )}
       {open && (
         <Conversation
           key={open.id}

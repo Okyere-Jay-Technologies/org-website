@@ -252,6 +252,19 @@ export const DEFAULT_EMAIL_TEMPLATES = {
       "Hi {{user_name}},\n\n{{message_body}}\n\nYour reference: {{message_reference}}. Reply to this email to continue the conversation.\n\n> Your message:\n> {{original_message}}\n\nBook a call: {{action_url}}",
     action_label: "Book a call with us",
   },
+  client_message: {
+    key: "client_message",
+    name: "New email to a client (started by staff)",
+    category: "contact",
+    subject: "{{subject}} [{{message_reference}}]",
+    html_body:
+      `<p>Hi {{user_name}},</p>` +
+      `<p>{{message_body}}</p>` +
+      `<p style="margin-top:24px;font-size:13px;color:#4a5860;">Your reference: <strong>{{message_reference}}</strong>. Reply to this email to continue the conversation; please keep the reference in the subject.</p>`,
+    text_body:
+      "Hi {{user_name}},\n\n{{message_body}}\n\nYour reference: {{message_reference}}. Reply to this email to continue the conversation.\n\nBook a call: {{action_url}}",
+    action_label: "Book a call with us",
+  },
   contact_admin_alert: {
     key: "contact_admin_alert",
     name: "New contact enquiry (admin alert)",

@@ -6,7 +6,12 @@
  *      itself arrives through the Cal.com webhook like any other.
  *      With { start } (and CAL_API_KEY set) it books that free slot directly through the Cal.com API
  *      instead; Cal.com then sends the client the calendar invite.
+ * GET  /api/admin/bookings?meeting=<id> (contacts.view): the call's video link, read from Cal.com.
  * GET  /api/admin/bookings?slots=1 (contacts.reply or contacts.edit): free slots for the next 14 days.
+ * PATCH {id, action: "reschedule", start, reason?} | {id, action: "cancel", reason?} (contacts.reply or
+ *      contacts.edit, needs CAL_API_KEY): changes the call in Cal.com, which emails the guest. The row
+ *      is looked up by our id (the Cal.com uid never comes from the browser); its status is updated at
+ *      once and the webhook then records the moved booking.
  */
 import { requireApiPermission } from "@/lib/supabase/auth";
 import { bookings, logAudit } from "@/lib/supabase/cms";
@@ -16,11 +21,49 @@ import { getSite } from "@/lib/content";
 import { guardPost } from "@/lib/apiGuard";
 import { isCrossSiteWrite } from "@/lib/requestOrigin";
 import { rateLimit } from "@/lib/rateLimit";
-import { calBookingUrl, cleanCallInvite } from "@/lib/calBooking";
-import { calApiEnabled, createCalBooking, getFreeSlots } from "@/lib/calApi";
+import { calBookingUrl, cleanBookingChange, cleanCallInvite } from "@/lib/calBooking";
+import { calApiEnabled, cancelCalBooking, createCalBooking, getCalMeetingUrl, getFreeSlots, rescheduleCalBooking } from "@/lib/calApi";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const inviteLimiter = rateLimit({ name: "call-invite", window: 60 * 60_000, max: 30 });
+const changeLimiter = rateLimit({ name: "call-change", window: 60 * 60_000, max: 30 });
+const accraTime = (at) => new Intl.DateTimeFormat("en-GB", { dateStyle: "full", timeStyle: "short", timeZone: "Africa/Accra" }).format(new Date(at));
+
+async function changeBooking(req, res) {
+  if (parseInt(req.headers["content-length"] ?? "0", 10) > 4 * 1024) return res.status(413).json({ error: "Request too large." });
+  if (isCrossSiteWrite(req)) return res.status(403).json({ error: "Cross-site request refused." });
+  const session = await requireApiPermission(req, res, ["contacts.reply", "contacts.edit"]);
+  if (!session) return;
+  if (!calApiEnabled()) return res.status(400).json({ error: "Changing calls from here needs CAL_API_KEY." });
+  if (!(await changeLimiter.consume(req, null, session.user.id))) return res.status(429).json({ error: "Too many changes in the last hour. Please try again later." });
+  const id = req.body?.id;
+  if (typeof id !== "string" || !UUID_RE.test(id)) return res.status(400).json({ error: "id required" });
+  const change = cleanBookingChange(req.body ?? {});
+  if (change.error) return res.status(400).json({ error: change.error });
+
+  const db = getSupabaseAdminClient();
+  const { data: row } = await db.from("bookings").select("id, cal_uid, status, start_time, attendee_email").eq("id", id).maybeSingle();
+  if (!row) return res.status(404).json({ error: "Booking not found." });
+  if (row.status !== "confirmed") return res.status(409).json({ error: `This call is already ${row.status}.` });
+  if (new Date(row.start_time).getTime() < Date.now() - 60 * 60_000) return res.status(409).json({ error: "This call is in the past." });
+
+  const result = change.action === "cancel" ? await cancelCalBooking(row.cal_uid, change) : await rescheduleCalBooking(row.cal_uid, change);
+  if (result.error) {
+    await logAudit({ user: session.user, role: session.role, action: `call_${change.action}_failed`, table: "bookings", recordId: row.id, summary: result.error.slice(0, 200) });
+    return res.status(502).json({ error: `Cal.com could not ${change.action} the call: ${result.error}` });
+  }
+  const status = change.action === "cancel" ? "cancelled" : "rescheduled";
+  await db.from("bookings").update({ status, updated_at: new Date().toISOString() }).eq("id", row.id);
+  await logAudit({
+    user: session.user,
+    role: session.role,
+    action: `call_${change.action}`,
+    table: "bookings",
+    recordId: row.id,
+    summary: change.action === "cancel" ? `cancelled${change.reason ? `: ${change.reason}` : ""}`.slice(0, 200) : `moved to ${change.start} (${result.booking?.uid ?? ""})`,
+  });
+  return res.json({ ok: true, status, when: change.start ? accraTime(change.start) : null, uid: result.booking?.uid ?? null });
+}
 
 export default async function handler(req, res) {
   if (req.method === "GET" && req.query.slots) {
@@ -33,6 +76,15 @@ export default async function handler(req, res) {
     res.setHeader("Cache-Control", "no-store");
     return res.json({ slots });
   }
+  if (req.method === "GET" && typeof req.query.meeting === "string") {
+    const session = await requireApiPermission(req, res, "contacts.view");
+    if (!session) return;
+    if (!UUID_RE.test(req.query.meeting) || !calApiEnabled()) return res.json({ meetingUrl: null });
+    const { data: row } = await getSupabaseAdminClient().from("bookings").select("cal_uid").eq("id", req.query.meeting).maybeSingle();
+    const { meetingUrl = null } = row ? await getCalMeetingUrl(row.cal_uid) : {};
+    res.setHeader("Cache-Control", "no-store");
+    return res.json({ meetingUrl });
+  }
   if (req.method === "GET") {
     const session = await requireApiPermission(req, res, "contacts.view");
     if (!session) return;
@@ -40,8 +92,9 @@ export default async function handler(req, res) {
     if (error) return res.status(500).json({ error: error.message });
     return res.json(data ?? []);
   }
+  if (req.method === "PATCH") return changeBooking(req, res);
   if (req.method !== "POST") {
-    res.setHeader("Allow", "GET,POST");
+    res.setHeader("Allow", "GET,POST,PATCH");
     return res.status(405).json({ error: "Method not allowed" });
   }
   if (!guardPost(req, res, { maxBytes: 8 * 1024 })) return;

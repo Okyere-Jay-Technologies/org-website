@@ -74,7 +74,7 @@ test("auth links carry a signed expiry that the confirm route enforces", async (
 test("replies keep the reference, are bounded and permission-checked", () => {
   const src = read("src/pages/api/admin/messages.js");
   assert.ok(src.includes('requireApiPermission(req, res, ["contacts.reply", "contacts.edit"])'));
-  assert.ok(src.includes('templateKey: "contact_reply"') && src.includes("replyTo: teamInbox"));
+  assert.ok(src.includes('"client_message" : "contact_reply"') && src.includes("replyTo: teamInbox"));
   assert.ok(src.includes("text.length > 10000"));
   assert.ok(src.includes("!base.includes(message.reference)"), "reference is forced into the subject");
   const sql = read("supabase/migrations/20261230_contact_replies.sql");

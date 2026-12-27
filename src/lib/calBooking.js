@@ -28,3 +28,17 @@ export function cleanCallInvite(input = {}) {
   if (reference && !/^[A-Z0-9-]{3,40}$/i.test(reference)) return { error: "Invalid reference." };
   return { name, email, note, reference };
 }
+
+const ISO_UTC_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d{3})?)?Z$/;
+
+/** Validates a change to a booking. Returns { action, start?, reason } or { error }. */
+export function cleanBookingChange(body = {}, now = Date.now()) {
+  const action = body.action;
+  if (action !== "reschedule" && action !== "cancel") return { error: "Unknown action." };
+  const reason = String(body.reason ?? "").replace(/[\r\n]+/g, " ").trim().slice(0, 300);
+  if (action === "cancel") return { action, reason };
+  const start = String(body.start ?? "");
+  const at = Date.parse(start);
+  if (!ISO_UTC_RE.test(start) || !Number.isFinite(at) || at < now || at > now + 90 * 86_400_000) return { error: "Choose a free time from the list." };
+  return { action, start: new Date(at).toISOString(), reason };
+}

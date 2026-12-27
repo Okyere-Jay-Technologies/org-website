@@ -69,3 +69,37 @@ export async function createCalBooking(calLink, { start, name, email, notes }) {
   if (error) return { error };
   return { booking: { uid: data?.uid, start: data?.start } };
 }
+
+const UID_RE = /^[A-Za-z0-9_-]{6,80}$/;
+
+/** Moves a booking to a new free `start` (ISO). Cal.com emails the guest and returns the new booking. */
+export async function rescheduleCalBooking(uid, { start, reason }) {
+  if (!UID_RE.test(String(uid ?? ""))) return { error: "This booking has no Cal.com id." };
+  const { data, error } = await calFetch(`/bookings/${encodeURIComponent(uid)}/reschedule`, {
+    version: "2024-08-13",
+    method: "POST",
+    body: { start, ...(reason ? { reschedulingReason: reason } : {}) },
+  });
+  if (error) return { error };
+  return { booking: { uid: data?.uid, start: data?.start } };
+}
+
+/** Cancels a booking; Cal.com emails the guest with the reason. */
+export async function cancelCalBooking(uid, { reason }) {
+  if (!UID_RE.test(String(uid ?? ""))) return { error: "This booking has no Cal.com id." };
+  const { error } = await calFetch(`/bookings/${encodeURIComponent(uid)}/cancel`, {
+    version: "2024-08-13",
+    method: "POST",
+    body: { cancellationReason: reason || "Cancelled by our team" },
+  });
+  return error ? { error } : { ok: true };
+}
+
+/** The video link of a booking (read-only). Returns { meetingUrl } or { error }. */
+export async function getCalMeetingUrl(uid) {
+  if (!UID_RE.test(String(uid ?? ""))) return { error: "This booking has no Cal.com id." };
+  const { data, error } = await calFetch(`/bookings/${encodeURIComponent(uid)}`, { version: "2024-08-13" });
+  if (error) return { error };
+  const url = [data?.meetingUrl, data?.location].find((v) => /^https:\/\/[^\s]+$/.test(String(v ?? "")));
+  return { meetingUrl: url ?? null };
+}
