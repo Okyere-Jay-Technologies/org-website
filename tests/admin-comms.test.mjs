@@ -4,6 +4,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { DEFAULT_EMAIL_TEMPLATES, EMAIL_SOCIAL_ICONS, LINK_EXPIRY_NOTES, renderEmailTemplate } from "../src/lib/email/templates.js";
 import { POST_CATEGORIES, posts } from "../src/data/posts.js";
 import { UPLOAD_FOLDERS } from "../src/lib/imageType.js";
+import { calBookingUrl, cleanCallInvite } from "../src/lib/calBooking.js";
 
 const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), "utf8");
 
@@ -112,4 +113,49 @@ test("admin motion respects reduced motion; panels space their contents", () => 
   assert.ok(css.includes("@media (prefers-reduced-motion: no-preference)"));
   assert.ok(css.includes("@keyframes ojt-admin-rise"));
   assert.match(css, /\.ojt-cms-panel \{\n  display: grid;\n  gap: 18px;/);
+});
+
+test("enquiries list has a direct Email action that opens the compose box", () => {
+  const page = read("src/pages/admin/messages.jsx");
+  assert.ok(page.includes("focusReply: true") && page.includes(">Email</button>"), "Email button on each row");
+  assert.ok(page.includes("ref={replyRef}") && page.includes("box.focus("), "focuses the message box");
+  assert.ok(page.includes("Write email"), "compose shortcut inside the conversation");
+});
+
+test("call booking links: client details filled in, only valid Cal.com links", () => {
+  const url = new URL(calBookingUrl("johnokyere/15m", { name: "Ama Mensah", email: "ama@example.org", notes: "Ref OJT-MSG-1" }));
+  assert.equal(url.origin + url.pathname, "https://cal.com/johnokyere/15m");
+  assert.equal(url.searchParams.get("name"), "Ama Mensah");
+  assert.equal(url.searchParams.get("email"), "ama@example.org");
+  assert.equal(url.searchParams.get("notes"), "Ref OJT-MSG-1");
+  assert.equal(calBookingUrl("https://evil.example/x"), "", "only a Cal.com username/event");
+  assert.equal(calBookingUrl("../x"), "");
+  assert.ok(cleanCallInvite({ name: "A", email: "a@b.co" }).error);
+  assert.ok(cleanCallInvite({ name: "Ama", email: "not-an-email" }).error);
+  assert.ok(cleanCallInvite({ name: "Ama", email: "a@b.co", reference: "<script>" }).error);
+  assert.deepEqual(cleanCallInvite({ name: " Ama ", email: "A@B.co", note: " hi ", reference: "OJT-MSG-1" }), { name: "Ama", email: "a@b.co", note: "hi", reference: "OJT-MSG-1" });
+});
+
+test("call invitation: staff-only, cross-site refused, rate limited, company template", () => {
+  const api = read("src/pages/api/admin/bookings.js");
+  assert.ok(api.includes('requireApiPermission(req, res, ["contacts.reply", "contacts.edit"])'));
+  assert.ok(api.includes("isCrossSiteWrite(req)") && api.includes("inviteLimiter.consume"));
+  assert.ok(api.includes('templateKey: "call_invitation"') && api.includes("signature:"));
+  const out = renderEmailTemplate(DEFAULT_EMAIL_TEMPLATES.call_invitation, { user_name: "Ama", reference_suffix: " [OJT-MSG-1]", message_reference: "OJT-MSG-1", message_body: "See you soon", action_url: "https://cal.com/johnokyere/15m?name=Ama" });
+  assert.equal(out.subject, "Book a call with OKYERE JAY TECHNOLOGIES [OJT-MSG-1]");
+  assert.ok(out.html.includes("Choose a time") && out.html.includes("https://cal.com/johnokyere/15m?name=Ama"));
+  const page = read("src/pages/admin/bookings.jsx");
+  assert.ok(page.includes("Book a call with a client") && page.includes("Email booking link") && page.includes("Book it myself on Cal.com"));
+  assert.ok(read("src/pages/admin/messages.jsx").includes("/admin/bookings?"), "Book a call from an enquiry");
+});
+
+test("direct booking: Cal.com key stays on the server; slot validated; staff-only", () => {
+  const lib = read("src/lib/calApi.js");
+  assert.ok(lib.includes("process.env.CAL_API_KEY") && lib.includes("AbortSignal.timeout"));
+  for (const f of ["src/pages/admin/bookings.jsx", "src/pages/admin/messages.jsx", "src/lib/calBooking.js"]) {
+    assert.ok(!read(f).includes("CAL_API_KEY") && !/from "@\/lib\/calApi"/.test(read(f)), `${f} must not touch the API key`);
+  }
+  const api = read("src/pages/api/admin/bookings.js");
+  assert.ok(api.includes("createCalBooking") && api.includes("at < Date.now()"), "past or malformed times refused");
+  assert.ok(/req\.query\.slots[\s\S]{0,120}requireApiPermission\(req, res, \["contacts\.reply", "contacts\.edit"\]\)/.test(api), "slots are staff-only");
 });

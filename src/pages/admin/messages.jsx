@@ -3,7 +3,7 @@
  * Replies go out in the company email template, signed by the sender, with the enquiry's reference
  * in the subject; the client's answers come back to the team inbox.
  */
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import AdminLayout from "@/components/admin/AdminLayout";
 import AdminModal from "@/components/admin/AdminModal";
 import { hasAnyPermission } from "@/lib/rbac";
@@ -13,13 +13,26 @@ const STATUSES = ["new", "reviewed", "replied", "archived"];
 const FILTERS = ["all", ...STATUSES];
 const when = (iso) => (iso ? new Date(iso).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" }) : "");
 
-function Conversation({ id, canReply, canEdit, canDelete, onChanged, onClose }) {
+function Conversation({ id, canReply, canEdit, canDelete, focusReply, onChanged, onClose }) {
   const [data, setData] = useState(null);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [subject, setSubject] = useState("");
   const [body, setBody] = useState("");
   const [sending, setSending] = useState(false);
+  const replyRef = useRef(null);
+  const loaded = Boolean(data);
+
+  /** Brings the email form into view and puts the cursor in the message box. */
+  const goToReply = useCallback(() => {
+    const box = replyRef.current;
+    if (!box) return;
+    box.closest("form")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    box.focus({ preventScroll: true });
+  }, []);
+  useEffect(() => {
+    if (loaded && focusReply) goToReply();
+  }, [loaded, focusReply, goToReply]);
 
   const load = useCallback(async () => {
     const res = await fetch(`/api/admin/messages?id=${encodeURIComponent(id)}`);
@@ -100,6 +113,15 @@ function Conversation({ id, canReply, canEdit, canDelete, onChanged, onClose }) 
                 </select>
               </label>
             )}
+            {canReply && <button type="button" className="ojt-cms-btn ojt-cms-btn--primary" onClick={goToReply}>Write email</button>}
+            {canReply && (
+              <a
+                className="ojt-cms-btn ojt-cms-btn--secondary"
+                href={`/admin/bookings?${new URLSearchParams({ book: "1", name: m.name ?? "", email: m.email ?? "", ref: m.reference ?? "", message: m.id })}`}
+              >
+                Book a call
+              </a>
+            )}
             <a className="ojt-cms-btn ojt-cms-btn--secondary" href={`mailto:${m.email}?subject=${encodeURIComponent(subject)}`}>Open in mail app</a>
             {canDelete && <button type="button" className="ojt-cms-btn ojt-cms-btn--danger" onClick={remove}>Delete</button>}
           </div>
@@ -122,7 +144,7 @@ function Conversation({ id, canReply, canEdit, canDelete, onChanged, onClose }) 
 
           {canReply ? (
             <form className="ojt-thread__reply" onSubmit={send}>
-              <h3 className="ojt-cms-h3">Reply to {m.name}</h3>
+              <h3 className="ojt-cms-h3">Email {m.name}</h3>
               <div className="ojt-field">
                 <label htmlFor="reply-subject" className="ojt-field__label">Subject</label>
                 <input id="reply-subject" name="subject" autoComplete="off" value={subject} maxLength={200} onChange={(e) => setSubject(e.target.value)} />
@@ -130,13 +152,13 @@ function Conversation({ id, canReply, canEdit, canDelete, onChanged, onClose }) 
               </div>
               <div className="ojt-field">
                 <label htmlFor="reply-body" className="ojt-field__label">Message</label>
-                <textarea id="reply-body" name="body" rows={7} value={body} maxLength={10000} required onChange={(e) => setBody(e.target.value)} placeholder={`Hi ${m.name?.split(" ")[0] || "there"}, thank you for reaching out…`} />
+                <textarea ref={replyRef} id="reply-body" name="body" rows={7} value={body} maxLength={10000} required onChange={(e) => setBody(e.target.value)} placeholder={`Hi ${m.name?.split(" ")[0] || "there"}, thank you for reaching out…`} />
                 <p className="ojt-cms-help">Sent from our company template with your name as the signature, our logo, contact details and social links. The client&apos;s reply comes back to the team inbox.</p>
               </div>
               <div className="ojt-cms-modal__actions">
                 <button type="button" className="ojt-cms-btn ojt-cms-btn--secondary" onClick={onClose}>Close</button>
                 <button type="submit" className="ojt-cms-btn ojt-cms-btn--primary" disabled={sending || body.trim().length < 2}>
-                  {sending ? "Sending…" : "Send reply"}
+                  {sending ? "Sending…" : "Send email"}
                 </button>
               </div>
             </form>
@@ -154,7 +176,8 @@ export default function AdminMessages({ role, permissions }) {
   const [error, setError] = useState("");
   const [filter, setFilter] = useState("all");
   const [query, setQuery] = useState("");
-  const [openId, setOpenId] = useState(null);
+  const [open, setOpen] = useState(null); // { id, focusReply }
+  const canReply = hasAnyPermission(permissions, ["contacts.reply", "contacts.edit"]);
 
   const load = useCallback(async () => {
     const res = await fetch("/api/admin/messages");
@@ -180,7 +203,7 @@ export default function AdminMessages({ role, permissions }) {
         <div className="ojt-cms__header">
           <h1 className="ojt-admin-h1">Contact enquiries</h1>
         </div>
-        <p className="ojt-cms-intro">Messages from the contact form. Open one to read it, reply by email with the same reference, and track its status.</p>
+        <p className="ojt-cms-intro">Messages from the contact form. Use Email to write to the client straight from here (sent in our company template with the same reference), or Open to read the conversation and change its status.</p>
         {error && <p className="ojt-form-error" role="alert">{error}</p>}
 
         <div className="ojt-cms-toolbar">
@@ -212,7 +235,14 @@ export default function AdminMessages({ role, permissions }) {
                     <td>{m.subject}</td>
                     <td>{when(m.created_at)}</td>
                     <td><span className={`ojt-status-pill ojt-status-pill--${m.status}`}>{m.status}</span></td>
-                    <td><button type="button" className="ojt-cms-btn ojt-cms-btn--secondary" onClick={() => setOpenId(m.id)}>Open</button></td>
+                    <td>
+                      <div className="ojt-cms-row-actions">
+                        {canReply && (
+                          <button type="button" className="ojt-cms-btn ojt-cms-btn--primary" aria-label={`Email ${m.name}`} onClick={() => setOpen({ id: m.id, focusReply: true })}>Email</button>
+                        )}
+                        <button type="button" className="ojt-cms-btn ojt-cms-btn--secondary" aria-label={`Open enquiry from ${m.name}`} onClick={() => setOpen({ id: m.id, focusReply: false })}>Open</button>
+                      </div>
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -220,14 +250,16 @@ export default function AdminMessages({ role, permissions }) {
           </div>
         )}
       </div>
-      {openId && (
+      {open && (
         <Conversation
-          id={openId}
-          canReply={hasAnyPermission(permissions, ["contacts.reply", "contacts.edit"])}
+          key={open.id}
+          id={open.id}
+          focusReply={open.focusReply}
+          canReply={canReply}
           canEdit={hasAnyPermission(permissions, ["contacts.review", "contacts.edit"])}
           canDelete={hasAnyPermission(permissions, ["contacts.delete"])}
           onChanged={load}
-          onClose={() => setOpenId(null)}
+          onClose={() => setOpen(null)}
         />
       )}
     </AdminLayout>

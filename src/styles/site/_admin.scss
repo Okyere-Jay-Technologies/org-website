@@ -444,8 +444,11 @@ $admin-topbar-h: 56px;
       max-width: 820px;
     }
 
+    // Pop-up titles stay compact: one line in most cases, never page-heading size.
     h2 {
-      font-size: var(--text-2xl);
+      font-size: clamp(1.3rem, 1.1rem + 0.8vw, 1.65rem);
+      line-height: 1.25;
+      letter-spacing: -0.01em;
       overflow-wrap: anywhere;
     }
 
@@ -593,6 +596,35 @@ $admin-topbar-h: 56px;
 }
 
 // A row of buttons under a form or panel.
+/* Grouped section inside a form (e.g. "Book a time now"). */
+.ojt-cms-fieldset {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 16px 18px 18px;
+  border: 1px solid var(--admin-border, rgba(127, 127, 127, 0.25));
+  border-radius: 12px;
+
+  legend {
+    padding: 0 6px;
+    margin: 0;
+  }
+}
+
+/* A link styled as a button that cannot be used yet (e.g. form incomplete). */
+.ojt-cms-btn.is-disabled {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+/* Buttons in a table row (Email / Open): side by side, wrapping on narrow screens. */
+.ojt-cms-row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
 .ojt-cms-actions {
   display: flex;
   flex-wrap: wrap;
