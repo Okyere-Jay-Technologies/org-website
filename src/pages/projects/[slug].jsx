@@ -50,7 +50,10 @@ export default function ProjectPage({ project }) {
               width={project.image.width}
               height={project.image.height}
               alt={project.image.alt}
-              priority
+              // Fetched first without a <link rel=preload>: a preload's size can differ from the one
+              // the browser finally picks, which wastes a download and logs a console warning.
+              loading="eager"
+              fetchPriority="high"
               sizes="(min-width: 1360px) 1280px, 100vw"
             />
           </div>

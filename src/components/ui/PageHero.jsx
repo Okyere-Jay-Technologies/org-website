@@ -43,7 +43,10 @@ export default function PageHero({ eyebrow, title, lead, crumbs = [], current, i
               width={image.width}
               height={image.height}
               alt={image.alt}
-              priority
+              // Fetched first without a <link rel=preload>: a preload's size can differ from the one
+              // the browser finally picks, which wastes a download and logs a console warning.
+              loading="eager"
+              fetchPriority="high"
               sizes="(min-width: 1100px) 480px, 100vw"
             />
           </div>

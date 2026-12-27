@@ -8,7 +8,8 @@ $desktop: "(min-width: 1100px)";
 // Hero
 .ojt-hero {
   position: relative;
-  padding-top: calc(var(--header-height) + clamp(2.5rem, 1rem + 5vw, 5.5rem));
+  // Clears the fixed header, then a modest gap: about 28px on phones up to 48px on wide screens.
+  padding-top: calc(var(--header-height) + clamp(1.75rem, 1rem + 2.5vw, 3rem));
   overflow: hidden;
 
   &::before {
@@ -55,19 +56,6 @@ $desktop: "(min-width: 1100px)";
     flex-wrap: wrap;
     gap: 14px;
     margin-top: 40px;
-  }
-
-  &__meta {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    margin-top: 36px;
-    font-size: var(--text-sm);
-    color: var(--text-muted);
-
-    svg {
-      color: var(--brand);
-    }
   }
 
   &__visual {

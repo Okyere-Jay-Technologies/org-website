@@ -1,7 +1,6 @@
 import Image from "next/image";
 import { useSiteData } from "@/components/layout/SiteData";
 import Button from "@/components/ui/Button";
-import Icon from "@/components/ui/Icon";
 import { getContactCta } from "@/data/navigation";
 
 export default function Hero({ domains, image }) {
@@ -25,10 +24,6 @@ export default function Hero({ domains, image }) {
               Explore our services
             </Button>
           </div>
-          <p className="ojt-hero__meta">
-            <Icon name="pin" size={18} /> Technology solutions and consulting from {site.address.city},{" "}
-            {site.address.country}
-          </p>
         </div>
 
         <div className="ojt-hero__visual">
@@ -38,7 +33,10 @@ export default function Hero({ domains, image }) {
               width={image.width}
               height={image.height}
               alt={image.alt}
-              priority
+              // Fetched first without a <link rel=preload>: a preload's size can differ from the one
+              // the browser finally picks, which wastes a download and logs a console warning.
+              loading="eager"
+              fetchPriority="high"
               sizes="(min-width: 1100px) 560px, (min-width: 768px) 70vw, 100vw"
             />
           </div>

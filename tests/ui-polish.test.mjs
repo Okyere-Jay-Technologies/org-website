@@ -42,3 +42,22 @@ test("the hero has no practice-areas stat card", () => {
   assert.ok(!hero.includes("Practice areas"));
   assert.ok(!read("src/styles/site/_home.scss").includes("&__card-value"));
 });
+
+test("no next/image preloads: above-the-fold images use fetchPriority instead", () => {
+  for (const f of ["src/components/home/Hero.jsx", "src/components/ui/PageHero.jsx", "src/pages/blog/[slug].jsx", "src/pages/projects/[slug].jsx"]) {
+    const src = read(f);
+    assert.ok(!/^\s*priority\s*$/m.test(src), `${f} still preloads with priority`);
+    assert.match(src, /fetchPriority="high"/, `${f} fetches its hero image first`);
+  }
+  const logo = read("src/components/ui/Logo.jsx");
+  assert.ok(!logo.includes("priority={priority}"), "logo variants are not preloaded");
+  assert.match(logo, /ojt-logo__img--dark"[\s\S]*?loading="lazy"/, "hidden dark logo is lazy");
+});
+
+test("hero: no location line, and a modest gap under the fixed header", () => {
+  const hero = read("src/components/home/Hero.jsx");
+  assert.ok(!hero.includes("ojt-hero__meta") && !hero.includes("Technology solutions and consulting from"));
+  const css = read("src/styles/site/_home.scss");
+  assert.ok(!css.includes("&__meta"));
+  assert.match(css, /padding-top: calc\(var\(--header-height\) \+ clamp\(1\.75rem, 1rem \+ 2\.5vw, 3rem\)\);/);
+});

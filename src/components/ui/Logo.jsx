@@ -11,6 +11,8 @@ const VARIANTS = {
 /**
  * Company logo. Both theme versions render and CSS shows the one that matches
  * the active theme, so the logo is correct before hydration.
+ * `priority` fetches the light version first (no <link rel=preload>). The dark version is lazy, so a
+ * hidden logo is never preloaded or downloaded until dark mode actually shows it.
  */
 export default function Logo({ variant = "lockup", height = 44, href = "/", priority = false, className = "" }) {
   const source = VARIANTS[variant];
@@ -26,7 +28,8 @@ export default function Logo({ variant = "lockup", height = 44, href = "/", prio
         height={height}
         style={style}
         alt="OKYERE JAY TECHNOLOGIES"
-        priority={priority}
+        loading={priority ? "eager" : "lazy"}
+        fetchPriority={priority ? "high" : undefined}
       />
       <Image
         className="ojt-logo__img ojt-logo__img--dark"
@@ -36,7 +39,7 @@ export default function Logo({ variant = "lockup", height = 44, href = "/", prio
         style={style}
         alt=""
         aria-hidden="true"
-        priority={priority}
+        loading="lazy"
       />
     </>
   );

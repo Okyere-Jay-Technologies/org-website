@@ -58,7 +58,10 @@ export default function PostPage({ post }) {
                 width={post.image.width}
                 height={post.image.height}
                 alt={post.image.alt}
-                priority
+                // Fetched first without a <link rel=preload>: a preload's size can differ from the one
+                // the browser finally picks, which wastes a download and logs a console warning.
+                loading="eager"
+                fetchPriority="high"
                 sizes="(min-width: 1360px) 1280px, 100vw"
               />
             </div>
