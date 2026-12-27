@@ -67,6 +67,7 @@ export default function Lightbox({ items, index, onClose, onNavigate, returnFocu
             <Image
               key={item.image.src}
               src={item.image.src}
+              unoptimized={item.image.unoptimized}
               width={item.image.width}
               height={item.image.height}
               alt={item.image.alt}

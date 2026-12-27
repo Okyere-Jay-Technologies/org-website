@@ -54,6 +54,7 @@ export default function PostPage({ post }) {
             <div className="ojt-article__media">
               <Image
                 src={post.image.src}
+                unoptimized={post.image.unoptimized}
                 width={post.image.width}
                 height={post.image.height}
                 alt={post.image.alt}

@@ -21,6 +21,7 @@ function Executive({ member, booking }) {
         {member.photo ? (
           <Image
             src={member.photo.src}
+            unoptimized={member.photo.unoptimized}
             alt={member.photo.alt}
             width={member.photo.width}
             height={member.photo.height}

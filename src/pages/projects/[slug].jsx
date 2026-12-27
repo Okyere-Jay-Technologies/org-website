@@ -46,6 +46,7 @@ export default function ProjectPage({ project }) {
           <div className="ojt-project-feature">
             <Image
               src={project.image.src}
+              unoptimized={project.image.unoptimized}
               width={project.image.width}
               height={project.image.height}
               alt={project.image.alt}

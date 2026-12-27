@@ -39,6 +39,7 @@ export default function PageHero({ eyebrow, title, lead, crumbs = [], current, i
           <div className="ojt-page-hero__media">
             <Image
               src={image.src}
+              unoptimized={image.unoptimized}
               width={image.width}
               height={image.height}
               alt={image.alt}

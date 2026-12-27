@@ -8,6 +8,7 @@ function LogoItem({ item }) {
   const logo = (
     <Image
       src={item.logo.src}
+      unoptimized={item.logo.unoptimized}
       width={item.logo.width}
       height={item.logo.height}
       alt={item.name}

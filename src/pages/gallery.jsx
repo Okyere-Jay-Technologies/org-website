@@ -69,6 +69,7 @@ export default function Gallery({ items, categories }) {
                 >
                   <Image
                     src={item.image.src}
+                    unoptimized={item.image.unoptimized}
                     width={item.image.width}
                     height={item.image.height}
                     alt={item.image.alt}

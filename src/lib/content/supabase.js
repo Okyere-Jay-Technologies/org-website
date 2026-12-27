@@ -36,7 +36,9 @@ function cmsImage(url, alt = "", fallback = null) {
       // Unregistered local path falls through to generic object.
     }
   }
-  return { src: url, width: 1200, height: 800, alt: alt || "" };
+  // Uploaded (Supabase storage) or external https images are served as they are: next/image only
+  // optimizes hosts listed in next.config, and an unlisted host would otherwise crash the page.
+  return { src: url, width: 1200, height: 800, alt: alt || "", unoptimized: /^https?:\/\//i.test(url) };
 }
 
 export function createSupabaseSource({ clientFactory = getClient, fallback = fileSource } = {}) {
@@ -81,7 +83,8 @@ export function createSupabaseSource({ clientFactory = getClient, fallback = fil
           capabilities: Array.isArray(row.capabilities) && row.capabilities.length ? row.capabilities : (local.capabilities ?? []),
           related: Array.isArray(row.related) && row.related.length ? row.related : (local.related ?? []),
           icon: row.icon ?? local.icon ?? "layers",
-          image: local.image ?? cmsImage(row.image_url, row.title),
+          // An image set in the admin wins over the bundled one.
+          image: row.image_url ? cmsImage(row.image_url, row.title) : (local.image ?? null),
         };
       });
     },
@@ -122,7 +125,8 @@ export function createSupabaseSource({ clientFactory = getClient, fallback = fil
         name: row.name,
         type: row.type,
         url: row.website ?? null,
-        placeholder: Boolean(row.placeholder),
+        // A real logo always shows; the placeholder flag only matters while there is none.
+        placeholder: Boolean(row.placeholder) && !row.logo_url,
         logo: row.logo_url ? cmsImage(row.logo_url, row.name) : null,
       }));
     },
@@ -159,7 +163,8 @@ export function createSupabaseSource({ clientFactory = getClient, fallback = fil
       const rows = await query("open_roles", "created_at", false);
       if (!rows) return fallback.roles();
       return rows
-        .filter((row) => row.active !== false)
+        // Hidden when switched off in the admin or past its closing date.
+        .filter((row) => row.active !== false && !(row.closes_at && Date.parse(row.closes_at) < Date.now() - 86_400_000))
         .map((row) => ({
           slug: row.slug,
           title: row.title,

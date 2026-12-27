@@ -8,4 +8,5 @@ export default createAdminCrudHandler({
   allowedFields: ["slug", "title", "short_title", "icon", "summary", "intro", "capabilities", "related", "image_url", "sort_order"],
   requiredOnCreate: ["slug", "title"],
   methods: ["GET", "POST", "PUT", "DELETE"],
+  fieldTypes: { image: ["image_url"], int: ["sort_order"], list: ["capabilities", "related"] },
 });

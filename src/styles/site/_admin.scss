@@ -737,3 +737,102 @@ $admin-topbar-h: 56px;
     font-variant-numeric: tabular-nums;
   }
 }
+
+// CMS form controls
+.ojt-cms-intro {
+  max-width: 70ch;
+  margin: -4px 0 20px;
+  color: var(--text-muted);
+}
+
+.ojt-cms-help {
+  margin-top: 6px;
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+
+.ojt-cms-muted {
+  color: var(--text-muted);
+}
+
+.ojt-cms-blocks {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: var(--text-sm);
+  line-height: 1.6;
+}
+
+.ojt-field--checkbox {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+
+  .ojt-field__label {
+    order: 2;
+    margin: 0;
+  }
+
+  input[type="checkbox"] {
+    order: 1;
+    width: 20px;
+    height: 20px;
+    accent-color: var(--brand);
+  }
+
+  .ojt-cms-help {
+    order: 3;
+    flex-basis: 100%;
+    margin-top: 0;
+  }
+}
+
+.ojt-cms-image {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+
+  &__preview {
+    width: 112px;
+    height: 84px;
+    object-fit: contain;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background:
+      repeating-conic-gradient(var(--surface) 0% 25%, var(--bg) 0% 50%) 50% / 16px 16px;
+
+    &--empty {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: var(--text-xs);
+      color: var(--text-muted);
+    }
+  }
+
+  &__controls {
+    display: grid;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  &__buttons {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+  }
+
+  @media (max-width: 480px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.ojt-cms-thumb {
+  display: block;
+  width: 64px;
+  height: 40px;
+  object-fit: contain;
+  border-radius: 4px;
+  background-color: var(--surface);
+}

@@ -8,5 +8,6 @@ export default createAdminCrudHandler({
   module: "content",
   allowedFields: ["slug", "name", "role", "bio", "photo_url", "placeholder", "sort_order", "email", ...Object.keys(TEAM_LINK_FIELDS)],
   requiredOnCreate: ["slug", "name"],
+  fieldTypes: { image: ["photo_url"], bool: ["placeholder"] },
   validate: validateTeamPayload,
 });

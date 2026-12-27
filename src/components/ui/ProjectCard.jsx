@@ -16,6 +16,7 @@ export default function ProjectCard({ project, serviceTitle = "", headingLevel =
       <div className="ojt-project__media">
         <Image
           src={project.image.src}
+          unoptimized={project.image.unoptimized}
           width={project.image.width}
           height={project.image.height}
           alt={project.image.alt}

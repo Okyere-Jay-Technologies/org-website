@@ -29,6 +29,7 @@ export default function PostCard({ post, headingLevel = 3, showImage = true }) {
         <div className="ojt-post-card__media">
           <Image
             src={post.image.src}
+            unoptimized={post.image.unoptimized}
             width={post.image.width}
             height={post.image.height}
             alt={post.image.alt}

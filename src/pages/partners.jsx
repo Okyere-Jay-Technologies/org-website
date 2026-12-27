@@ -37,8 +37,12 @@ function LogoGrid({ items, id }) {
         <Reveal as="li" key={item.id} className="ojt-logo-grid__item">
           {item.placeholder || !item.logo ? (
             <PlaceholderTile label={item.type === "client" ? "Client logo" : "Partner logo"} />
+          ) : item.url ? (
+            <a href={item.url} target="_blank" rel="noopener noreferrer" className="ojt-logo-grid__link" aria-label={`${item.name} (opens in a new tab)`}>
+              <Image src={item.logo.src} unoptimized={item.logo.unoptimized} width={item.logo.width} height={item.logo.height} alt={item.name} sizes="200px" />
+            </a>
           ) : (
-            <Image src={item.logo.src} width={item.logo.width} height={item.logo.height} alt={item.name} sizes="200px" />
+            <Image src={item.logo.src} unoptimized={item.logo.unoptimized} width={item.logo.width} height={item.logo.height} alt={item.name} sizes="200px" />
           )}
         </Reveal>
       ))}

@@ -70,6 +70,7 @@ export default function FeaturedServices({ services: featured }) {
                 <div className="ojt-featured__media">
                   <Image
                     src={picture.src}
+                    unoptimized={picture.unoptimized}
                     width={picture.width}
                     height={picture.height}
                     alt={picture.alt}

@@ -50,6 +50,7 @@ export default function Services({ services, process }) {
                 <Reveal className="ojt-service-row__media">
                   <Image
                     src={picture.src}
+                    unoptimized={picture.unoptimized}
                     width={picture.width}
                     height={picture.height}
                     alt={picture.alt}

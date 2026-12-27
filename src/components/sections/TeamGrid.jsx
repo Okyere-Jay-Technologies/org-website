@@ -21,6 +21,7 @@ export default function TeamGrid({ members, showBio = true, headingLevel: Headin
             {member.photo ? (
               <Image
                 src={member.photo.src}
+                unoptimized={member.photo.unoptimized}
                 width={member.photo.width}
                 height={member.photo.height}
                 alt={member.photo.alt}
