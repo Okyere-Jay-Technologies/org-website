@@ -8,7 +8,7 @@ import { sanitizeFields } from "@/lib/rbac";
 import { validatePasswordPolicy } from "@/lib/security";
 import { requireApiPermission } from "@/lib/supabase/auth";
 import { logAudit } from "@/lib/supabase/cms";
-import { getSupabaseAdminClient } from "@/lib/supabase/server";
+import { getSupabaseAdminClient, getSupabaseServerClient } from "@/lib/supabase/server";
 import { revokeAllSessions } from "@/lib/supabase/sessions";
 import { appendSetCookie, revokeUserAdminSessions, sessionCookie } from "@/lib/adminSession";
 
@@ -62,6 +62,9 @@ export default async function handler(req, res) {
     if (error) return res.status(400).json({ error: error.message });
     // Anyone signed in elsewhere with the old password is signed out; this session stays.
     await revokeUserAdminSessions(supabase, session.user.id, { exceptId: session.sessionId, reason: "password_change" });
+    // Supabase ends every login of the account on a password change, this one included, so sign
+    // this browser straight back in with the new password (fresh httpOnly cookies on this response).
+    await getSupabaseServerClient(req, res)?.auth.signInWithPassword({ email: session.user.email, password }).catch(() => null);
     await sendTemplatedEmail({
       templateKey: "password_changed",
       to: session.user.email,
