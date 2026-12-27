@@ -14,6 +14,7 @@ import { applications } from "@/lib/supabase/cms";
 import { getSupabaseAdminClient } from "@/lib/supabase/server";
 import { clientIp, verifyTurnstile } from "@/lib/turnstile";
 import { validateApply } from "@/lib/validation";
+import { DEFAULT_EMAIL_FROM } from "@/lib/email/templates";
 
 const limiter = rateLimit({ name: "apply", window: 5 * 60_000, max: 3 });
 const MAX_CV_BYTES = 3 * 1024 * 1024;
@@ -56,7 +57,7 @@ export default async function handler(req, res) {
     attachment = { filename: req.body.cv.name.replace(/[^a-zA-Z0-9._-]/g, "_").slice(-100), content: req.body.cv.data };
   }
 
-  const from = process.env.EMAIL_FROM ?? "noreply@okyerejayconsult.tech";
+  const from = process.env.EMAIL_FROM || DEFAULT_EMAIL_FROM;
   const to = process.env.CAREERS_TO ?? "jobs@okyerejayconsult.tech";
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.okyerejayconsult.tech";
 

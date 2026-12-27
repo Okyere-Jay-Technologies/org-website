@@ -9,7 +9,7 @@
 import { getSupabaseAdminClient } from "@/lib/supabase/server";
 import { stripHeaderControlChars } from "@/lib/security";
 import { classifySmtpError, getEmailProvider } from "./provider.js";
-import { DEFAULT_EMAIL_BRAND, DEFAULT_EMAIL_TEMPLATES, renderEmailTemplate } from "./templates";
+import { DEFAULT_EMAIL_BRAND, DEFAULT_EMAIL_FROM, DEFAULT_EMAIL_TEMPLATES, renderEmailTemplate } from "./templates";
 import { socialLinks } from "@/data/site";
 
 const RESEND_URL = "https://api.resend.com/emails";
@@ -166,7 +166,7 @@ export async function sendTemplatedEmail({
   templateKey,
   to,
   variables = {},
-  from = process.env.EMAIL_FROM ?? "noreply@okyerejayconsult.tech",
+  from = process.env.EMAIL_FROM || DEFAULT_EMAIL_FROM,
   replyTo,
   attachments,
   reference = null,
@@ -279,7 +279,7 @@ export async function processEmailRetries({ limit = 20 } = {}) {
 
   let accepted = 0;
   let failed = 0;
-  const from = process.env.EMAIL_FROM ?? "noreply@okyerejayconsult.tech";
+  const from = process.env.EMAIL_FROM || DEFAULT_EMAIL_FROM;
 
   for (const row of rows) {
     const template = await resolveTemplate(row.template_key);

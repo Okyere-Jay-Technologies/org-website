@@ -13,6 +13,7 @@ import { contactMessages } from "@/lib/supabase/cms";
 import { getSupabaseAdminClient } from "@/lib/supabase/server";
 import { clientIp, verifyTurnstile } from "@/lib/turnstile";
 import { validateContact } from "@/lib/validation";
+import { DEFAULT_EMAIL_FROM } from "@/lib/email/templates";
 
 const limiter = rateLimit({ name: "contact", window: 60_000, max: 5 });
 
@@ -32,7 +33,7 @@ export default async function handler(req, res) {
   if (!turnstile.ok) return res.status(422).json({ errors: { form: turnstile.error } });
 
   const { name, email, subject, message } = result.fields;
-  const from = process.env.EMAIL_FROM ?? "noreply@okyerejayconsult.tech";
+  const from = process.env.EMAIL_FROM || DEFAULT_EMAIL_FROM;
   const to = process.env.CONTACT_TO ?? "hello@okyerejayconsult.tech";
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.okyerejayconsult.tech";
 

@@ -12,6 +12,7 @@ import { sendTemplatedEmail } from "@/lib/email/service";
 import { createNotification } from "@/lib/notifications";
 import { bookings } from "@/lib/supabase/cms";
 import { getSupabaseAdminClient } from "@/lib/supabase/server";
+import { DEFAULT_EMAIL_FROM } from "@/lib/email/templates";
 
 const MAX_BODY = 64 * 1024;
 
@@ -99,7 +100,7 @@ export default async function handler(req, res) {
   const alert = await sendTemplatedEmail({
     templateKey: "booking_admin_alert",
     to,
-    from: process.env.EMAIL_FROM ?? "noreply@okyerejayconsult.tech",
+    from: process.env.EMAIL_FROM || DEFAULT_EMAIL_FROM,
     replyTo: row.attendee_email ?? undefined,
     reference: row.cal_uid,
     idempotencyKey: `cal:${row.cal_uid}:${event}`,

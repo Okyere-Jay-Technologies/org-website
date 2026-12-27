@@ -38,6 +38,9 @@ export function interpolate(template, variables = {}, { escape = false } = {}) {
 }
 
 /** Company details every email carries. Built-in defaults; the live values come from getEmailBrand(). */
+/** Sender used when EMAIL_FROM is not set: the company name with the main inbox. */
+export const DEFAULT_EMAIL_FROM = "OKYERE JAY TECHNOLOGIES <hello@okyerejayconsult.tech>";
+
 export const DEFAULT_EMAIL_BRAND = {
   companyName: "OKYERE JAY TECHNOLOGIES",
   tagline: "Engineering the future",
