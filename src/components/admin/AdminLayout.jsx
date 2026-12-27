@@ -160,7 +160,7 @@ export default function AdminLayout({ children, role, permissions = [] }) {
             No activity for a while: you will be signed out soon.{" "}
             <strong aria-hidden="true">{Math.floor(secondsLeft / 60)}:{String(secondsLeft % 60).padStart(2, "0")}</strong>
           </p>
-          <button type="button" className="ojt-cms-btn" onClick={stayActive}>Stay signed in</button>
+          <button type="button" className="ojt-cms-btn ojt-cms-btn--primary" onClick={stayActive}>Stay signed in</button>
         </div>
       )}
 
