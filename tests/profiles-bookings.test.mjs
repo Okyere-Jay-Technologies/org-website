@@ -125,3 +125,10 @@ test("compiled site CSS has no byte-order mark (Turbopack production build rejec
   assert.notEqual(css.charCodeAt(0), 0xfeff, "main.scss compiles with a BOM; keep sassOptions.charset = false");
   assert.doesNotMatch(css.slice(0, 20), /@charset/);
 });
+
+test("email template previews and test sends have a sample value for every booking placeholder", () => {
+  const src = read("src/pages/api/admin/email-templates.js");
+  for (const key of ["booking_status", "booking_status_lower", "booking_time", "booking_location"]) {
+    assert.match(src, new RegExp(`\\b${key}: "`), `SAMPLE_VARS is missing ${key}`);
+  }
+});
