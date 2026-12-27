@@ -1,3 +1,4 @@
+import Link from "next/link";
 /**
  * Admin settings: staff user management (admin-only).
  * Lists users, invites new staff by email, updates roles and toggles account status.
@@ -129,15 +130,25 @@ export default function AdminSettings({ role, permissions = [] }) {
                   <tr key={u.id}>
                     <td>{u.email}</td>
                     <td>
-                      <select
-                        aria-label={`Role for ${u.email}`}
-                        value={u.role}
-                        onChange={(e) => handleUpdate(u.id, { role: e.target.value })}
-                      >
-                        <option value={ROLES.ADMIN}>admin</option>
-                        <option value={ROLES.EDITOR}>editor</option>
-                        <option value={ROLES.HR}>hr</option>
-                      </select>
+                      {Object.values(ROLES).includes(u.role) ? (
+                        <select
+                          className="ojt-cms-select"
+                          aria-label={`Role for ${u.email}`}
+                          value={u.role}
+                          onChange={(e) => handleUpdate(u.id, { role: e.target.value })}
+                        >
+                          {Object.values(ROLES).map((r) => (
+                            <option key={r} value={r}>{r}</option>
+                          ))}
+                        </select>
+                      ) : (
+                        // Roles this legacy screen cannot set (e.g. super_admin) are shown read-only, so a
+                        // save here can never silently downgrade them. Staff management handles every role.
+                        <span>
+                          {u.role === "none" ? "No role" : u.role.replace(/_/g, " ")}{" "}
+                          <Link href="/admin/staff" className="ojt-cms-link">Manage in Staff</Link>
+                        </span>
+                      )}
                     </td>
                     <td>{u.disabled ? "Disabled" : "Active"}</td>
                     <td>

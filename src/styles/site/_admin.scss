@@ -1,11 +1,250 @@
 /*----------------------------------------*/
 /*  ADMIN CMS STYLES
 /*----------------------------------------*/
+// ---- Admin shell -------------------------------------------------------------
+$admin-bp: 900px;
+$admin-sidebar-w: 248px;
+$admin-topbar-h: 56px;
+
 .ojt-admin {
-  display: flex;
   min-height: 100vh;
+  min-height: 100dvh;
   background-color: var(--bg);
   font-family: var(--font-body-stack);
+
+  @media (min-width: $admin-bp) {
+    display: grid;
+    grid-template-columns: $admin-sidebar-w minmax(0, 1fr);
+    align-items: start;
+  }
+}
+
+// Mobile top bar (hidden on desktop)
+.ojt-admin-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 300;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: $admin-topbar-h;
+  padding: 0 12px 0 20px;
+  border-bottom: 1px solid var(--border);
+  background-color: var(--surface-raised);
+
+  @media (min-width: $admin-bp) {
+    display: none;
+  }
+
+  &__brand {
+    font-weight: 700;
+    font-size: var(--text-lg);
+    color: var(--text);
+  }
+
+  &__menu {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    color: var(--text);
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: 2px solid var(--brand);
+      outline-offset: 2px;
+    }
+  }
+}
+
+// Dimmed page behind the mobile drawer
+.ojt-admin-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 305;
+  border: 0;
+  padding: 0;
+  background-color: rgba(6, 16, 20, 0.45);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity var(--duration) var(--ease), visibility 0s linear var(--duration);
+
+  .ojt-admin.is-menu-open & {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity var(--duration) var(--ease);
+  }
+
+  @media (min-width: $admin-bp) {
+    display: none;
+  }
+}
+
+.ojt-admin-sidebar {
+  display: flex;
+  flex-direction: column;
+  background-color: var(--surface-raised);
+
+  // Mobile: off-canvas drawer
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: 310;
+  width: min(86vw, 300px);
+  height: 100vh;
+  height: 100dvh;
+  box-shadow: var(--shadow-md);
+  transform: translateX(-100%);
+  visibility: hidden;
+  transition: transform var(--duration) var(--ease), visibility 0s linear var(--duration);
+
+  &.is-open {
+    transform: none;
+    visibility: visible;
+    transition: transform var(--duration) var(--ease);
+  }
+
+  // Desktop: pinned to the viewport, only the link list scrolls
+  @media (min-width: $admin-bp) {
+    position: sticky;
+    top: 0;
+    width: auto;
+    border-right: 1px solid var(--border);
+    box-shadow: none;
+    transform: none;
+    visibility: visible;
+    transition: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+
+    &.is-open { transition: none; }
+  }
+
+  &__brand {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    flex-shrink: 0;
+    padding: 20px 24px 18px;
+    border-bottom: 1px solid var(--border);
+
+    a:first-child {
+      font-weight: 700;
+      font-size: var(--text-lg);
+      color: var(--text);
+    }
+  }
+
+  &__site {
+    font-size: var(--text-xs);
+    color: var(--text-muted);
+    white-space: nowrap;
+
+    &:hover { color: var(--brand); }
+  }
+
+  &__nav {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 8px 0 16px;
+    scrollbar-width: thin;
+
+    ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    a {
+      display: block;
+      margin: 1px 12px;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      font-size: var(--text-sm);
+      color: var(--text-muted);
+      transition: color var(--duration) var(--ease), background-color var(--duration) var(--ease);
+
+      &:hover {
+        color: var(--text);
+        background-color: var(--brand-tint);
+      }
+
+      &.is-active {
+        font-weight: 600;
+        color: var(--brand);
+        background-color: var(--brand-tint);
+        box-shadow: inset 3px 0 0 var(--brand);
+      }
+
+      &:focus-visible {
+        outline: 2px solid var(--brand);
+        outline-offset: -2px;
+      }
+    }
+  }
+
+  &__group + &__group {
+    margin-top: 10px;
+  }
+
+  &__heading {
+    padding: 12px 24px 6px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  &__footer {
+    flex-shrink: 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 24px;
+    padding-bottom: max(14px, env(safe-area-inset-bottom));
+    border-top: 1px solid var(--border);
+    font-size: var(--text-sm);
+
+    button {
+      background: none;
+      border: none;
+      font-size: var(--text-sm);
+      font-weight: 600;
+      color: var(--brand);
+      cursor: pointer;
+      padding: 6px 0;
+
+      &:hover { text-decoration: underline; }
+    }
+  }
+
+  &__role {
+    color: var(--text-muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+.ojt-admin-main {
+  min-width: 0;
+  padding: clamp(1.25rem, 0.75rem + 2vw, 3rem);
+}
+
+// Long admin page headers wrap instead of colliding with their actions
+.ojt-cms__header {
+  flex-wrap: wrap;
 }
 
 .ojt-admin-login {
@@ -32,80 +271,33 @@
   }
 }
 
-.ojt-admin-sidebar {
-  display: none;
-  flex-direction: column;
-  width: 240px;
-  flex-shrink: 0;
-  border-right: 1px solid var(--border);
-  background-color: var(--surface-raised);
-  padding: 24px 0;
-
-  @media (min-width: 900px) {
-    display: flex;
-  }
-
-  &__brand {
-    padding: 0 24px 24px;
-    font-weight: 700;
-    font-size: var(--text-lg);
-    border-bottom: 1px solid var(--border);
-  }
-
-  nav ul {
-    padding: 16px 0;
-    list-style: none;
-  }
-
-  nav a {
-    display: block;
-    padding: 10px 24px;
-    font-size: var(--text-sm);
-    color: var(--text-muted);
-    transition: color var(--duration) var(--ease), background-color var(--duration) var(--ease);
-
-    &:hover, &.is-active {
-      color: var(--text);
-      background-color: var(--brand-tint);
-    }
-
-    &.is-active {
-      font-weight: 600;
-      color: var(--brand);
-    }
-  }
-
-  &__footer {
-    margin-top: auto;
-    padding: 16px 24px;
-    border-top: 1px solid var(--border);
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-size: var(--text-sm);
-
-    button {
-      background: none;
-      border: none;
-      font-size: var(--text-sm);
-      color: var(--brand);
-      cursor: pointer;
-      padding: 0;
-
-      &:hover { text-decoration: underline; }
-    }
-  }
-}
-
-.ojt-admin-main {
-  flex: 1;
-  overflow: auto;
-  padding: clamp(1.5rem, 1rem + 2vw, 3rem);
+.ojt-admin-h1,
+.ojt-admin-main > h1,
+.ojt-cms__header h1 {
+  font-size: clamp(1.75rem, 1.3rem + 2vw, var(--text-3xl));
+  line-height: 1.15;
+  overflow-wrap: anywhere;
 }
 
 .ojt-admin-h1 {
-  font-size: var(--text-3xl);
-  margin-bottom: 32px;
+  margin-bottom: clamp(20px, 3vw, 32px);
+}
+
+// Comfortable tap targets for admin actions and inline table controls
+.ojt-cms-btn {
+  min-height: 36px;
+}
+
+.ojt-cms-select,
+.ojt-cms-table select {
+  min-height: 36px;
+  padding: 6px 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-sm);
 }
 
 .ojt-admin-grid {
@@ -235,8 +427,12 @@
   }
 }
 
+.ojt-cms-notice + * {
+  margin-top: 20px;
+}
+
 .ojt-cms-notice {
-  padding: clamp(1.5rem, 1rem + 2vw, 2rem);
+  padding: clamp(1.25rem, 1rem + 1.5vw, 2rem);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   background-color: var(--surface-raised);
@@ -267,49 +463,6 @@
   color: var(--text);
   font-size: var(--text-sm);
   margin-bottom: 16px;
-}
-
-.ojt-admin-mobile-toggle {
-  display: inline-flex;
-  position: fixed;
-  top: 12px;
-  right: 12px;
-  z-index: 320;
-  padding: 8px 14px;
-  border-radius: var(--radius-pill);
-  border: 1px solid var(--border-strong);
-  background: var(--surface-raised);
-  color: var(--text);
-  font-size: var(--text-sm);
-  cursor: pointer;
-
-  @media (min-width: 900px) {
-    display: none;
-  }
-}
-
-.ojt-admin-sidebar {
-  &.is-open {
-    display: flex;
-    position: fixed;
-    inset: 0 auto 0 0;
-    z-index: 310;
-    overflow-y: auto;
-    box-shadow: var(--shadow-md);
-  }
-
-  &__group + &__group {
-    margin-top: 8px;
-  }
-
-  &__heading {
-    padding: 8px 24px 4px;
-    font-size: 0.72rem;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--text-muted);
-  }
 }
 
 .ojt-cms-split {

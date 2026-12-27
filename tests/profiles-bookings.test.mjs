@@ -140,3 +140,23 @@ test("Cal webhook logs one structured line per outcome without personal data", (
   }
   assert.doesNotMatch(src, /logOutcome\([^)]*attendee_(email|name)/, "webhook logs must not include attendee details");
 });
+
+test("admin shell: pinned desktop sidebar and an accessible mobile drawer", () => {
+  const jsx = read("src/components/admin/AdminLayout.jsx");
+  const scss = read("src/styles/site/_admin.scss");
+  assert.match(jsx, /lockScroll\(\)/, "drawer must lock page scroll");
+  assert.match(jsx, /unlockScroll\(\)/, "drawer must unlock page scroll on close");
+  assert.match(jsx, /event\.key === "Escape"/, "Escape must close the drawer");
+  assert.match(jsx, /aria-expanded=\{menuOpen\}/);
+  assert.match(jsx, /routeChangeStart/, "drawer closes on navigation");
+  assert.match(jsx, /ojt-admin-backdrop/);
+  assert.match(scss, /position: sticky;\s*top: 0;[\s\S]*?border-right/, "desktop sidebar must be sticky");
+  assert.match(scss, /&__nav \{[\s\S]*?overflow-y: auto/, "only the link list scrolls");
+  assert.match(scss, /\.ojt-admin-main \{\s*min-width: 0;/, "main column must not overflow the grid");
+});
+
+test("legacy settings screen never offers a downgrade for roles it cannot set", () => {
+  const src = read("src/pages/admin/settings.jsx");
+  assert.match(src, /Object\.values\(ROLES\)\.includes\(u\.role\)/);
+  assert.match(src, /Manage in Staff/);
+});
