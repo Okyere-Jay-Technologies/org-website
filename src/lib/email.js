@@ -28,7 +28,7 @@ export function contactEmailBody({ name, email, subject, message, reference }) {
     .join("\n");
 
   const bodyHtml = `<p><strong>Name:</strong> ${escapeHtml(name)}<br/><strong>Email:</strong> ${escapeHtml(email)}<br/><strong>Subject:</strong> ${escapeHtml(displaySubject)}</p><p>${escapeHtml(message).replace(/\n/g, "<br/>")}</p>`;
-  const html = wrapEmailHtml({ title: reference ? `Contact enquiry (${reference})` : "Contact enquiry", bodyHtml });
+  const html = wrapEmailHtml({ title: reference ? `Contact enquiry (${reference})` : "Contact enquiry", eyebrow: ["Enquiries", reference].filter(Boolean).join(" \u00b7 "), bodyHtml });
   return { text, html };
 }
 

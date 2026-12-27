@@ -40,10 +40,10 @@ export const site = {
   retentionDays: 180,
   // Company social profiles (https URLs). Empty entries are hidden. Editable in Admin > Company profile.
   socials: {
-    linkedin: "",
+    linkedin: "https://www.linkedin.com/company/okyere-jay-technologies",
     x: "",
-    facebook: "",
-    instagram: "",
+    facebook: "https://www.facebook.com/okyerejaytechnologies",
+    instagram: "https://www.instagram.com/okyerejaytechnologies/",
     youtube: "",
     tiktok: "",
     github: "",

@@ -48,51 +48,77 @@ export const DEFAULT_EMAIL_BRAND = {
   socials: [],
 };
 
-const BUTTON_STYLE =
-  "display:inline-block;padding:12px 24px;border-radius:999px;background:#024d62;color:#ffffff;text-decoration:none;font-weight:600;font-size:15px;";
+const INK = "#0a1317";
+const TEAL = "#024d62";
 const MUTED = "color:#4a5860;";
+const BUTTON_STYLE = `display:inline-block;padding:13px 28px;border-radius:999px;background:${TEAL};color:#ffffff;text-decoration:none;font-weight:600;font-size:15px;line-height:1.2;`;
+
+/** Social profiles with a PNG icon in public/brand/social (built by scripts/build-email-icons.mjs). */
+export const EMAIL_SOCIAL_ICONS = ["linkedin", "x", "facebook", "instagram", "youtube", "tiktok", "github", "threads", "whatsapp", "website"];
+
+/** Small label above the message, e.g. "Enquiry · OJT-MSG-123", so the subject is not repeated as a heading. */
+const CATEGORY_LABELS = {
+  careers: "Careers",
+  contact: "Enquiries",
+  auth: "Your account",
+  security: "Account security",
+  system: "Notification",
+  bookings: "Bookings",
+};
 
 /** A button plus the same address as plain text, for mail apps that block or break buttons. */
 function buttonWithFallback(label, url) {
-  return `<p style="margin:28px 0 8px;"><a href="${escapeHtml(url)}" style="${BUTTON_STYLE}">${escapeHtml(label)}</a></p>
-<p style="margin:0 0 4px;font-size:12px;${MUTED}">Button not working? Copy and paste this address into your browser:</p>
-<p style="margin:0 0 8px;font-size:12px;word-break:break-all;"><span style="color:#024d62;">${escapeHtml(url)}</span></p>`;
+  return `<table role="presentation" cellspacing="0" cellpadding="0" style="margin:28px 0 0;"><tr><td style="border-radius:999px;background:${TEAL};"><a href="${escapeHtml(url)}" style="${BUTTON_STYLE}">${escapeHtml(label)}</a></td></tr></table>
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:16px 0 0;"><tr><td style="padding:12px 14px;border-radius:10px;background:#f4f7f8;border:1px solid #e1e8eb;font-size:12px;line-height:1.55;${MUTED}">Button not working? Copy and paste this address into your browser:<br/><span style="color:${TEAL};word-break:break-all;">${escapeHtml(url)}</span></td></tr></table>`;
 }
 
 function signatureBlock(signature, brand) {
   if (!signature?.name) return "";
-  const lines = [
-    `<strong style="color:#0a1317;">${escapeHtml(signature.name)}</strong>`,
-    signature.title ? escapeHtml(signature.title) : "",
-    escapeHtml(brand.companyName),
-    [brand.phone, signature.email || brand.email].filter(Boolean).map(escapeHtml).join(" &middot; "),
-  ].filter(Boolean);
-  return `<table role="presentation" cellspacing="0" cellpadding="0" style="margin-top:28px;border-top:1px solid #e1e8eb;padding-top:18px;width:100%;"><tr><td style="font-size:14px;line-height:1.6;${MUTED}">${lines.join("<br/>")}</td></tr></table>`;
+  const contact = [brand.phone, signature.email || brand.email].filter(Boolean).map(escapeHtml).join(" &nbsp;&middot;&nbsp; ");
+  return `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin-top:32px;border-top:1px solid #e1e8eb;"><tr><td style="padding-top:20px;">
+<p style="margin:0 0 2px;font-size:13px;${MUTED}">Kind regards,</p>
+<table role="presentation" cellspacing="0" cellpadding="0"><tr><td style="border-left:3px solid ${TEAL};padding:2px 0 2px 12px;font-size:14px;line-height:1.55;${MUTED}">
+<strong style="display:block;font-size:15px;color:${INK};">${escapeHtml(signature.name)}</strong>${signature.title ? `${escapeHtml(signature.title)}<br/>` : ""}<span style="color:${TEAL};font-weight:600;letter-spacing:0.02em;">${escapeHtml(brand.companyName)}</span><br/>${contact}
+</td></tr></table></td></tr></table>`;
 }
 
-function socialsLine(socials) {
+/** Social profile icons (https links only). Profiles without an icon fall back to their name. */
+function socialIcons(socials, siteUrl) {
   const links = (socials ?? []).filter((s) => safeUrl(s.url).startsWith("https://"));
   if (!links.length) return "";
-  return `<p style="margin:0 0 8px;">${links
-    .map((s) => `<a href="${escapeHtml(safeUrl(s.url))}" style="color:#024d62;text-decoration:none;font-weight:600;">${escapeHtml(s.label)}</a>`)
-    .join(" &nbsp;&middot;&nbsp; ")}</p>`;
+  const cells = links
+    .map((s) => {
+      const href = escapeHtml(safeUrl(s.url));
+      const label = escapeHtml(s.label);
+      const inner = EMAIL_SOCIAL_ICONS.includes(s.key)
+        ? `<img src="${escapeHtml(`${siteUrl}/brand/social/${s.key}.png`)}" width="32" height="32" alt="${label}" style="display:block;border:0;width:32px;height:32px;" />`
+        : `<span style="color:${TEAL};font-weight:600;font-size:12px;">${label}</span>`;
+      return `<td style="padding:0 5px;"><a href="${href}" title="${label}" style="text-decoration:none;">${inner}</a></td>`;
+    })
+    .join("");
+  return `<table role="presentation" align="center" cellspacing="0" cellpadding="0" style="margin:0 auto 16px;"><tr>${cells}</tr></table>`;
 }
 
 /**
- * Wraps inner email HTML in the branded, responsive OJT email shell: logo header, optional
- * signature, social profiles, address and a short safety note. Every button also shows its
- * address as text. `expiryNote` explains when a one-time link stops working.
+ * Wraps inner email HTML in the branded, responsive OJT email shell: logo header with a small
+ * category label (the subject is not repeated in the body), optional signature, social icons,
+ * address and a short safety note. Every button also shows its address as text. `expiryNote`
+ * explains when a one-time link stops working; `preheader` is the inbox preview line.
  */
-export function wrapEmailHtml({ title, bodyHtml, companyName, supportEmail, actionLabel, actionUrl, footerNote, brand: brandIn, signature, expiryNote }) {
+export function wrapEmailHtml({ title, eyebrow, preheader, bodyHtml, companyName, supportEmail, actionLabel, actionUrl, footerNote, brand: brandIn, signature, expiryNote }) {
   const brand = { ...DEFAULT_EMAIL_BRAND, ...(brandIn ?? {}) };
   if (companyName) brand.companyName = companyName;
   if (supportEmail) brand.email = supportEmail;
   const siteUrl = safeUrl(brand.siteUrl).replace(/\/$/, "") || DEFAULT_EMAIL_BRAND.siteUrl;
+  const siteHost = siteUrl.replace(/^https:\/\//, "");
   const logoUrl = `${siteUrl}/brand/logo-lockup-dark.png`;
   const safeAction = actionUrl ? safeUrl(actionUrl) : "";
   const buttonBlock = safeAction && actionLabel ? buttonWithFallback(actionLabel, safeAction) : "";
   const expiryBlock = expiryNote
-    ? `<p style="margin:16px 0 0;padding:10px 14px;border-radius:8px;background:#f4f7f8;font-size:13px;${MUTED}">${escapeHtml(expiryNote)}</p>`
+    ? `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:16px 0 0;"><tr><td style="padding:12px 14px;border-radius:10px;background:#fff8e6;border:1px solid #f1dfae;font-size:13px;line-height:1.55;color:#6b5200;"><strong>Link expiry:</strong> ${escapeHtml(expiryNote)}</td></tr></table>`
+    : "";
+  const preview = preheader
+    ? `<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;mso-hide:all;">${escapeHtml(preheader)}${"&#8199;&#847;".repeat(40)}</div>`
     : "";
 
   return `<!DOCTYPE html>
@@ -101,23 +127,34 @@ export function wrapEmailHtml({ title, bodyHtml, companyName, supportEmail, acti
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <meta name="color-scheme" content="light" />
+  <meta name="supported-color-schemes" content="light" />
   <title>${escapeHtml(title)}</title>
+  <style>
+    @media (max-width: 620px) {
+      .ojt-pad { padding-left: 22px !important; padding-right: 22px !important; }
+      .ojt-outer { padding: 12px 8px !important; }
+      .ojt-head td { display: block !important; width: 100% !important; }
+      .ojt-eyebrow { text-align: left !important; padding-top: 12px !important; white-space: normal !important; }
+    }
+  </style>
 </head>
-<body style="margin:0;padding:0;background:#f4f7f8;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#0f1c22;">
-  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f4f7f8;padding:32px 16px;">
+<body style="margin:0;padding:0;background:#eef3f5;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#0f1c22;-webkit-text-size-adjust:100%;">
+  ${preview}
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" class="ojt-outer" style="background:#eef3f5;padding:32px 16px;">
     <tr>
       <td align="center">
-        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:600px;background:#ffffff;border-radius:14px;border:1px solid #e1e8eb;overflow:hidden;">
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:600px;background:#ffffff;border-radius:16px;border:1px solid #dde6ea;overflow:hidden;">
           <tr>
-            <td style="background:#0a1317;padding:22px 32px;">
-              <a href="${escapeHtml(siteUrl)}" style="text-decoration:none;">
-                <img src="${escapeHtml(logoUrl)}" width="168" height="45" alt="${escapeHtml(brand.companyName)}" style="display:block;border:0;height:45px;width:168px;color:#ffffff;font-size:14px;font-weight:700;letter-spacing:0.08em;" />
-              </a>
+            <td class="ojt-pad" style="background:${INK};padding:22px 36px;">
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" class="ojt-head"><tr>
+                <td style="vertical-align:middle;"><a href="${escapeHtml(siteUrl)}" style="text-decoration:none;"><img src="${escapeHtml(logoUrl)}" width="168" height="45" alt="${escapeHtml(brand.companyName)}" style="display:block;border:0;height:45px;width:168px;color:#ffffff;font-size:14px;font-weight:700;letter-spacing:0.08em;" /></a></td>
+                ${eyebrow ? `<td align="right" class="ojt-eyebrow" style="vertical-align:middle;white-space:nowrap;font-size:11px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:#7fd3e6;">${escapeHtml(eyebrow)}</td>` : ""}
+              </tr></table>
             </td>
           </tr>
+          <tr><td style="height:4px;line-height:4px;font-size:0;background:${TEAL};background-image:linear-gradient(90deg,${TEAL},#0a8fa8);">&nbsp;</td></tr>
           <tr>
-            <td style="padding:32px;font-size:15px;line-height:1.65;color:#0f1c22;">
-              <h1 style="margin:0 0 18px;font-size:22px;line-height:1.3;color:#0a1317;">${escapeHtml(title)}</h1>
+            <td class="ojt-pad" style="padding:36px 36px 32px;font-size:15px;line-height:1.7;color:#0f1c22;">
               ${bodyHtml}
               ${buttonBlock}
               ${expiryBlock}
@@ -125,11 +162,12 @@ export function wrapEmailHtml({ title, bodyHtml, companyName, supportEmail, acti
             </td>
           </tr>
           <tr>
-            <td style="padding:22px 32px;background:#f4f7f8;border-top:1px solid #e1e8eb;font-size:12px;line-height:1.6;${MUTED}">
-              ${socialsLine(brand.socials)}
-              <p style="margin:0 0 6px;"><strong>${escapeHtml(brand.companyName)}</strong> &middot; ${escapeHtml(brand.tagline)}<br/>${escapeHtml(brand.address)}</p>
-              <p style="margin:0 0 6px;"><a href="${escapeHtml(siteUrl)}" style="color:#024d62;">${escapeHtml(siteUrl.replace(/^https:\/\//, ""))}</a> &middot; <a href="mailto:${escapeHtml(brand.email)}" style="color:#024d62;">${escapeHtml(brand.email)}</a>${brand.phone ? ` &middot; ${escapeHtml(brand.phone)}` : ""}</p>
-              <p style="margin:0;">For your safety: we never ask for passwords or payment details by email, and our links only lead to ${escapeHtml(siteUrl.replace(/^https:\/\//, ""))} or cal.com.${footerNote ? ` ${escapeHtml(footerNote)}.` : ""}</p>
+            <td class="ojt-pad" align="center" style="padding:26px 36px 28px;background:#f4f7f8;border-top:1px solid #e1e8eb;font-size:12px;line-height:1.65;text-align:center;${MUTED}">
+              ${socialIcons(brand.socials, siteUrl)}
+              <p style="margin:0 0 4px;font-size:13px;"><strong style="color:${INK};letter-spacing:0.04em;">${escapeHtml(brand.companyName)}</strong></p>
+              <p style="margin:0 0 4px;">${escapeHtml(brand.tagline)}<br/>${escapeHtml(brand.address)}</p>
+              <p style="margin:0 0 14px;"><a href="${escapeHtml(siteUrl)}" style="color:${TEAL};text-decoration:none;font-weight:600;">${escapeHtml(siteHost)}</a> &nbsp;&middot;&nbsp; <a href="mailto:${escapeHtml(brand.email)}" style="color:${TEAL};text-decoration:none;">${escapeHtml(brand.email)}</a>${brand.phone ? ` &nbsp;&middot;&nbsp; ${escapeHtml(brand.phone)}` : ""}</p>
+              <p style="margin:0;font-size:11px;color:#6b7a82;">For your safety: we never ask for passwords or payment details by email, and our links only lead to ${escapeHtml(siteHost)} or cal.com.${footerNote ? ` ${escapeHtml(footerNote)}.` : ""}</p>
             </td>
           </tr>
         </table>
@@ -358,6 +396,23 @@ export const LINK_EXPIRY_NOTES = {
   staff_invitation: "For your security this link works once and expires within 24 hours. If it has expired, ask your administrator to send a new invitation.",
 };
 
+function emailEyebrow(template, vars) {
+  const label = template.key?.startsWith("booking") ? CATEGORY_LABELS.bookings : CATEGORY_LABELS[template.category] ?? "";
+  // Only enquiry and application emails carry a reference; account emails never show one.
+  const reference = template.category === "contact" ? vars.message_reference : template.category === "careers" ? vars.application_reference : "";
+  return [label, reference].filter(Boolean).join(" \u00b7 ");
+}
+
+/** Inbox preview text: the first real sentence of the plain-text body, skipping the greeting. */
+function previewLine(text) {
+  const line = String(text ?? "")
+    .split(/\n+/)
+    .map((l) => l.trim())
+    // Skip the greeting and any line holding a link (scheme:...), so no URL reaches the preview.
+    .find((l) => l && !/^(hi|hello|dear)\b.*,$/i.test(l) && !/[a-z][\w+.-]*:(?!\s)/i.test(l));
+  return line ? (line.length > 140 ? `${line.slice(0, 137)}...` : line) : "";
+}
+
 /**
  * Renders a template (custom DB override or built-in default) with placeholders,
  * returning { subject, html, text }.
@@ -375,6 +430,8 @@ export function renderEmailTemplate(template, variables = {}, { brand, signature
   const rawBodyHtml = interpolate(template.html_body, htmlVars, { escape: true }).replace(/\n/g, "<br/>");
   const html = wrapEmailHtml({
     title: subject,
+    eyebrow: emailEyebrow(template, vars),
+    preheader: previewLine(interpolate(template.text_body, vars, { escape: false })),
     bodyHtml: rawBodyHtml,
     companyName: vars.company_name,
     supportEmail: vars.support_email,

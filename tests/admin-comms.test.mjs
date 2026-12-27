@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { DEFAULT_EMAIL_TEMPLATES, LINK_EXPIRY_NOTES, renderEmailTemplate } from "../src/lib/email/templates.js";
+import { existsSync, readFileSync } from "node:fs";
+import { DEFAULT_EMAIL_TEMPLATES, EMAIL_SOCIAL_ICONS, LINK_EXPIRY_NOTES, renderEmailTemplate } from "../src/lib/email/templates.js";
 import { POST_CATEGORIES, posts } from "../src/data/posts.js";
 import { UPLOAD_FOLDERS } from "../src/lib/imageType.js";
 
@@ -21,6 +21,24 @@ test("enquiry reply email: reference in subject, logo, signature, socials, copya
   assert.ok(out.html.includes("Thanks &lt;b&gt;Ama&lt;/b&gt;<br/>Line two"), "reply text escaped, line breaks kept");
   assert.ok(out.html.includes("we never ask for passwords"), "safety note");
   assert.ok(out.text.includes("John Okyere") && out.text.includes("OJT-MSG-123"));
+});
+
+test("email shell: subject not repeated as a heading, social icons as PNG, preview line", () => {
+  const out = renderEmailTemplate(
+    DEFAULT_EMAIL_TEMPLATES.contact_acknowledgement,
+    { user_name: "Ama", message_reference: "OJT-MSG-9" },
+    { brand: { siteUrl: "https://www.okyerejayconsult.tech", socials: [{ key: "linkedin", label: "LinkedIn", url: "https://linkedin.com/company/ojt" }, { key: "website", label: "Website", url: "https://example.org" }] } },
+  );
+  assert.ok(!/<h1\b/.test(out.html), "no heading repeating the subject");
+  assert.ok(out.html.includes(`<title>${out.subject.replace(/\(/g, "(")}</title>`), "subject kept only in <title>");
+  assert.ok(out.html.includes("Enquiries \u00b7 OJT-MSG-9"), "category label with reference");
+  assert.ok(out.html.includes('src="https://www.okyerejayconsult.tech/brand/social/linkedin.png"') && out.html.includes('alt="LinkedIn"'), "PNG social icon with alt text");
+  assert.ok(!out.html.includes(".svg"), "no SVG images in email");
+  assert.ok(/display:none[^>]*>Thank you for contacting/.test(out.html), "preview line skips the greeting");
+});
+
+test("every social icon used in emails exists as a PNG", () => {
+  for (const key of EMAIL_SOCIAL_ICONS) assert.ok(existsSync(`public/brand/social/${key}.png`), key);
 });
 
 test("one-time link emails say when the link expires", () => {
