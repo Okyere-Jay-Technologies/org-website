@@ -1501,3 +1501,468 @@ $admin-topbar-h: 56px;
 .ojt-call-form {
   margin-top: 18px;
 }
+
+// ---------------------------------------------------------------------------------------------
+// Admin look v2: denser, calmer and more distinctive. Smaller headings, tighter cards and inputs,
+// a faint dot grid behind the content, frosted sticky page headers and a brand gradient accent.
+// Scoped to the admin shell so the public site is unaffected.
+// ---------------------------------------------------------------------------------------------
+$admin-accent: linear-gradient(135deg, #024d62 0%, #0a7f95 55%, #19a7a0 100%);
+
+.ojt-admin-main {
+  padding: clamp(1rem, 0.6rem + 1.4vw, 2rem) clamp(1rem, 0.5rem + 1.8vw, 2.25rem) 3rem;
+  background-image: radial-gradient(color-mix(in srgb, var(--text) 7%, transparent) 1px, transparent 1px);
+  background-size: 22px 22px;
+  background-attachment: fixed;
+
+  > * {
+    max-width: 1320px;
+  }
+
+  .ojt-admin-h1,
+  > h1,
+  .ojt-cms__header h1 {
+    font-size: clamp(1.4rem, 1.15rem + 0.9vw, 1.85rem);
+    letter-spacing: -0.02em;
+    margin-bottom: 0;
+  }
+
+  .ojt-cms__header {
+    display: flex;
+    align-items: center;
+    gap: 10px 14px;
+    margin-bottom: 16px;
+
+    > .ojt-admin-h1:first-child,
+    > div:first-child {
+      margin-right: auto;
+    }
+
+    @media (min-width: $admin-bp) {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      margin: calc(-1 * clamp(1rem, 0.6rem + 1.4vw, 2rem)) 0 16px;
+      padding: 14px 0 12px;
+      background: color-mix(in srgb, var(--bg) 82%, transparent);
+      backdrop-filter: saturate(1.4) blur(10px);
+      border-bottom: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+    }
+  }
+
+  .ojt-cms-intro,
+  .ojt-capability__text {
+    font-size: var(--text-sm);
+  }
+
+  .ojt-cms-intro {
+    max-width: 78ch;
+    margin: 0 0 14px;
+    color: var(--text-muted);
+  }
+
+  .ojt-cms-notice {
+    padding: 10px 14px;
+    border: 0;
+    border-left: 3px solid var(--brand);
+    border-radius: 10px;
+    background-color: var(--brand-tint);
+    font-size: var(--text-sm);
+
+    + * { margin-top: 14px; }
+  }
+
+  // Cards and panels
+  .ojt-cms-panel,
+  .ojt-cms-card {
+    gap: 12px;
+    padding: 16px 18px;
+    border-radius: 14px;
+    background-color: var(--surface-raised);
+    box-shadow: 0 1px 2px rgba(10, 19, 23, 0.04);
+    transition: border-color var(--duration) var(--ease), box-shadow var(--duration) var(--ease);
+
+    &:focus-within {
+      border-color: color-mix(in srgb, var(--brand) 45%, var(--border));
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 12%, transparent);
+    }
+  }
+
+  .ojt-cms-card__head h2,
+  .ojt-cms-h2 {
+    font-size: var(--text-base);
+    font-weight: 650;
+  }
+
+  .ojt-cms-cards {
+    gap: 14px;
+    margin-top: 14px;
+
+    @media (min-width: 1440px) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .ojt-cms-grid-2 {
+    gap: 14px;
+  }
+
+  // Fields: compact, rounded, clear focus
+  .ojt-field {
+    gap: 5px;
+
+    input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+    select,
+    textarea {
+      min-height: 40px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: var(--text-sm);
+    }
+  }
+
+  .ojt-field__label {
+    font-size: var(--text-xs);
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+
+  .ojt-cms-help,
+  .ojt-field__hint {
+    font-size: var(--text-xs);
+  }
+
+  // Buttons
+  .ojt-cms-btn {
+    min-height: 34px;
+    padding: 6px 14px;
+    border-radius: 10px;
+    font-size: var(--text-sm);
+  }
+
+  .ojt-cms-btn--primary {
+    background: $admin-accent;
+    border-color: transparent;
+    box-shadow: 0 1px 2px rgba(2, 77, 98, 0.25);
+
+    &:hover:not(:disabled) {
+      filter: brightness(1.07);
+    }
+  }
+
+  // Tables
+  .ojt-cms-table-wrap {
+    border-radius: 14px;
+    background: var(--surface-raised);
+  }
+
+  .ojt-cms-table {
+    th {
+      padding-block: 10px;
+      font-size: var(--text-xs);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    td {
+      padding-block: 10px;
+      font-size: var(--text-sm);
+    }
+
+    tbody tr {
+      transition: background-color var(--duration) var(--ease);
+
+      &:hover { background-color: color-mix(in srgb, var(--brand-tint) 55%, transparent); }
+    }
+  }
+
+  .ojt-cms-tab {
+    min-height: 32px;
+    font-size: var(--text-sm);
+  }
+}
+
+// Sidebar accent: brand gradient on the active link marker and the logo tile
+.ojt-admin-sidebar__nav a.is-active {
+  position: relative;
+
+  &::before {
+    content: "";
+    position: absolute;
+    left: -10px;
+    top: 8px;
+    bottom: 8px;
+    width: 3px;
+    border-radius: 0 3px 3px 0;
+    background: $admin-accent;
+  }
+}
+
+.ojt-admin-sidebar__mark {
+  background: $admin-accent;
+  box-shadow: 0 4px 12px rgba(2, 77, 98, 0.25);
+}
+
+// Dashboard
+.ojt-dash {
+  display: grid;
+  gap: 18px;
+
+  &__hero {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px 24px;
+    overflow: hidden;
+    padding: clamp(18px, 1rem + 1.2vw, 28px);
+    border-radius: 18px;
+    background: $admin-accent;
+    color: #fff;
+    box-shadow: 0 12px 30px -12px rgba(2, 77, 98, 0.55);
+
+    // Soft rings for depth
+    &::after {
+      content: "";
+      position: absolute;
+      right: -80px;
+      top: -120px;
+      width: 320px;
+      height: 320px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.16), transparent 65%);
+      pointer-events: none;
+    }
+
+    > * { position: relative; z-index: 1; }
+  }
+
+  &__date {
+    margin: 0 0 4px;
+    font-size: var(--text-xs);
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    opacity: 0.8;
+  }
+
+  &__title {
+    margin: 0;
+    color: #fff;
+    font-size: clamp(1.4rem, 1.1rem + 1vw, 2rem);
+    letter-spacing: -0.02em;
+  }
+
+  &__sub {
+    margin: 6px 0 0;
+    font-size: var(--text-sm);
+    opacity: 0.9;
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  &__action {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 34px;
+    padding: 6px 12px;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.12);
+    color: #fff;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    backdrop-filter: blur(6px);
+    transition: background-color var(--duration) var(--ease), transform var(--duration) var(--ease);
+
+    &:hover { background: rgba(255, 255, 255, 0.22); transform: translateY(-1px); }
+    &:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  }
+
+  &__stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__stat {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    grid-template-areas: "icon num" "icon label";
+    align-items: center;
+    column-gap: 12px;
+    padding: 14px 16px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--surface-raised);
+    color: var(--text);
+    transition: transform var(--duration) var(--ease), border-color var(--duration) var(--ease), box-shadow var(--duration) var(--ease);
+
+    &:hover {
+      transform: translateY(-2px);
+      border-color: color-mix(in srgb, var(--brand) 40%, var(--border));
+      box-shadow: 0 8px 20px -12px rgba(2, 77, 98, 0.45);
+    }
+
+    &.is-hot .ojt-dash__stat-icon { background: $admin-accent; color: #fff; }
+  }
+
+  &__stat-icon {
+    grid-area: icon;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: var(--brand-tint);
+    color: var(--brand);
+  }
+
+  &__stat-num {
+    grid-area: num;
+    font-size: 1.5rem;
+    font-weight: 700;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__stat-label {
+    grid-area: label;
+    font-size: var(--text-xs);
+    color: var(--text-muted);
+  }
+
+  &__panels {
+    display: grid;
+    gap: 12px;
+
+    @media (min-width: 960px) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  &__panel {
+    padding: 14px 16px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--surface-raised);
+
+    header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 8px;
+
+      h2 { margin: 0; font-size: var(--text-base); }
+      a { font-size: var(--text-xs); color: var(--brand); font-weight: 600; }
+    }
+
+    ul { display: grid; margin: 0; padding: 0; list-style: none; }
+
+    li {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      min-width: 0;
+      padding: 8px 0;
+      border-top: 1px solid var(--border);
+      font-size: var(--text-sm);
+
+      &:first-child { border-top: 0; }
+    }
+  }
+
+  &__when {
+    flex: none;
+    min-width: 150px;
+    color: var(--brand);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__who {
+    flex: none;
+    max-width: 45%;
+    overflow: hidden;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__what {
+    min-width: 0;
+    overflow: hidden;
+    color: var(--text-muted);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__dot {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    margin-left: 6px;
+    border-radius: 50%;
+    background: #e8590c;
+    vertical-align: middle;
+  }
+
+  &__empty {
+    margin: 0;
+    font-size: var(--text-sm);
+    color: var(--text-muted);
+  }
+
+  &__h2 {
+    margin: 0 0 10px;
+    font-size: var(--text-xs);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  &__shortcuts {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__shortcut {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface-raised);
+    color: var(--text);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    transition: border-color var(--duration) var(--ease), color var(--duration) var(--ease), transform var(--duration) var(--ease);
+
+    .ojt-nav-icon { color: var(--brand); flex: none; }
+
+    &:hover {
+      border-color: color-mix(in srgb, var(--brand) 45%, var(--border));
+      color: var(--brand);
+      transform: translateY(-1px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &__action, &__stat, &__shortcut { transition: none; &:hover { transform: none; } }
+  }
+}
