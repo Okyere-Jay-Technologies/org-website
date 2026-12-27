@@ -9,10 +9,42 @@
 import { getSupabaseAdminClient } from "@/lib/supabase/server";
 import { stripHeaderControlChars } from "@/lib/security";
 import { classifySmtpError, getEmailProvider } from "./provider.js";
-import { DEFAULT_EMAIL_TEMPLATES, renderEmailTemplate } from "./templates";
+import { DEFAULT_EMAIL_BRAND, DEFAULT_EMAIL_TEMPLATES, renderEmailTemplate } from "./templates";
+import { socialLinks } from "@/data/site";
 
 const RESEND_URL = "https://api.resend.com/emails";
 const DEFAULT_MAX_ATTEMPTS = 3;
+
+let brandCache = { at: 0, value: null };
+
+/**
+ * Company details for the email shell: the live Company profile (socials, phone, address) when the
+ * CMS is reachable, otherwise the built-in defaults. Cached for 5 minutes.
+ */
+export async function getEmailBrand() {
+  if (brandCache.value && Date.now() - brandCache.at < 5 * 60_000) return brandCache.value;
+  let brand = DEFAULT_EMAIL_BRAND;
+  try {
+    const { getSite } = await import("@/lib/content");
+    const site = await getSite();
+    if (site) {
+      brand = {
+        ...DEFAULT_EMAIL_BRAND,
+        companyName: site.name || DEFAULT_EMAIL_BRAND.companyName,
+        tagline: site.tagline || DEFAULT_EMAIL_BRAND.tagline,
+        siteUrl: process.env.NEXT_PUBLIC_SITE_URL || site.url || DEFAULT_EMAIL_BRAND.siteUrl,
+        email: site.email || DEFAULT_EMAIL_BRAND.email,
+        phone: site.phone?.display || DEFAULT_EMAIL_BRAND.phone,
+        address: site.address ? [site.address.street, site.address.city, site.address.country].filter(Boolean).join(", ") : DEFAULT_EMAIL_BRAND.address,
+        socials: socialLinks(site.socials),
+      };
+    }
+  } catch {
+    // CMS unreachable: the defaults still give a complete, branded email.
+  }
+  brandCache = { at: Date.now(), value: brand };
+  return brand;
+}
 
 export async function resolveTemplate(templateKey) {
   const fallback = DEFAULT_EMAIL_TEMPLATES[templateKey];
@@ -144,6 +176,8 @@ export async function sendTemplatedEmail({
   // They are never written to email_logs, and such emails are not auto-retried
   // because a retry could not rebuild the link.
   redactVariables = [],
+  // { name, title, email } of the staff member sending a personal reply.
+  signature = null,
 }) {
   const supabase = getSupabaseAdminClient();
 
@@ -167,7 +201,7 @@ export async function sendTemplatedEmail({
     return { ok: false, status: "failed", error: `Unknown email template: ${templateKey}` };
   }
 
-  const rendered = renderEmailTemplate(template, variables);
+  const rendered = renderEmailTemplate(template, variables, { brand: await getEmailBrand(), signature });
   const delivery = await sendRawEmail({
     from,
     to,
@@ -211,7 +245,8 @@ export async function sendTemplatedEmail({
             attempts: 1,
             max_attempts: DEFAULT_MAX_ATTEMPTS,
             next_retry_at: nextRetryAt,
-            metadata: { ...metadata, variables: loggedVariables },
+            // Signature and reply-to let a retry rebuild a personal reply exactly.
+            metadata: { ...metadata, variables: loggedVariables, ...(signature ? { signature } : {}), ...(replyTo ? { replyTo } : {}) },
           },
           { onConflict: "idempotency_key" },
         )
@@ -256,12 +291,12 @@ export async function processEmailRetries({ limit = 20 } = {}) {
       failed++;
       continue;
     }
-    const rendered = renderEmailTemplate(template, row.metadata?.variables ?? {});
+    const rendered = renderEmailTemplate(template, row.metadata?.variables ?? {}, { brand: await getEmailBrand(), signature: row.metadata?.signature ?? null });
     const scrubbedMetadata = {
       ...(row.metadata ?? {}),
       variables: { ...(row.metadata?.variables ?? {}), message_body: undefined },
     };
-    const res = await sendRawEmail({ from, to: row.recipient, subject: rendered.subject, text: rendered.text, html: rendered.html });
+    const res = await sendRawEmail({ from, to: row.recipient, subject: rendered.subject, text: rendered.text, html: rendered.html, replyTo: row.metadata?.replyTo });
     const attempts = (row.attempts ?? 1) + 1;
     if (res.ok) {
       await supabase.from("email_logs").update({ status: "accepted", provider_id: res.providerId ?? null, error_message: null, attempts, next_retry_at: null, metadata: scrubbedMetadata }).eq("id", row.id);

@@ -7,7 +7,7 @@
  *      staff as active, starts an admin session and redirects to /admin/profile?reset=1 so the
  *      user sets a password. A verified account that is not active staff gets no admin session.
  */
-import { CONFIRM_TYPES } from "@/lib/supabase/authLinks";
+import { CONFIRM_TYPES, confirmLinkProblem } from "@/lib/supabase/authLinks";
 import { escapeHtml } from "@/lib/email/templates";
 import { rateLimit } from "@/lib/rateLimit";
 import { appendSetCookie, createAdminSession, sessionCookie } from "@/lib/adminSession";
@@ -18,11 +18,15 @@ import { getSupabaseAdminClient, getSupabaseServerClient } from "@/lib/supabase/
 const limiter = rateLimit({ name: "auth-confirm", window: 15 * 60_000, max: 20 });
 const TOKEN_RE = /^[A-Za-z0-9_-]{16,256}$/;
 
+// Links carry a signed expiry (exp, sig); an expired or altered link is refused before Supabase.
 function readParams(source) {
   const type = String(source?.type ?? "");
   const tokenHash = String(source?.token_hash ?? "");
+  const exp = String(source?.exp ?? "");
+  const sig = String(source?.sig ?? "");
   if (!CONFIRM_TYPES.includes(type) || !TOKEN_RE.test(tokenHash)) return null;
-  return { type, tokenHash };
+  if (confirmLinkProblem({ type, tokenHash, exp, sig })) return null;
+  return { type, tokenHash, exp, sig };
 }
 
 function sendPage(res, status, title, bodyHtml) {
@@ -61,6 +65,8 @@ export default async function handler(req, res) {
 <form method="post" action="/api/auth/confirm">
 <input type="hidden" name="type" value="${escapeHtml(params.type)}">
 <input type="hidden" name="token_hash" value="${escapeHtml(params.tokenHash)}">
+<input type="hidden" name="exp" value="${escapeHtml(params.exp)}">
+<input type="hidden" name="sig" value="${escapeHtml(params.sig)}">
 <button type="submit">Continue</button></form>`,
     );
   }

@@ -8,16 +8,41 @@
  * based SSR session cannot consume. admin.generateLink returns a hashed token WITHOUT sending
  * mail; /api/auth/confirm then verifies it server-side and sets the session cookie.
  */
+import { createHmac, timingSafeEqual } from "node:crypto";
 import { sendTemplatedEmail } from "@/lib/email/service";
 
 export const CONFIRM_TYPES = ["recovery", "invite"];
+/** How long an emailed link works. Supabase's own one-time token may expire sooner. */
+export const LINK_LIFETIME_MS = { recovery: 60 * 60_000, invite: 24 * 60 * 60_000 };
+
+function linkKey(env = process.env) {
+  return env.AUTH_LINK_SECRET || env.SUPABASE_SERVICE_ROLE_KEY || "";
+}
+
+/** HMAC over type, token and expiry, so the expiry in the link cannot be changed. */
+export function signConfirmLink(type, tokenHash, exp, env = process.env) {
+  return createHmac("sha256", linkKey(env)).update(`auth-link:${type}:${tokenHash}:${exp}`).digest("base64url");
+}
+
+/** Returns null when the link is genuine and unexpired, otherwise "expired" or "invalid". */
+export function confirmLinkProblem({ type, tokenHash, exp, sig }, now = Date.now(), env = process.env) {
+  const expiry = Number(exp);
+  if (!linkKey(env) || !Number.isFinite(expiry) || typeof sig !== "string" || !/^[A-Za-z0-9_-]{43}$/.test(sig)) return "invalid";
+  const expected = Buffer.from(signConfirmLink(type, tokenHash, expiry, env));
+  const given = Buffer.from(sig);
+  if (expected.length !== given.length || !timingSafeEqual(expected, given)) return "invalid";
+  if (expiry * 1000 <= now || expiry * 1000 - now > (LINK_LIFETIME_MS[type] ?? 0) + 60_000) return "expired";
+  return null;
+}
 
 export function getSiteUrl() {
   return (process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.okyerejayconsult.tech").replace(/\/+$/, "");
 }
 
-export function buildConfirmUrl(type, tokenHash) {
-  return `${getSiteUrl()}/api/auth/confirm?type=${encodeURIComponent(type)}&token_hash=${encodeURIComponent(tokenHash)}`;
+export function buildConfirmUrl(type, tokenHash, now = Date.now()) {
+  const exp = Math.floor((now + (LINK_LIFETIME_MS[type] ?? 0)) / 1000);
+  const sig = signConfirmLink(type, tokenHash, exp);
+  return `${getSiteUrl()}/api/auth/confirm?type=${encodeURIComponent(type)}&token_hash=${encodeURIComponent(tokenHash)}&exp=${exp}&sig=${sig}`;
 }
 
 /**
