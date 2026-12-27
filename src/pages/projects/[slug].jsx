@@ -116,11 +116,11 @@ export default function ProjectPage({ project }) {
 
 export async function getStaticPaths() {
   const projects = await getProjects();
-  return { paths: projects.map((project) => ({ params: { slug: project.slug } })), fallback: false };
+  return { paths: projects.map((project) => ({ params: { slug: project.slug } })), fallback: "blocking" }; // pages added in the admin after a deploy render on first visit
 }
 
 export async function getStaticProps({ params }) {
   const project = await getProject(params.slug);
-  if (!project) return { notFound: true };
+  if (!project) return { notFound: true, revalidate: 60 }; // a slug created later is found within a minute
   return pageProps({ project });
 }

@@ -92,11 +92,11 @@ export default function PostPage({ post }) {
 
 export async function getStaticPaths() {
   const posts = await getPosts();
-  return { paths: posts.map((post) => ({ params: { slug: post.slug } })), fallback: false };
+  return { paths: posts.map((post) => ({ params: { slug: post.slug } })), fallback: "blocking" }; // pages added in the admin after a deploy render on first visit
 }
 
 export async function getStaticProps({ params }) {
   const post = await getPost(params.slug);
-  if (!post) return { notFound: true };
+  if (!post) return { notFound: true, revalidate: 60 }; // a slug created later is found within a minute
   return pageProps({ post });
 }

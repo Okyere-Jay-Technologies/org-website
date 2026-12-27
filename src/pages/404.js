@@ -45,5 +45,7 @@ export default function NotFound() {
 }
 
 export async function getStaticProps() {
-  return pageProps();
+  // Error pages are built once; no time-based refresh.
+  const { props } = await pageProps();
+  return { props };
 }

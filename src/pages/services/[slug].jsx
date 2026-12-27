@@ -102,11 +102,11 @@ export default function ServicePage({ service, process }) {
 
 export async function getStaticPaths() {
   const services = await getServices();
-  return { paths: services.map((service) => ({ params: { slug: service.slug } })), fallback: false };
+  return { paths: services.map((service) => ({ params: { slug: service.slug } })), fallback: "blocking" }; // pages added in the admin after a deploy render on first visit
 }
 
 export async function getStaticProps({ params }) {
   const [service, company] = await Promise.all([getService(params.slug), getPage("company")]);
-  if (!service) return { notFound: true };
+  if (!service) return { notFound: true, revalidate: 60 }; // a slug created later is found within a minute
   return pageProps({ service, process: company.process });
 }

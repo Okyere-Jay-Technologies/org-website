@@ -165,6 +165,11 @@ export async function getLayoutData() {
 }
 
 /** Standard getStaticProps result: layout data plus page props. */
+/**
+ * Props for every public page. Admin saves refresh pages at once (/api/revalidate); the 5-minute
+ * revalidate is a safety net so an edit always appears even if that call was missed.
+ */
+export const REVALIDATE_SECONDS = 300;
 export async function pageProps(props = {}) {
-  return { props: { layout: await getLayoutData(), ...props } };
+  return { props: { layout: await getLayoutData(), ...props }, revalidate: REVALIDATE_SECONDS };
 }

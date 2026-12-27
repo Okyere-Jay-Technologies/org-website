@@ -80,11 +80,11 @@ export default function RolePage({ role }) {
 
 export async function getStaticPaths() {
   const roles = await getRoles();
-  return { paths: roles.map((r) => ({ params: { slug: r.slug } })), fallback: false };
+  return { paths: roles.map((r) => ({ params: { slug: r.slug } })), fallback: "blocking" }; // pages added in the admin after a deploy render on first visit
 }
 
 export async function getStaticProps({ params }) {
   const role = await getRole(params.slug);
-  if (!role) return { notFound: true };
+  if (!role) return { notFound: true, revalidate: 60 }; // a slug created later is found within a minute
   return pageProps({ role });
 }
