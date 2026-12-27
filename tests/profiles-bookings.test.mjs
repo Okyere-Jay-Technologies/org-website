@@ -160,3 +160,11 @@ test("legacy settings screen never offers a downgrade for roles it cannot set", 
   assert.match(src, /Object\.values\(ROLES\)\.includes\(u\.role\)/);
   assert.match(src, /Manage in Staff/);
 });
+
+test("repository methods that return a Supabase query are async, so .catch() works on them", () => {
+  const src = readFileSync(new URL("../src/lib/supabase/cms.js", import.meta.url), "utf8");
+  // A method like `upsert: (row) =>\n    db().from(...)` returns a bare query builder: awaitable but with no .catch().
+  const bare = [...src.matchAll(/^\s+(\w+): \([^)]*\) =>\s*\n\s*db\(\)/gm)].map((m) => m[1]);
+  assert.deepEqual(bare, [], `non-async repository methods: ${bare.join(", ")}`);
+  assert.match(src, /upsert: async \(row\) =>\s*\n\s*db\(\)\.from\("bookings"\)/);
+});

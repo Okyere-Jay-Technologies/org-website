@@ -3,6 +3,8 @@
  */
 import { getSupabaseAdminClient } from "./server";
 
+// Every repository method is async so callers get a real Promise. A bare Supabase query builder
+// can be awaited but has no .catch(), so `repo.method().catch(...)` on one throws a TypeError.
 function db() {
   const client = getSupabaseAdminClient();
   if (!client) throw new Error("Supabase service role client is not configured.");
@@ -50,15 +52,15 @@ export async function logAudit({ user = null, role = null, action, table, record
 
 export const siteSettings = {
   list: () => listRows("site_settings", { orderBy: "key", ascending: true }),
-  upsert: (key, value) =>
+  upsert: async (key, value) =>
     db().from("site_settings").upsert({ key, value, updated_at: new Date().toISOString() }, { onConflict: "key" }).select().single(),
 };
 
 export const bookings = {
   list: () => listRows("bookings", { orderBy: "start_time", ascending: false }),
-  upsert: (row) =>
+  upsert: async (row) =>
     db().from("bookings").upsert({ ...row, updated_at: new Date().toISOString() }, { onConflict: "cal_uid" }).select().single(),
-  markRescheduled: (uid) =>
+  markRescheduled: async (uid) =>
     db().from("bookings").update({ status: "rescheduled", updated_at: new Date().toISOString() }).eq("cal_uid", uid),
 };
 
