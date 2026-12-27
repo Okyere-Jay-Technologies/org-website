@@ -89,12 +89,13 @@ test("timeoutFetch attaches an abort signal and times out", async () => {
   clearTimeout(keepAlive);
 });
 
-test("auth cookies are Secure in production, SameSite=Lax and expire without refresh", () => {
+test("auth cookies are Secure in production, SameSite=Lax, httpOnly and end with the browser", () => {
   assert.equal(authCookieOptions({ NODE_ENV: "production" }).secure, true);
   assert.equal(authCookieOptions({ NODE_ENV: "development" }).secure, false);
   const opts = authCookieOptions({ NODE_ENV: "production" });
   assert.equal(opts.sameSite, "lax");
-  assert.ok(opts.maxAge > 0 && opts.maxAge <= 24 * 60 * 60);
+  assert.equal(opts.httpOnly, true);
+  assert.equal(opts.maxAge, undefined, "no persistent expiry");
 });
 
 test("public form and auth APIs use the shared async limiter", () => {
@@ -116,10 +117,10 @@ test("admin API guard refuses cross-site writes and limits writes per user", () 
 });
 
 test("every Supabase client has a timeout; auth clients use secure cookie options", () => {
-  for (const file of ["src/lib/supabase/server.js", "src/lib/supabase/client.js", "src/middleware.js", "src/lib/content/supabase.js"]) {
+  for (const file of ["src/lib/supabase/server.js", "src/middleware.js", "src/lib/content/supabase.js"]) {
     assert.ok(read(file).includes("timeoutFetch(TIMEOUTS."), `${file} sets a fetch timeout`);
   }
-  for (const file of ["src/lib/supabase/server.js", "src/lib/supabase/client.js", "src/middleware.js"]) {
+  for (const file of ["src/lib/supabase/server.js", "src/middleware.js"]) {
     assert.ok(read(file).includes("cookieOptions: authCookieOptions()"), `${file} sets cookie options`);
   }
 });
@@ -157,8 +158,8 @@ test("admin shell has a theme toggle and idle sign-out; forms time out", () => {
   const layout = read("src/components/admin/AdminLayout.jsx");
   assert.ok(layout.includes("<ThemeToggle />"), "top bar toggle");
   assert.ok(layout.includes('<ThemeToggle className="ojt-admin-sidebar__theme" />'), "sidebar toggle");
-  assert.ok(layout.includes('useIdleSignOut({ onTimeout: () => signOut("idle") })'));
-  assert.ok(read("src/pages/admin/login.jsx").includes('router.query?.reason === "idle"'));
+  assert.ok(layout.includes("useIdleSignOut({ onTimeout: onSessionEnd })"));
+  assert.ok(read("src/pages/login.jsx").includes("idle: \"You were signed out after 30 minutes"));
   for (const f of ["src/components/ui/ContactForm.jsx", "src/components/ui/ApplyForm.jsx"]) {
     assert.ok(read(f).includes("AbortSignal.timeout(60_000)"), `${f} times out`);
   }

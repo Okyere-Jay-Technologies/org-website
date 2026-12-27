@@ -33,6 +33,14 @@ export default async function handler(req, res) {
     .then(({ error }) => error && console.warn("[retention] rate_limits cleanup:", error.message))
     .catch(() => null);
 
+  // Ended admin sessions are kept 30 days (who signed in from where), then dropped.
+  await supabase
+    .from("admin_sessions")
+    .delete()
+    .lt("expires_at", getCutoffIso(30))
+    .then(({ error }) => error && console.warn("[retention] admin_sessions cleanup:", error.message))
+    .catch(() => null);
+
   const cutoff = getCutoffIso(site.retentionDays);
   const { data: expired, error: listErr } = await supabase
     .from("applications")

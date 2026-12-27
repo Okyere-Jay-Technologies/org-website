@@ -11,6 +11,7 @@ import { inviteStaffUser, sendRecoveryEmail } from "@/lib/supabase/authLinks";
 import { logAudit } from "@/lib/supabase/cms";
 import { getSupabaseAdminClient } from "@/lib/supabase/server";
 import { revokeAllSessions } from "@/lib/supabase/sessions";
+import { revokeUserAdminSessions } from "@/lib/adminSession";
 
 const ALLOWED_STATUSES = ["invited", "active", "suspended", "deactivated"];
 
@@ -160,6 +161,7 @@ export default async function handler(req, res) {
         if (profPatch.status === "suspended" || profPatch.status === "deactivated") {
           await supabase.auth.admin.updateUserById(id, { ban_duration: "876000h" });
           await revokeAllSessions(supabase, id);
+          await revokeUserAdminSessions(supabase, id, { reason: `account_${profPatch.status}` });
         } else if (profPatch.status === "active") {
           await supabase.auth.admin.updateUserById(id, { ban_duration: "none" });
         }

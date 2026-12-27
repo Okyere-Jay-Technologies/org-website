@@ -1,12 +1,15 @@
 /**
  * Middleware protecting /admin routes.
- * - Adds X-Robots-Tag: noindex, nofollow and Cache-Control: no-store to all /admin responses.
- * - When Supabase is configured, redirects unauthenticated users away from /admin/* (except /admin/login).
+ * - Adds X-Robots-Tag: noindex, nofollow and Cache-Control: no-store to all /admin and /login responses.
+ * - When Supabase is configured, sends visitors without a Supabase login or an admin session cookie
+ *   to /login. This is a fast first gate only: every admin page and API then validates the session
+ *   on the server (staff status, idle and absolute expiry, revocation).
  * - When Supabase is not configured, lets pages render their honest "CMS not configured" notice.
  */
 import { NextResponse } from "next/server";
 import { createServerClient } from "@supabase/ssr";
-import { TIMEOUTS, authCookieOptions, timeoutFetch } from "@/lib/timeoutFetch";
+import { TIMEOUTS, authCookieOptions, browserSessionCookie, timeoutFetch } from "@/lib/timeoutFetch";
+import { sessionCookieName } from "@/lib/adminSessionCookie";
 
 export async function middleware(request) {
   const { pathname } = request.nextUrl;
@@ -15,7 +18,7 @@ export async function middleware(request) {
   response.headers.set("X-Robots-Tag", "noindex, nofollow");
   response.headers.set("Cache-Control", "no-store, max-age=0");
 
-  if (pathname === "/admin/login") return response;
+  if (pathname === "/login") return response;
 
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
@@ -31,7 +34,7 @@ export async function middleware(request) {
       setAll(cookiesToSet) {
         for (const { name, value, options } of cookiesToSet) {
           request.cookies.set(name, value);
-          response.cookies.set(name, value, options);
+          response.cookies.set(name, value, browserSessionCookie(options));
         }
       },
     },
@@ -43,9 +46,10 @@ export async function middleware(request) {
     .then(({ data }) => data?.user ?? null)
     .catch(() => null);
 
-  if (!user) {
+  if (!user || !request.cookies.get(sessionCookieName())?.value) {
     const loginUrl = request.nextUrl.clone();
-    loginUrl.pathname = "/admin/login";
+    loginUrl.pathname = "/login";
+    loginUrl.search = "";
     loginUrl.searchParams.set("next", pathname);
     const redirect = NextResponse.redirect(loginUrl);
     redirect.headers.set("X-Robots-Tag", "noindex, nofollow");
@@ -57,5 +61,5 @@ export async function middleware(request) {
 }
 
 export const config = {
-  matcher: ["/admin", "/admin/:path*"],
+  matcher: ["/admin", "/admin/:path*", "/login"],
 };

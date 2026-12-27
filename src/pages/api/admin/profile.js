@@ -10,6 +10,7 @@ import { requireApiPermission } from "@/lib/supabase/auth";
 import { logAudit } from "@/lib/supabase/cms";
 import { getSupabaseAdminClient } from "@/lib/supabase/server";
 import { revokeAllSessions } from "@/lib/supabase/sessions";
+import { appendSetCookie, revokeUserAdminSessions, sessionCookie } from "@/lib/adminSession";
 
 export default async function handler(req, res) {
   const session = await requireApiPermission(req, res, "dashboard.view");
@@ -42,13 +43,16 @@ export default async function handler(req, res) {
   if (!supabase) return res.status(503).json({ error: "Supabase service role client is not configured." });
 
   const { action, password, email, profile, preferences } = req.body ?? {};
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://okyerejayconsult.tech";
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.okyerejayconsult.tech";
 
   if (action === "sign_out_all") {
+    // Ends this session too: every device, this one included, has to sign in again.
+    await revokeUserAdminSessions(supabase, session.user.id, { reason: "sign_out_all" });
+    appendSetCookie(res, sessionCookie("", { clear: true }));
     const revoked = await revokeAllSessions(supabase, session.user.id);
     if (!revoked.ok) return res.status(500).json({ error: `Could not revoke sessions: ${revoked.error}` });
     await logAudit({ user: session.user, role: session.role, action: "sign_out_all", table: "auth.users", recordId: session.user.id });
-    return res.json({ ok: true, message: "All sessions revoked." });
+    return res.json({ ok: true, signedOut: true, message: "All sessions revoked." });
   }
 
   if (password) {
@@ -56,6 +60,8 @@ export default async function handler(req, res) {
     if (!check.ok) return res.status(400).json({ error: check.errors.join(" "), details: check.errors });
     const { error } = await supabase.auth.admin.updateUserById(session.user.id, { password });
     if (error) return res.status(400).json({ error: error.message });
+    // Anyone signed in elsewhere with the old password is signed out; this session stays.
+    await revokeUserAdminSessions(supabase, session.user.id, { exceptId: session.sessionId, reason: "password_change" });
     await sendTemplatedEmail({
       templateKey: "password_changed",
       to: session.user.email,
@@ -69,6 +75,7 @@ export default async function handler(req, res) {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return res.status(400).json({ error: "Valid email required." });
     const { error } = await supabase.auth.admin.updateUserById(session.user.id, { email });
     if (error) return res.status(400).json({ error: error.message });
+    await revokeUserAdminSessions(supabase, session.user.id, { exceptId: session.sessionId, reason: "email_change" });
     await sendTemplatedEmail({
       templateKey: "email_changed",
       // Alert the previous owner too, so a hijacked session cannot silently take over the account.

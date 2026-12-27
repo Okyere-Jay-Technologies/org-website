@@ -1,16 +1,24 @@
 /**
- * Admin login page with email/password sign-in, safe redirect validation,
- * and integrated forgot-password recovery flow.
+ * /login: staff sign-in, with the forgot-password flow.
+ * The form posts to /api/auth/login, which checks the password, confirms the account is active
+ * staff and starts a server-side session. A visitor who is already signed in goes to the admin.
  */
+import Head from "next/head";
 import { useRouter } from "next/router";
 import { useState } from "react";
 import Button from "@/components/ui/Button";
 import Icon from "@/components/ui/Icon";
 import Logo from "@/components/ui/Logo";
-import { safeNextPath } from "@/lib/safe-helpers";
-import { getSupabaseBrowserClient } from "@/lib/supabase/client";
+import { adminRedirectPath } from "@/lib/safe-helpers";
+import { getAdminSession } from "@/lib/supabase/auth";
 
-export default function AdminLogin() {
+const REASONS = {
+  idle: "You were signed out after 30 minutes without activity. Please sign in again.",
+  expired: "Your session has ended. Please sign in again.",
+  signed_out: "You have been signed out on every device.",
+};
+
+export default function Login({ configured = true }) {
   const router = useRouter();
   const [mode, setMode] = useState("login"); // login | forgot
   const [email, setEmail] = useState("");
@@ -19,13 +27,11 @@ export default function AdminLogin() {
   const [notice, setNotice] = useState("");
   const [loading, setLoading] = useState(false);
 
-  const supabase = getSupabaseBrowserClient();
-
-  if (!supabase) {
+  if (!configured) {
     return (
       <main className="ojt-admin-login">
         <div className="ojt-admin-login__card">
-          <Logo />
+          <Logo priority />
           <h1>CMS not configured</h1>
           <p>
             Set <code>NEXT_PUBLIC_SUPABASE_URL</code> and <code>NEXT_PUBLIC_SUPABASE_ANON_KEY</code> in your
@@ -41,14 +47,26 @@ export default function AdminLogin() {
     setLoading(true);
     setError("");
     setNotice("");
-    const { error: err } = await supabase.auth.signInWithPassword({ email, password });
-    if (err) {
-      setError(err.message);
+    try {
+      const res = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password, next: router.query?.next }),
+        signal: AbortSignal.timeout(30_000),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setError(data.error || "Could not sign in. Please try again.");
+        setLoading(false);
+        return;
+      }
+      setPassword("");
+      // A full navigation, so the admin pages load with the new session cookies.
+      window.location.assign(data.redirect || "/admin");
+    } catch {
+      setError("Network error. Please check your connection and try again.");
       setLoading(false);
-      return;
     }
-    const target = safeNextPath(router.query?.next, "/admin");
-    window.location.href = target;
   }
 
   async function handleForgot(e) {
@@ -73,13 +91,17 @@ export default function AdminLogin() {
 
   return (
     <main className="ojt-admin-login">
+      <Head>
+        <title>Sign in | OKYERE JAY TECHNOLOGIES</title>
+        <meta name="robots" content="noindex, nofollow" />
+      </Head>
       <div className="ojt-admin-login__card">
-        <Logo />
-        <h1 className="ojt-admin-login__title">{mode === "login" ? "Admin login" : "Reset password"}</h1>
+        <Logo priority />
+        <h1 className="ojt-admin-login__title">{mode === "login" ? "Staff sign in" : "Reset password"}</h1>
         {mode === "login" ? (
           <form onSubmit={handleLogin} noValidate className="ojt-contact-form">
-            {router.query?.reason === "idle" && (
-              <p role="status" className="ojt-cms-success">You were signed out after 30 minutes without activity. Please sign in again.</p>
+            {REASONS[router.query?.reason] && (
+              <p role="status" className="ojt-cms-success">{REASONS[router.query.reason]}</p>
             )}
             <div className="ojt-field">
               <label htmlFor="email" className="ojt-field__label">Email</label>
@@ -114,4 +136,13 @@ export default function AdminLogin() {
   );
 }
 
-AdminLogin.layout = "none";
+Login.layout = "none";
+
+export async function getServerSideProps({ req, res, query }) {
+  res.setHeader("Cache-Control", "no-store");
+  const configured = Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
+  if (configured && (await getAdminSession(req, res))) {
+    return { redirect: { destination: adminRedirectPath(query?.next), permanent: false } };
+  }
+  return { props: { configured } };
+}

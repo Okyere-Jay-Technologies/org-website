@@ -4,11 +4,15 @@
  * GET  renders a tiny "Continue" page and does NOT consume the token. Email security scanners
  *      pre-fetch links; consuming on GET would burn the one-time token before the user clicks.
  * POST verifies the token hash server-side (verifyOtp), sets the session cookies, marks invited
- *      staff as active, and redirects to /admin/profile?reset=1 so the user sets a password.
+ *      staff as active, starts an admin session and redirects to /admin/profile?reset=1 so the
+ *      user sets a password. A verified account that is not active staff gets no admin session.
  */
 import { CONFIRM_TYPES } from "@/lib/supabase/authLinks";
 import { escapeHtml } from "@/lib/email/templates";
 import { rateLimit } from "@/lib/rateLimit";
+import { appendSetCookie, createAdminSession, sessionCookie } from "@/lib/adminSession";
+import { resolveUserAccess } from "@/lib/supabase/auth";
+import { logAudit } from "@/lib/supabase/cms";
 import { getSupabaseAdminClient, getSupabaseServerClient } from "@/lib/supabase/server";
 
 const limiter = rateLimit({ name: "auth-confirm", window: 15 * 60_000, max: 20 });
@@ -40,7 +44,7 @@ function sendExpired(res) {
     400,
     "Link invalid or expired",
     `<p>This link has already been used or has expired. Request a new one from the sign-in page.</p>
-<a class="btn" href="/admin/login">Go to sign in</a>`,
+<a class="btn" href="/login">Go to sign in</a>`,
   );
 }
 
@@ -76,8 +80,8 @@ export default async function handler(req, res) {
   const { data, error } = await supabase.auth.verifyOtp({ type: params.type, token_hash: params.tokenHash });
   if (error || !data?.user) return sendExpired(res);
 
+  const admin = getSupabaseAdminClient();
   if (params.type === "invite") {
-    const admin = getSupabaseAdminClient();
     await admin
       ?.from("staff_profiles")
       .update({ status: "active", updated_at: new Date().toISOString() })
@@ -86,6 +90,15 @@ export default async function handler(req, res) {
       .then(null, () => null);
   }
 
+  const access = await resolveUserAccess(data.user);
+  const token = access.status === "active" ? await createAdminSession(admin, { userId: data.user.id, req }) : null;
+  if (!token) {
+    await supabase.auth.signOut({ scope: "local" }).catch(() => null);
+    return sendPage(res, 403, "No admin access", `<p>This account is not an active staff account. Ask an administrator for access.</p>
+<a class="btn" href="/login">Go to sign in</a>`);
+  }
+  appendSetCookie(res, sessionCookie(token));
+  await logAudit({ user: data.user, role: access.role, action: `login_${params.type}_link`, table: "admin_sessions", recordId: data.user.id });
   res.setHeader("Location", "/admin/profile?reset=1");
   return res.status(303).end();
 }

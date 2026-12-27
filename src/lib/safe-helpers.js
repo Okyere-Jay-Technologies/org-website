@@ -15,6 +15,12 @@ export function safeNextPath(value, fallback = "/admin") {
   return value;
 }
 
+/** Where to go after signing in: an /admin path from `next`, otherwise the dashboard. */
+export function adminRedirectPath(next) {
+  const target = safeNextPath(typeof next === "string" ? next : "", "/admin");
+  return target === "/admin" || target.startsWith("/admin/") || target.startsWith("/admin?") ? target : "/admin";
+}
+
 /** Validates password strength for staff/user accounts. */
 export function validatePasswordPolicy(password) {
   const value = typeof password === "string" ? password : "";

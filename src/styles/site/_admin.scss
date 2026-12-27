@@ -836,3 +836,57 @@ $admin-topbar-h: 56px;
   border-radius: 4px;
   background-color: var(--surface);
 }
+
+// Profile: open sessions
+.ojt-cms-sessions {
+  display: grid;
+  gap: 10px;
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border);
+  justify-items: start;
+
+  &__list {
+    display: grid;
+    gap: 8px;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    li {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm, 8px);
+    }
+
+    li > div {
+      display: grid;
+      gap: 2px;
+    }
+
+    .ojt-cms-muted {
+      font-size: var(--text-xs);
+    }
+  }
+}
+
+.ojt-cms-h3 {
+  font-size: var(--text-base);
+}
+
+.ojt-cms-badge {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--brand-tint);
+  color: var(--brand);
+  font-size: var(--text-xs);
+  font-weight: 600;
+}

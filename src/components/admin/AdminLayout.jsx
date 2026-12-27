@@ -14,8 +14,7 @@ import { useRouter } from "next/router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { hasAnyPermission } from "@/lib/rbac";
 import { lockScroll, unlockScroll } from "@/lib/scrollLock";
-import { getSupabaseBrowserClient } from "@/lib/supabase/client";
-import { useIdleSignOut } from "@/lib/useIdleSignOut";
+import { broadcastSignOut, useIdleSignOut } from "@/lib/useIdleSignOut";
 import ThemeToggle from "@/components/ui/ThemeToggle";
 
 const NAV_GROUPS = [
@@ -78,7 +77,6 @@ function MenuIcon({ open }) {
 
 export default function AdminLayout({ children, role, permissions = [] }) {
   const router = useRouter();
-  const supabase = getSupabaseBrowserClient();
   const [menuOpen, setMenuOpen] = useState(false);
   const toggleRef = useRef(null);
   const sidebarRef = useRef(null);
@@ -126,12 +124,21 @@ export default function AdminLayout({ children, role, permissions = [] }) {
     };
   }, [router.events, closeMenu]);
 
+  // The server ends the session; every other open admin tab follows via the idle hook.
   async function signOut(reason) {
-    if (supabase) await supabase.auth.signOut().catch(() => null);
-    router.replace(reason ? `/admin/login?reason=${reason}` : "/admin/login");
+    await fetch("/api/auth/logout", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(reason ? { reason } : {}),
+      signal: AbortSignal.timeout(10_000),
+    }).catch(() => null);
+    broadcastSignOut();
+    window.location.replace(reason ? `/login?reason=${reason}` : "/login");
   }
 
-  const { secondsLeft, stayActive } = useIdleSignOut({ onTimeout: () => signOut("idle") });
+  // Another tab already signed this browser out: just leave the admin.
+  const onSessionEnd = (reason) => (reason === "signed_out" ? window.location.replace("/login") : signOut(reason ?? "idle"));
+  const { secondsLeft, stayActive } = useIdleSignOut({ onTimeout: onSessionEnd });
 
   return (
     <div className={`ojt-admin${menuOpen ? " is-menu-open" : ""}`}>

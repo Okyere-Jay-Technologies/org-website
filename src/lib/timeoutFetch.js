@@ -24,12 +24,30 @@ export const TIMEOUTS = {
   browser: 15_000, // admin dashboard calls from the browser
 };
 
-/** Auth cookie settings: Secure in production, and expiring after 12 hours without a token refresh. */
+/**
+ * Supabase login cookie settings: httpOnly (page scripts cannot read or steal the tokens; only the
+ * server signs in and out), Secure in production, and no expiry date (see browserSessionCookie).
+ */
 export function authCookieOptions(env = process.env) {
   return {
     path: "/",
     sameSite: "lax",
     secure: env.NODE_ENV === "production",
-    maxAge: 12 * 60 * 60,
+    httpOnly: true,
+  };
+}
+
+/**
+ * @supabase/ssr always writes its cookies with a 400-day Max-Age, whatever cookieOptions say, which
+ * keeps a login alive across browser restarts. This drops the expiry (Max-Age 0, a deletion, is
+ * kept) so the cookie ends when the browser closes, and forces httpOnly.
+ */
+export function browserSessionCookie(options = {}, env = process.env) {
+  const { maxAge, expires, ...rest } = options ?? {};
+  return {
+    ...rest,
+    httpOnly: true,
+    secure: env.NODE_ENV === "production",
+    ...(maxAge === 0 ? { maxAge: 0 } : {}),
   };
 }

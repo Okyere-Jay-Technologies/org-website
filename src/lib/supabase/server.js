@@ -3,7 +3,7 @@
  * Returns null clients when Supabase is not configured.
  */
 import { createServerClient } from "@supabase/ssr";
-import { TIMEOUTS, authCookieOptions, timeoutFetch } from "../timeoutFetch.js";
+import { TIMEOUTS, authCookieOptions, browserSessionCookie, timeoutFetch } from "../timeoutFetch.js";
 
 /** Anon client — for auth operations. */
 export function getSupabaseServerClient(req, res) {
@@ -21,7 +21,7 @@ export function getSupabaseServerClient(req, res) {
         const existing = res.getHeader("Set-Cookie") ?? [];
         const existing_arr = Array.isArray(existing) ? existing : [String(existing)].filter(Boolean);
         const newCookies = toSet.map(({ name, value, options }) => {
-          const opts = options ?? {};
+          const opts = browserSessionCookie(options);
           const parts = [`${name}=${value}`];
           if (opts.maxAge !== undefined && opts.maxAge !== null) parts.push(`Max-Age=${opts.maxAge}`);
           if (opts.path) parts.push(`Path=${opts.path}`);
@@ -30,7 +30,9 @@ export function getSupabaseServerClient(req, res) {
           if (opts.sameSite) parts.push(`SameSite=${opts.sameSite}`);
           return parts.join("; ");
         });
-        res.setHeader("Set-Cookie", [...existing_arr, ...newCookies]);
+        // A later write of the same cookie replaces an earlier one in this response.
+        const names = new Set(toSet.map(({ name }) => `${name}=`));
+        res.setHeader("Set-Cookie", [...existing_arr.filter((c) => ![...names].some((n) => c.startsWith(n))), ...newCookies]);
       },
     },
   });

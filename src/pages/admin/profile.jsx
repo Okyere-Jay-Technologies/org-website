@@ -2,6 +2,7 @@
  * Self-service account profile, security (password/sessions), notification
  * & communication preferences, and effective permissions viewer.
  */
+import ActiveSessions from "@/components/admin/ActiveSessions";
 import AdminLayout from "@/components/admin/AdminLayout";
 import { requireAdminPage } from "@/lib/supabase/auth";
 import { useRouter } from "next/router";
@@ -48,6 +49,10 @@ export default function ProfilePage({ role, permissions = [] }) {
       body: JSON.stringify(payload),
     });
     const data = await res.json().catch(() => ({}));
+    if (res.ok && data.signedOut) {
+      window.location.assign("/login?reason=signed_out");
+      return;
+    }
     if (res.ok) setNotice(data.message || okMsg);
     else setError(data.error || "Update failed.");
   }
@@ -147,9 +152,11 @@ export default function ProfilePage({ role, permissions = [] }) {
                 className="ojt-cms-btn ojt-cms-btn--secondary"
                 onClick={() => save({ action: "sign_out_all" }, "All active sessions revoked.")}
               >
-                Sign out all sessions
+                Sign out everywhere
               </button>
             </div>
+            <p className="ojt-cms-muted">Changing your password signs out every other device. Sign out everywhere includes this one.</p>
+            <ActiveSessions />
           </section>
 
           <section className="ojt-cms-panel">
