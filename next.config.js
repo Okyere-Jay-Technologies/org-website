@@ -109,6 +109,8 @@ const nextConfig = {
     return [
       // Every "-dark" twin goes to its light page, which then redirects again if needed.
       { source: "/:page-dark", destination: "/:page", permanent: true },
+      // Staff sign-in moved to /login; the query (next, reason) is passed through.
+      { source: "/admin/login", destination: "/login", permanent: true },
       ...renamedServices,
       ...legacyRedirects,
     ];
