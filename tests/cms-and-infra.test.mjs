@@ -59,9 +59,15 @@ test("revalidate path guard allows only safe internal paths", () => {
 });
 
 test("cron retention auth and cutoff helpers work as expected", () => {
-  assert.equal(isAuthorizedCron("Bearer secret123", "secret123"), true);
-  assert.equal(isAuthorizedCron("Bearer wrong", "secret123"), false);
-  assert.equal(isAuthorizedCron("Bearer secret123", ""), false);
+  const secret = "a1b2c3d4e5f6a7b8c9d0";
+  assert.equal(isAuthorizedCron(`Bearer ${secret}`, secret), true);
+  assert.equal(isAuthorizedCron("Bearer wrong", secret), false);
+  assert.equal(isAuthorizedCron(`Bearer ${secret}x`, secret), false, "longer value");
+  assert.equal(isAuthorizedCron(`Bearer ${secret.slice(0, -1)}`, secret), false, "prefix of the secret");
+  assert.equal(isAuthorizedCron(secret, secret), false, "missing Bearer prefix");
+  assert.equal(isAuthorizedCron(undefined, secret), false);
+  assert.equal(isAuthorizedCron(`Bearer ${secret}`, ""), false);
+  assert.equal(isAuthorizedCron("Bearer short", "short"), false, "secrets under 16 chars are refused");
   const now = new Date("2026-12-26T00:00:00.000Z");
   assert.equal(getCutoffIso(10, now), "2026-12-16T00:00:00.000Z");
 });
