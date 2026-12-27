@@ -84,7 +84,7 @@ export default function NotificationsPage({ role, permissions = [] }) {
     <AdminLayout role={role} permissions={permissions}>
       <div className="ojt-cms">
         <div className="ojt-cms__header">
-          <h1 className="ojt-admin-h1" style={{ marginBottom: 0 }}>Notifications &amp; reminders ({unread} unread)</h1>
+          <h1 className="ojt-admin-h1">Notifications &amp; reminders <span className="ojt-cms-count">{unread} unread</span></h1>
           {unread > 0 && (
             <button type="button" className="ojt-cms-btn ojt-cms-btn--secondary" onClick={() => markRead({ markAll: true })}>
               Mark all read
@@ -119,31 +119,33 @@ export default function NotificationsPage({ role, permissions = [] }) {
             )}
           </section>
 
-          <div style={{ display: "grid", gap: 20 }}>
+          <div className="ojt-cms-stack">
             {canCreate && (
               <form onSubmit={addReminder} className="ojt-cms-panel">
                 <h2 className="ojt-cms-h2">Schedule reminder</h2>
                 <div className="ojt-field">
-                  <label className="ojt-field__label">Title *</label>
-                  <input required value={reminder.title} onChange={(e) => setReminder({ ...reminder, title: e.target.value })} />
+                  <label htmlFor="rem-title" className="ojt-field__label">Title *</label>
+                  <input id="rem-title" required value={reminder.title} onChange={(e) => setReminder({ ...reminder, title: e.target.value })} />
                 </div>
                 <div className="ojt-field">
-                  <label className="ojt-field__label">Message *</label>
-                  <textarea rows={3} required value={reminder.message} onChange={(e) => setReminder({ ...reminder, message: e.target.value })} />
+                  <label htmlFor="rem-message" className="ojt-field__label">Message *</label>
+                  <textarea id="rem-message" rows={3} required value={reminder.message} onChange={(e) => setReminder({ ...reminder, message: e.target.value })} />
                 </div>
                 <div className="ojt-field">
-                  <label className="ojt-field__label">Scheduled for *</label>
-                  <input type="datetime-local" required value={reminder.scheduled_for} onChange={(e) => setReminder({ ...reminder, scheduled_for: e.target.value })} />
+                  <label htmlFor="rem-when" className="ojt-field__label">Scheduled for *</label>
+                  <input id="rem-when" type="datetime-local" required value={reminder.scheduled_for} onChange={(e) => setReminder({ ...reminder, scheduled_for: e.target.value })} />
                 </div>
                 <div className="ojt-field">
-                  <label className="ojt-field__label">Channel</label>
-                  <select value={reminder.channel} onChange={(e) => setReminder({ ...reminder, channel: e.target.value })}>
+                  <label htmlFor="rem-channel" className="ojt-field__label">Channel</label>
+                  <select id="rem-channel" value={reminder.channel} onChange={(e) => setReminder({ ...reminder, channel: e.target.value })}>
                     <option value="both">In-app + Email</option>
                     <option value="in_app">In-app only</option>
                     <option value="email">Email only</option>
                   </select>
                 </div>
-                <button type="submit" className="ojt-cms-btn ojt-cms-btn--primary">Schedule</button>
+                <div className="ojt-cms-actions">
+                  <button type="submit" className="ojt-cms-btn ojt-cms-btn--primary">Schedule reminder</button>
+                </div>
               </form>
             )}
 
@@ -151,24 +153,26 @@ export default function NotificationsPage({ role, permissions = [] }) {
               <form onSubmit={sendAnnouncement} className="ojt-cms-panel">
                 <h2 className="ojt-cms-h2">Post announcement</h2>
                 <div className="ojt-field">
-                  <label className="ojt-field__label">Title *</label>
-                  <input required value={announcement.title} onChange={(e) => setAnnouncement({ ...announcement, title: e.target.value })} />
+                  <label htmlFor="ann-title" className="ojt-field__label">Title *</label>
+                  <input id="ann-title" required value={announcement.title} onChange={(e) => setAnnouncement({ ...announcement, title: e.target.value })} />
                 </div>
                 <div className="ojt-field">
-                  <label className="ojt-field__label">Message *</label>
-                  <textarea rows={3} required value={announcement.body} onChange={(e) => setAnnouncement({ ...announcement, body: e.target.value })} />
+                  <label htmlFor="ann-body" className="ojt-field__label">Message *</label>
+                  <textarea id="ann-body" rows={3} required value={announcement.body} onChange={(e) => setAnnouncement({ ...announcement, body: e.target.value })} />
                 </div>
                 <div className="ojt-field">
-                  <label className="ojt-field__label">Target role (blank = all staff)</label>
-                  <input value={announcement.target_role} onChange={(e) => setAnnouncement({ ...announcement, target_role: e.target.value })} placeholder="hr, editor, admin..." />
+                  <label htmlFor="ann-role" className="ojt-field__label">Target role (blank = all staff)</label>
+                  <input id="ann-role" value={announcement.target_role} onChange={(e) => setAnnouncement({ ...announcement, target_role: e.target.value })} placeholder="hr, editor, admin..." />
                 </div>
-                <button type="submit" className="ojt-cms-btn ojt-cms-btn--primary">Send announcement</button>
+                <div className="ojt-cms-actions">
+                  <button type="submit" className="ojt-cms-btn ojt-cms-btn--primary">Send announcement</button>
+                </div>
               </form>
             )}
           </div>
         </div>
 
-        <section className="ojt-cms-panel" style={{ marginTop: 24 }}>
+        <section className="ojt-cms-panel ojt-cms-panel--spaced">
           <h2 className="ojt-cms-h2">Scheduled reminders</h2>
           {reminders.length === 0 ? (
             <p className="ojt-empty">No reminders scheduled.</p>

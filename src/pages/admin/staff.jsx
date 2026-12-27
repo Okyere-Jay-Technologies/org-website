@@ -2,6 +2,7 @@
  * Comprehensive staff onboarding & lifecycle management UI.
  */
 import AdminLayout from "@/components/admin/AdminLayout";
+import AdminModal from "@/components/admin/AdminModal";
 import { requireAdminPage } from "@/lib/supabase/auth";
 import { useCallback, useEffect, useState } from "react";
 
@@ -154,9 +155,7 @@ export default function StaffPage({ role, permissions = [] }) {
         )}
 
         {editing && (
-          <div className="ojt-cms-modal" role="dialog" aria-modal="true">
-            <div className="ojt-cms-modal__card">
-              <h2>Manage {editing.full_name || editing.email}</h2>
+          <AdminModal title={`Manage ${editing.full_name || editing.email}`} onClose={() => setEditing(null)}>
               <div className="ojt-field">
                 <label className="ojt-field__label">Full name</label>
                 <input value={editing.full_name ?? ""} onChange={(e) => setEditing({ ...editing, full_name: e.target.value })} />
@@ -214,8 +213,7 @@ export default function StaffPage({ role, permissions = [] }) {
                   Save changes
                 </button>
               </div>
-            </div>
-          </div>
+          </AdminModal>
         )}
       </div>
     </AdminLayout>

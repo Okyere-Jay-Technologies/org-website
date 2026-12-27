@@ -100,7 +100,9 @@ test("each content API types its fields and accepts every admin input", () => {
 
 test("upload API: permission-guarded, byte-checked, size-capped, public bucket only", () => {
   const src = read("src/pages/api/admin/upload.js");
-  assert.match(src, /requireApiPermission\(req, res, \["content\.create", "content\.edit"\]\)/);
+  // Content images need a content permission; a staff member's own profile photo needs only a session.
+  assert.ok(src.includes('requireApiPermission(req, res, ownPhoto ? "dashboard.view" : ["content.create", "content.edit"])'));
+  assert.ok(src.includes('const ownPhoto = req.body?.folder === "avatars";'));
   assert.match(src, /detectImageType\(bytes\)/);
   assert.match(src, /MAX_BYTES = 3 \* 1024 \* 1024/);
   assert.match(src, /\.from\("media"\)/);

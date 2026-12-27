@@ -16,7 +16,20 @@
  * To publish a real post: add an entry without `sample`, with `date` (YYYY-MM-DD)
  * and `author`, and remove the samples once there are three real posts.
  */
-export const POST_CATEGORIES = ["Cloud", "Data & AI", "Security"];
+// Categories offered in the admin. The Blog page filter shows only those that have articles.
+export const POST_CATEGORIES = [
+  "Company news",
+  "Insights",
+  "Software engineering",
+  "Cloud",
+  "Data & AI",
+  "Security",
+  "DevOps",
+  "IoT & hardware",
+  "Training",
+  "Research & development",
+  "Case studies",
+];
 
 export const posts = [
   {

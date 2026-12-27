@@ -4,6 +4,8 @@
  */
 import ActiveSessions from "@/components/admin/ActiveSessions";
 import AdminLayout from "@/components/admin/AdminLayout";
+import { Avatar, refreshAdminMe } from "@/components/admin/AdminAvatar";
+import { ImageField } from "@/components/admin/CmsListPage";
 import { requireAdminPage } from "@/lib/supabase/auth";
 import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
@@ -53,14 +55,23 @@ export default function ProfilePage({ role, permissions = [] }) {
       window.location.assign("/login?reason=signed_out");
       return;
     }
-    if (res.ok) setNotice(data.message || okMsg);
+    if (res.ok) {
+      setNotice(data.message || okMsg);
+      if (payload.profile) refreshAdminMe({ name: payload.profile.full_name || "", email, avatar: payload.profile.avatar_url || "", title: payload.profile.job_title || "" });
+    }
     else setError(data.error || "Update failed.");
   }
 
   return (
     <AdminLayout role={role} permissions={effective}>
       <div className="ojt-cms">
-        <h1 className="ojt-admin-h1">My profile &amp; preferences</h1>
+        <div className="ojt-profile-hero">
+          <Avatar name={profile.full_name} email={email} src={profile.avatar_url} size={72} />
+          <div>
+            <h1 className="ojt-admin-h1">{profile.full_name || "My profile"}</h1>
+            <p className="ojt-cms-muted">{[profile.job_title, email].filter(Boolean).join(" · ") || "Profile, security and notification settings"}</p>
+          </div>
+        </div>
         {fromAuthLink && (
           <div className="ojt-cms-notice" role="status">
             <p>
@@ -75,28 +86,34 @@ export default function ProfilePage({ role, permissions = [] }) {
           <section className="ojt-cms-panel">
             <h2 className="ojt-cms-h2">Account details</h2>
             <div className="ojt-field">
-              <label className="ojt-field__label">Email address</label>
-              <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+              <label htmlFor="field-avatar_url" className="ojt-field__label">Profile photo</label>
+              <ImageField
+                field={{ key: "avatar_url", folder: "avatars", savedHint: "Uploaded. Click Save profile to use it." }}
+                value={profile.avatar_url ?? ""}
+                onChange={(url) => setProfile({ ...profile, avatar_url: url })}
+              />
+              <p id="field-avatar_url-help" className="ojt-cms-help">A square PNG, JPEG or WebP up to 3 MB, or an https:// image link. Shown in the admin top bar and sidebar.</p>
             </div>
             <div className="ojt-field">
-              <label className="ojt-field__label">Full name</label>
-              <input value={profile.full_name ?? ""} onChange={(e) => setProfile({ ...profile, full_name: e.target.value })} />
+              <label htmlFor="pf-email" className="ojt-field__label">Email address</label>
+              <input id="pf-email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
             </div>
             <div className="ojt-field">
-              <label className="ojt-field__label">Job title</label>
-              <input value={profile.job_title ?? ""} onChange={(e) => setProfile({ ...profile, job_title: e.target.value })} />
+              <label htmlFor="pf-name" className="ojt-field__label">Full name</label>
+              <input id="pf-name" autoComplete="name" value={profile.full_name ?? ""} onChange={(e) => setProfile({ ...profile, full_name: e.target.value })} />
+              <p className="ojt-cms-help">Used as your signature when you reply to enquiries.</p>
             </div>
             <div className="ojt-field">
-              <label className="ojt-field__label">Department</label>
-              <input value={profile.department ?? ""} onChange={(e) => setProfile({ ...profile, department: e.target.value })} />
+              <label htmlFor="pf-title" className="ojt-field__label">Job title</label>
+              <input id="pf-title" value={profile.job_title ?? ""} onChange={(e) => setProfile({ ...profile, job_title: e.target.value })} />
             </div>
             <div className="ojt-field">
-              <label className="ojt-field__label">Phone</label>
-              <input value={profile.phone ?? ""} onChange={(e) => setProfile({ ...profile, phone: e.target.value })} />
+              <label htmlFor="pf-dept" className="ojt-field__label">Department</label>
+              <input id="pf-dept" value={profile.department ?? ""} onChange={(e) => setProfile({ ...profile, department: e.target.value })} />
             </div>
             <div className="ojt-field">
-              <label className="ojt-field__label">Avatar URL</label>
-              <input value={profile.avatar_url ?? ""} onChange={(e) => setProfile({ ...profile, avatar_url: e.target.value })} placeholder="https://..." />
+              <label htmlFor="pf-phone" className="ojt-field__label">Phone</label>
+              <input id="pf-phone" type="tel" autoComplete="tel" value={profile.phone ?? ""} onChange={(e) => setProfile({ ...profile, phone: e.target.value })} />
             </div>
             <button type="button" className="ojt-cms-btn ojt-cms-btn--primary" onClick={() => save({ email, profile }, "Profile saved.")}>
               Save profile
@@ -136,10 +153,10 @@ export default function ProfilePage({ role, permissions = [] }) {
           <section className="ojt-cms-panel">
             <h2 className="ojt-cms-h2">Security &amp; sessions</h2>
             <div className="ojt-field">
-              <label className="ojt-field__label">New password (min 10 chars, upper, lower, digit, symbol)</label>
-              <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" />
+              <label htmlFor="pf-password" className="ojt-field__label">New password (min 10 chars, upper, lower, digit, symbol)</label>
+              <input id="pf-password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" />
             </div>
-            <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+            <div className="ojt-cms-actions">
               <button
                 type="button"
                 className="ojt-cms-btn ojt-cms-btn--primary"

@@ -26,4 +26,4 @@ export function detectImageType(bytes) {
 }
 
 /** Upload folders the admin may write to (one per content section). */
-export const UPLOAD_FOLDERS = ["partners", "team", "projects", "posts", "services", "gallery", "general"];
+export const UPLOAD_FOLDERS = ["partners", "team", "projects", "posts", "services", "gallery", "general", "avatars"];

@@ -5,8 +5,9 @@
  *
  * Body: { folder, data } where data is the file as base64. The type comes from the file's bytes
  * (PNG, JPEG, WebP, GIF, AVIF; never SVG), the name is generated, and files over 3 MB are refused.
- * Requires a content create or edit permission; cross-site requests and write floods are refused
- * by requireApiPermission.
+ * Requires a content create or edit permission, except profile photos (folder "avatars"), which
+ * any signed-in staff member may upload. Cross-site requests and write floods are refused by
+ * requireApiPermission.
  */
 import { randomBytes } from "node:crypto";
 import { detectImageType, UPLOAD_FOLDERS } from "@/lib/imageType";
@@ -22,7 +23,8 @@ export default async function handler(req, res) {
     res.setHeader("Allow", "POST");
     return res.status(405).json({ error: "Method not allowed" });
   }
-  const session = await requireApiPermission(req, res, ["content.create", "content.edit"]);
+  const ownPhoto = req.body?.folder === "avatars";
+  const session = await requireApiPermission(req, res, ownPhoto ? "dashboard.view" : ["content.create", "content.edit"]);
   if (!session) return;
 
   const supabase = getSupabaseAdminClient();

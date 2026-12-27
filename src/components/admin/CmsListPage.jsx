@@ -12,6 +12,7 @@
  * trigger best-effort revalidation of the public pages that show the content.
  */
 import AdminLayout from "./AdminLayout";
+import AdminModal from "./AdminModal";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { blocksToText, textToBlocks } from "@/lib/blocksText";
 
@@ -66,7 +67,7 @@ function readAsDataUrl(file) {
   });
 }
 
-function ImageField({ field, value, onChange }) {
+export function ImageField({ field, value, onChange }) {
   const [status, setStatus] = useState("");
   const [busy, setBusy] = useState(false);
   const fileRef = useRef(null);
@@ -93,7 +94,7 @@ function ImageField({ field, value, onChange }) {
       const json = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(json.error || "Upload failed.");
       onChange(json.url);
-      setStatus("Uploaded. Click Save to keep it.");
+      setStatus(field.savedHint ?? "Uploaded. Click Save to keep it.");
     } catch (err) {
       setStatus(err?.name === "TimeoutError" ? "The upload timed out. Please try again." : err.message);
     } finally {
@@ -173,12 +174,6 @@ function EditForm({ item, fields, onSave, onCancel, canDelete, onDelete, error }
     if (error) errorRef.current?.scrollIntoView({ block: "nearest" });
   }, [error]);
 
-  useEffect(() => {
-    const onKey = (event) => event.key === "Escape" && !saving && onCancel();
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [onCancel, saving]);
-
   async function handleSave(e) {
     e.preventDefault();
     setSaving(true);
@@ -187,9 +182,7 @@ function EditForm({ item, fields, onSave, onCancel, canDelete, onDelete, error }
   }
 
   return (
-    <div className="ojt-cms-modal" role="dialog" aria-modal="true" aria-labelledby="cms-edit-title">
-      <div className="ojt-cms-modal__card">
-        <h2 id="cms-edit-title">{item?.id ? "Edit" : "Create"}</h2>
+    <AdminModal title={item?.id ? "Edit" : "Create"} onClose={() => !saving && onCancel()}>
         <form onSubmit={handleSave} noValidate>
           {fields.map((field) => (
             <div key={field.key} className={`ojt-field${field.type === "checkbox" ? " ojt-field--checkbox" : ""}`}>
@@ -212,8 +205,7 @@ function EditForm({ item, fields, onSave, onCancel, canDelete, onDelete, error }
             </button>
           </div>
         </form>
-      </div>
-    </div>
+    </AdminModal>
   );
 }
 

@@ -3,6 +3,7 @@
  * email status feedback, and signed short-lived CV downloads.
  */
 import AdminLayout from "@/components/admin/AdminLayout";
+import AdminModal from "@/components/admin/AdminModal";
 import { requireAdminPage } from "@/lib/supabase/auth";
 import { useCallback, useEffect, useState } from "react";
 
@@ -96,9 +97,7 @@ export default function ApplicationsPage({ role, permissions = [] }) {
         )}
 
         {editing && (
-          <div className="ojt-cms-modal" role="dialog" aria-modal="true">
-            <div className="ojt-cms-modal__card">
-              <h2>Review {editing.name}</h2>
+          <AdminModal title={`Review ${editing.name}`} onClose={() => setEditing(null)}>
               <p className="ojt-capability__text" style={{ marginBottom: 12 }}>
                 <strong>Role:</strong> {editing.role} &middot; <strong>Ref:</strong> {editing.reference ?? editing.id.slice(0, 8)}
               </p>
@@ -121,8 +120,7 @@ export default function ApplicationsPage({ role, permissions = [] }) {
                 <button type="button" className="ojt-cms-btn ojt-cms-btn--secondary" onClick={() => setEditing(null)}>Cancel</button>
                 <button type="button" className="ojt-cms-btn ojt-cms-btn--primary" onClick={saveDecision}>Save decision</button>
               </div>
-            </div>
-          </div>
+          </AdminModal>
         )}
       </div>
     </AdminLayout>

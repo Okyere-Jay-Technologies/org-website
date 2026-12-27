@@ -15,6 +15,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { hasAnyPermission } from "@/lib/rbac";
 import { lockScroll, unlockScroll } from "@/lib/scrollLock";
 import { broadcastSignOut, useIdleSignOut } from "@/lib/useIdleSignOut";
+import AdminUserChip, { refreshAdminMe, useAdminMe } from "./AdminAvatar";
 import ThemeToggle from "@/components/ui/ThemeToggle";
 
 const NAV_GROUPS = [
@@ -78,6 +79,7 @@ function MenuIcon({ open }) {
 export default function AdminLayout({ children, role, permissions = [] }) {
   const router = useRouter();
   const [menuOpen, setMenuOpen] = useState(false);
+  const me = useAdminMe();
   const toggleRef = useRef(null);
   const sidebarRef = useRef(null);
 
@@ -133,6 +135,7 @@ export default function AdminLayout({ children, role, permissions = [] }) {
       signal: AbortSignal.timeout(10_000),
     }).catch(() => null);
     broadcastSignOut();
+    refreshAdminMe(null);
     window.location.replace(reason ? `/login?reason=${reason}` : "/login");
   }
 
@@ -146,6 +149,7 @@ export default function AdminLayout({ children, role, permissions = [] }) {
         <Link href="/admin" className="ojt-admin-topbar__brand">OJT Admin</Link>
         <div className="ojt-admin-topbar__actions">
           <ThemeToggle />
+          <AdminUserChip me={me} compact />
           <button
             ref={toggleRef}
             type="button"
@@ -204,6 +208,7 @@ export default function AdminLayout({ children, role, permissions = [] }) {
           ))}
         </nav>
         <div className="ojt-admin-sidebar__footer">
+          <AdminUserChip me={me} onNavigate={closeMenu} />
           <span className="ojt-admin-sidebar__role">{formatRole(role)}</span>
           <div className="ojt-admin-sidebar__actions">
             <ThemeToggle className="ojt-admin-sidebar__theme" />

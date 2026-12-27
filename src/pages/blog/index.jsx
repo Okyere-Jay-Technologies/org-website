@@ -6,10 +6,19 @@ import Reveal from "@/components/ui/Reveal";
 import Seo from "@/components/ui/Seo";
 import { useSiteData } from "@/components/layout/SiteData";
 import { getPosts, pageProps } from "@/lib/content";
+import { POST_CATEGORIES } from "@/data/posts";
+import { useMemo, useState } from "react";
 
 export default function BlogPage({ posts }) {
   const { site } = useSiteData();
   const samples = posts.some((post) => post.sample);
+  const [filter, setFilter] = useState("All");
+  // Known categories first (in their set order), then any other category an article uses.
+  const categories = useMemo(() => {
+    const used = new Set(posts.map((post) => post.category).filter(Boolean));
+    return [...POST_CATEGORIES.filter((c) => used.has(c)), ...[...used].filter((c) => !POST_CATEGORIES.includes(c))];
+  }, [posts]);
+  const visible = filter === "All" ? posts : posts.filter((post) => post.category === filter);
 
   return (
     <>
@@ -29,9 +38,19 @@ export default function BlogPage({ posts }) {
 
       <section className="ojt-section" aria-label="Articles">
         <div className="ojt-container">
-          {posts.length > 0 ? (
+          {categories.length > 1 && (
+            <div className="ojt-filters" role="group" aria-label="Filter articles by category">
+              {["All", ...categories].map((category) => (
+                <button key={category} type="button" className="ojt-filters__btn" aria-pressed={filter === category} onClick={() => setFilter(category)}>
+                  {category}
+                </button>
+              ))}
+            </div>
+          )}
+          <p className="ojt-visually-hidden" aria-live="polite">{visible.length} articles shown</p>
+          {visible.length > 0 ? (
             <ul className="ojt-post-grid">
-              {posts.map((post, index) => (
+              {visible.map((post, index) => (
                 <Reveal as="li" key={post.slug} delay={(index % 3) * 80}>
                   <PostCard post={post} headingLevel={2} />
                 </Reveal>
