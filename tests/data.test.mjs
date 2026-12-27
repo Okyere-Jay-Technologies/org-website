@@ -17,7 +17,7 @@ const allText = (value) => JSON.stringify(value);
 test("site facts are the confirmed company details", () => {
   assert.equal(site.name, "OKYERE JAY TECHNOLOGIES");
   assert.equal(site.email, "hello@okyerejayconsult.tech");
-  assert.equal(site.url, "https://okyerejayconsult.tech");
+  assert.equal(site.url, "https://www.okyerejayconsult.tech", "canonical host: the bare domain redirects to www");
   assert.equal(site.ceo.name, "John Okyere");
   assert.match(site.phone.href, /^tel:\+233\d{9}$/);
   assert.ok(site.socials && typeof site.socials === "object");

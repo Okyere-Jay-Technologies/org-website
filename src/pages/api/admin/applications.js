@@ -67,7 +67,7 @@ export default async function handler(req, res) {
       // Notify applicant when status genuinely changes.
       let emailStatus = null;
       if (status && status !== previous?.status && data?.email) {
-        const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://okyerejayconsult.tech";
+        const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.okyerejayconsult.tech";
         const mail = await sendTemplatedEmail({
           templateKey: "application_status_update",
           to: data.email,

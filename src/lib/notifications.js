@@ -110,7 +110,7 @@ export async function processDueReminders({ limit = 25 } = {}) {
 
   let sent = 0;
   let failed = 0;
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://okyerejayconsult.tech";
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.okyerejayconsult.tech";
 
   for (const reminder of due) {
     try {

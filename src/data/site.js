@@ -10,7 +10,7 @@ export const site = {
     "We help businesses solve problems, build intelligent systems, and use technology to create meaningful progress.",
   description:
     "OKYERE JAY TECHNOLOGIES is a technology solutions and consulting company in Accra, Ghana. We design, build and integrate software, AI, cloud, cybersecurity and IoT systems for organizations of every size.",
-  url: "https://okyerejayconsult.tech",
+  url: "https://www.okyerejayconsult.tech", // the live host; the bare domain redirects here
   email: "hello@okyerejayconsult.tech",
   careersEmail: "jobs@okyerejayconsult.tech",
   phone: { display: "+233 591 518 686", href: "tel:+233591518686" },

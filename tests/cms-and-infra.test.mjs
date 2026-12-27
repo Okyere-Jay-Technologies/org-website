@@ -76,7 +76,7 @@ test("robots.txt blocks admin and api endpoints", () => {
   const robots = readFileSync("public/robots.txt", "utf8");
   assert.match(robots, /^Disallow:\s*\/admin$/m);
   assert.match(robots, /^Disallow:\s*\/api$/m);
-  assert.match(robots, /^Sitemap:\s*https:\/\/okyerejayconsult\.tech\/sitemap\.xml$/m);
+  assert.match(robots, /^Sitemap:\s*https:\/\/www\.okyerejayconsult\.tech\/sitemap\.xml$/m);
 });
 
 test("homepage places Clients and partners strip after Intro (Who we are)", () => {

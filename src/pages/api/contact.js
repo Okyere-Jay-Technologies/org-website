@@ -34,7 +34,7 @@ export default async function handler(req, res) {
   const { name, email, subject, message } = result.fields;
   const from = process.env.EMAIL_FROM ?? "noreply@okyerejayconsult.tech";
   const to = process.env.CONTACT_TO ?? "hello@okyerejayconsult.tech";
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://okyerejayconsult.tech";
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.okyerejayconsult.tech";
 
   const bucket = Math.floor(Date.now() / (5 * 60_000));
   const idempBase = req.headers["x-idempotency-key"]

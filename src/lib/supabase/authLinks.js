@@ -13,7 +13,7 @@ import { sendTemplatedEmail } from "@/lib/email/service";
 export const CONFIRM_TYPES = ["recovery", "invite"];
 
 export function getSiteUrl() {
-  return (process.env.NEXT_PUBLIC_SITE_URL ?? "https://okyerejayconsult.tech").replace(/\/+$/, "");
+  return (process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.okyerejayconsult.tech").replace(/\/+$/, "");
 }
 
 export function buildConfirmUrl(type, tokenHash) {

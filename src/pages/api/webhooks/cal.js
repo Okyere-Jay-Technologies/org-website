@@ -93,7 +93,7 @@ export default async function handler(req, res) {
 
   const label = LABELS[row.status];
   const when = formatBookingTime(row.start_time);
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://okyerejayconsult.tech";
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.okyerejayconsult.tech";
   const to = process.env.CONTACT_TO ?? "hello@okyerejayconsult.tech";
 
   const alert = await sendTemplatedEmail({
