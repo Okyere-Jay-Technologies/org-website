@@ -35,6 +35,11 @@ function readRawBody(req) {
 
 const LABELS = { confirmed: "Call booked", rescheduled: "Call rescheduled", cancelled: "Call cancelled" };
 
+/** One structured line per request (no names, emails or secrets) so deliveries show in the runtime logs. */
+function logOutcome(outcome, extra = {}) {
+  console.log(JSON.stringify({ tag: "cal-webhook", outcome, ...extra }));
+}
+
 export default async function handler(req, res) {
   if (req.method !== "POST") {
     res.setHeader("Allow", "POST");
@@ -42,16 +47,22 @@ export default async function handler(req, res) {
   }
 
   const secret = process.env.CAL_WEBHOOK_SECRET;
-  if (!secret) return res.status(503).json({ error: "Booking webhook is not configured." });
+  if (!secret) {
+    logOutcome("not_configured");
+    return res.status(503).json({ error: "Booking webhook is not configured." });
+  }
 
   let raw;
   try {
     raw = await readRawBody(req);
   } catch (error) {
+    logOutcome("bad_body", { status: error.status ?? 400 });
     return res.status(error.status ?? 400).json({ error: error.message });
   }
 
   if (!verifyCalSignature(raw, req.headers["x-cal-signature-256"], secret)) {
+    const sig = req.headers["x-cal-signature-256"];
+    logOutcome("bad_signature", { signaturePresent: Boolean(sig), signatureLength: sig ? String(sig).length : 0, bytes: raw.length });
     return res.status(401).json({ error: "Invalid signature" });
   }
 
@@ -59,12 +70,17 @@ export default async function handler(req, res) {
   try {
     body = JSON.parse(raw);
   } catch {
+    logOutcome("bad_json", { bytes: raw.length });
     return res.status(400).json({ error: "Invalid JSON" });
   }
 
   const parsed = parseCalEvent(body);
   // Pings and events we do not track are acknowledged so Cal.com does not retry them.
-  if (!parsed) return res.status(200).json({ ok: true, ignored: true });
+  const trigger = typeof body?.triggerEvent === "string" ? body.triggerEvent.slice(0, 40) : null;
+  if (!parsed) {
+    logOutcome("ignored", { trigger });
+    return res.status(200).json({ ok: true, ignored: true });
+  }
 
   const { row, event, rescheduledFrom } = parsed;
   let saved = false;
@@ -109,6 +125,7 @@ export default async function handler(req, res) {
     dedupeKey: `cal-${row.cal_uid}-${event}`,
   }).catch(() => null);
 
+  logOutcome("processed", { trigger, status: row.status, saved, emailStatus: alert.status });
   return res.status(200).json({ ok: true, saved, emailStatus: alert.status });
 }
 

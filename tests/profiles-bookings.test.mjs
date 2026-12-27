@@ -132,3 +132,11 @@ test("email template previews and test sends have a sample value for every booki
     assert.match(src, new RegExp(`\\b${key}: "`), `SAMPLE_VARS is missing ${key}`);
   }
 });
+
+test("Cal webhook logs one structured line per outcome without personal data", () => {
+  const src = read("src/pages/api/webhooks/cal.js");
+  for (const outcome of ["not_configured", "bad_signature", "bad_json", "ignored", "processed"]) {
+    assert.match(src, new RegExp(`logOutcome\\("${outcome}"`), `missing log for ${outcome}`);
+  }
+  assert.doesNotMatch(src, /logOutcome\([^)]*attendee_(email|name)/, "webhook logs must not include attendee details");
+});
