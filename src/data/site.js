@@ -9,7 +9,16 @@ export const site = {
   message:
     "We help businesses solve problems, build intelligent systems, and use technology to create meaningful progress.",
   description:
-    "OKYERE JAY TECHNOLOGIES is a technology solutions and consulting company in Accra, Ghana. We design, build and integrate software, AI, cloud, cybersecurity and IoT systems for organizations of every size.",
+    "OKYERE JAY TECHNOLOGIES is a technology solutions and consulting company headquartered in Accra, Ghana, serving clients across Africa, Europe, Latin America and the United States. We design, build and integrate software, AI, cloud, cybersecurity and IoT systems.",
+  // Homepage <title> (search results show about 60 characters).
+  seoTitle: "OKYERE JAY TECHNOLOGIES | Software, AI & Cloud Engineering Worldwide",
+  // Where we work. Shown on the homepage and footer and used in search-engine structured data.
+  regions: [
+    { name: "Africa", schemaType: "Continent", note: "Headquartered in Accra, Ghana. On-site and remote delivery across the continent." },
+    { name: "Europe", schemaType: "Continent", note: "Remote delivery from GMT, the same hours as London, Lisbon and Dublin and one hour behind central Europe." },
+    { name: "Latin America", schemaType: "Place", note: "Remote delivery with morning-to-afternoon overlap with Brazil, Mexico, Colombia and the rest of the region." },
+    { name: "United States", schemaType: "Country", note: "Remote delivery with daily overlap across US time zones, from the East Coast to the West Coast." },
+  ],
   url: "https://www.okyerejayconsult.tech", // the live host; the bare domain redirects here
   email: "hello@okyerejayconsult.tech",
   careersEmail: "jobs@okyerejayconsult.tech",

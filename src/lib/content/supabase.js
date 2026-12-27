@@ -174,6 +174,8 @@ export function createSupabaseSource({ clientFactory = getClient, fallback = fil
           summary: row.summary ?? "",
           body: Array.isArray(row.body) ? row.body : [],
           sample: Boolean(row.sample),
+          postedAt: row.created_at ?? null,
+          closesAt: row.closes_at ?? null,
         }));
     },
     async page(key) {

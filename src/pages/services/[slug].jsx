@@ -5,7 +5,7 @@ import Icon from "@/components/ui/Icon";
 import PageHero from "@/components/ui/PageHero";
 import Reveal from "@/components/ui/Reveal";
 import SectionHeading from "@/components/ui/SectionHeading";
-import Seo from "@/components/ui/Seo";
+import Seo, { breadcrumbJsonLd, serviceJsonLd } from "@/components/ui/Seo";
 import Button from "@/components/ui/Button";
 import { useSiteData } from "@/components/layout/SiteData";
 import { getContactCta, serviceHref } from "@/data/navigation";
@@ -15,6 +15,12 @@ import { getPage, getService, getServices, pageProps } from "@/lib/content";
  * Service category page. Phase 3 shows the overview, capabilities and related services.
  * Phase 4 adds problems addressed, solutions, applications, benefits and an FAQ.
  */
+/** Adds the regions we serve to a short summary, staying within what search results show. */
+function regionalDescription(summary, site) {
+  const tail = site.regions?.length ? " For clients across Africa, Europe, Latin America and the US." : "";
+  return summary && summary.length + tail.length <= 165 ? `${summary}${tail}` : summary;
+}
+
 export default function ServicePage({ service, process }) {
   const { site } = useSiteData();
   const related = service.relatedServices;
@@ -23,7 +29,16 @@ export default function ServicePage({ service, process }) {
 
   return (
     <>
-      <Seo title={service.title} path={serviceHref(service.slug)} description={service.summary} image={ogImage} />
+      <Seo
+        title={service.title}
+        path={serviceHref(service.slug)}
+        description={regionalDescription(service.summary, site)}
+        image={ogImage}
+        jsonLd={[
+          serviceJsonLd(service, site, serviceHref(service.slug)),
+          breadcrumbJsonLd([{ name: "Home", path: "/" }, { name: "Services", path: "/services" }, { name: service.title, path: serviceHref(service.slug) }], site),
+        ]}
+      />
       <PageHero
         eyebrow="Service"
         title={service.title}

@@ -6,10 +6,13 @@ import Icon from "@/components/ui/Icon";
 import PageHero from "@/components/ui/PageHero";
 import Reveal from "@/components/ui/Reveal";
 import SectionHeading from "@/components/ui/SectionHeading";
-import Seo from "@/components/ui/Seo";
+import Seo, { breadcrumbJsonLd, jobPostingJsonLd } from "@/components/ui/Seo";
+import { useSiteData } from "@/components/layout/SiteData";
 import { getRoles, getRole, pageProps } from "@/lib/content";
 
 export default function RolePage({ role }) {
+  const { site } = useSiteData();
+  const path = `/careers/${role.slug}`;
   return (
     <>
       <Seo
@@ -18,6 +21,11 @@ export default function RolePage({ role }) {
         description={role.summary}
         image={`/api/og?eyebrow=${encodeURIComponent(role.dept || "Careers")}&title=${encodeURIComponent(role.title)}`}
         noindex={role.sample}
+        jsonLd={
+          role.sample
+            ? null
+            : [jobPostingJsonLd(role, site, path), breadcrumbJsonLd([{ name: "Home", path: "/" }, { name: "Careers", path: "/careers" }, { name: role.title, path }], site)]
+        }
       />
       <PageHero
         eyebrow={role.dept}

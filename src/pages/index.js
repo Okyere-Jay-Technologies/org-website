@@ -5,13 +5,14 @@ import Intro from "@/components/home/Intro";
 import LatestInsights from "@/components/home/LatestInsights";
 import SelectedProjects from "@/components/home/SelectedProjects";
 import CompanyStrip from "@/components/home/CompanyStrip";
+import GlobalReach from "@/components/home/GlobalReach";
 import { useSiteData } from "@/components/layout/SiteData";
 import CapabilitiesGrid from "@/components/sections/CapabilitiesGrid";
 import ProcessSection from "@/components/sections/ProcessSection";
 import WhyUs from "@/components/sections/WhyUs";
 import CTASection from "@/components/ui/CTASection";
 import LogoMarquee from "@/components/ui/LogoMarquee";
-import Seo, { organizationJsonLd } from "@/components/ui/Seo";
+import Seo, { organizationJsonLd, websiteJsonLd } from "@/components/ui/Seo";
 import { getIndustries, getPage, getPartners, getPosts, getProjects, getServices, pageProps } from "@/lib/content";
 
 const FEATURED = ["ai-data-automation", "software-engineering", "digital-platforms", "cybersecurity"];
@@ -20,12 +21,13 @@ export default function Home({ company, services, featured, industries, projects
   const { site } = useSiteData();
   return (
     <>
-      <Seo path="/" jsonLd={organizationJsonLd(site)} />
+      <Seo path="/" jsonLd={[organizationJsonLd(site, services), websiteJsonLd(site)]} />
       <Hero domains={company.domains} image={company.images.hero} />
       <Intro image={company.images.intro} />
       <LogoMarquee items={partners} />
       <CapabilitiesGrid services={services} />
       <FeaturedServices services={featured} />
+      <GlobalReach regions={site.regions} />
       <Industries industries={industries} moreHref="/industries" />
       <WhyUs reasons={company.reasons} image={company.images.whyUs} />
       <ProcessSection steps={company.process} />

@@ -3,7 +3,7 @@
  * Excludes noindex pages (sample projects, sample blog posts, sample careers).
  */
 import { site } from "@/data/site";
-import { getProjects, getPosts, getRoles } from "@/lib/content";
+import { getProjects, getPosts, getRoles, getServices } from "@/lib/content";
 
 const BASE = site.url;
 
@@ -21,7 +21,7 @@ export default function Sitemap() {
 }
 
 export async function getServerSideProps({ res }) {
-  const [projects, posts, roles] = await Promise.all([getProjects(), getPosts(), getRoles()]);
+  const [projects, posts, roles, services] = await Promise.all([getProjects(), getPosts(), getRoles(), getServices()]);
 
   const staticPages = [
     url("/", { priority: 1.0, changefreq: "weekly" }),
@@ -38,14 +38,13 @@ export async function getServerSideProps({ res }) {
     url("/faq"),
     url("/contact"),
     url("/book", { priority: 0.6 }),
+    url("/newsletter", { priority: 0.5 }),
     url("/privacy", { priority: 0.4 }),
     url("/terms", { priority: 0.4 }),
   ];
 
-  const servicePages = [
-    "ai-data-automation", "software-engineering", "digital-platforms", "cloud-devops",
-    "cybersecurity", "iot", "digital-consulting", "training", "bpo", "research-development",
-  ].map((slug) => url(`/services/${slug}`, { priority: 0.8 }));
+  // From the content, so services added in the admin are listed too.
+  const servicePages = services.map((s) => url(`/services/${s.slug}`, { priority: 0.8 }));
 
   const projectPages = projects.filter((p) => !p.sample).map((p) => url(`/projects/${p.slug}`, { priority: 0.6 }));
   const postPages = posts.filter((p) => !p.sample).map((p) => url(`/blog/${p.slug}`, { priority: 0.6, changefreq: "yearly" }));
