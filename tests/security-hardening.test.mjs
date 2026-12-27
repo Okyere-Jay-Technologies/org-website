@@ -140,6 +140,8 @@ test("security headers: no powered-by, modern XSS header, COOP, tight permission
   assert.ok(cfg.includes('{ key: "X-XSS-Protection", value: "0" }'));
   assert.ok(cfg.includes('"Cross-Origin-Opener-Policy", value: "same-origin"'));
   assert.ok(cfg.includes("payment=()"));
+  // Unsupported features make browsers log "Unrecognized feature" on every page.
+  assert.ok(!cfg.includes("browsing-topics"), "browsing-topics is not recognized by all browsers");
   assert.ok(cfg.includes("frame-ancestors 'none'"));
 });
 

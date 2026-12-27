@@ -73,7 +73,7 @@ const nextConfig = {
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           {
             key: "Permissions-Policy",
-            value: "camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()",
+            value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
           },
           // Pages opened from this site (or that open it) cannot reach back into its window.
           { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
