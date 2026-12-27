@@ -31,7 +31,14 @@ test("count-up keeps the real value in server HTML and for screen readers, and r
 test("all decorative motion lives behind prefers-reduced-motion: no-preference", () => {
   const css = read("src/styles/site/_motion.scss");
   const motionBlock = css.slice(css.indexOf("@media (prefers-reduced-motion: no-preference)"), css.indexOf("@media (prefers-reduced-motion: reduce)"));
-  for (const anim of ["ojt-float", "ojt-pulse", "ojt-pop", "ojt-draw"]) {
+  for (const anim of ["ojt-pulse", "ojt-pop", "ojt-draw"]) {
     assert.ok(motionBlock.includes(anim), `${anim} must only run when motion is allowed`);
   }
+});
+
+test("the hero has no practice-areas stat card", () => {
+  const hero = read("src/components/home/Hero.jsx");
+  assert.ok(!hero.includes("ojt-hero__card"), "card removed from the hero");
+  assert.ok(!hero.includes("Practice areas"));
+  assert.ok(!read("src/styles/site/_home.scss").includes("&__card-value"));
 });

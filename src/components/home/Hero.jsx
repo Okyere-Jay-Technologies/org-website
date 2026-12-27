@@ -1,12 +1,11 @@
 import Image from "next/image";
-import CountUp from "@/components/ui/CountUp";
 import { useSiteData } from "@/components/layout/SiteData";
 import Button from "@/components/ui/Button";
 import Icon from "@/components/ui/Icon";
 import { getContactCta } from "@/data/navigation";
 
 export default function Hero({ domains, image }) {
-  const { site, services } = useSiteData();
+  const { site } = useSiteData();
   const cta = getContactCta(site);
 
   return (
@@ -42,13 +41,6 @@ export default function Hero({ domains, image }) {
               priority
               sizes="(min-width: 1100px) 560px, (min-width: 768px) 70vw, 100vw"
             />
-          </div>
-          <div className="ojt-hero__card" aria-hidden="true">
-            <span className="ojt-hero__card-label">Practice areas</span>
-            <span className="ojt-hero__card-value">
-              <CountUp value={services.length} duration={1200} />
-            </span>
-            <span className="ojt-hero__card-text">from software and AI to training and R&amp;D</span>
           </div>
         </div>
       </div>

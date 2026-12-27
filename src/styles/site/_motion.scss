@@ -74,11 +74,6 @@
     animation: ojt-draw 0.9s 0.35s var(--ease) backwards;
   }
 
-  // Hero stat card floats gently once the entrance has finished.
-  .ojt-hero__card {
-    animation: ojt-float 7s ease-in-out 1.6s infinite;
-  }
-
   // Capability card icons respond when their (linked) card is hovered or focused.
   // Non-link tiles (industries, why-us) get no hover effect so they do not look clickable.
   .ojt-capability__icon {
@@ -153,17 +148,6 @@
 @keyframes ojt-draw {
   from {
     transform: scaleX(0);
-  }
-}
-
-@keyframes ojt-float {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-
-  50% {
-    transform: translateY(-8px);
   }
 }
 
